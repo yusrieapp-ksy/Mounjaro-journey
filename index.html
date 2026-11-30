@@ -31,7 +31,7 @@ without prior written permission from the copyright owner.
     /* Lock screen first paint: show it before anything else renders when a passcode is set. */
     (function () { try { if (localStorage.getItem('vmt_lock')) document.documentElement.classList.add('app-locked'); } catch (e) { /* ignore */ } })();
   </script>
-  <title>VM Tracker</title>
+  <title>MORPHX</title>
   <script>
     /* Apply the saved appearance before first paint so there is no dark flash in light mode. */
     (function () {
@@ -45,21 +45,22 @@ without prior written permission from the copyright owner.
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b0b10">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="VM Tracker">
+  <meta name="apple-mobile-web-app-title" content="MORPHX">
+  <meta name="application-name" content="MORPHX">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Personal Visbody scan and Mounjaro tracker. Works offline once installed.">
+  <meta name="description" content="MORPHX: precision body recomposition and metabolic telemetry. Private, and works offline once installed.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v2.png">
-  <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167-v2.png">
-  <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152-v2.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v3.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167-v3.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152-v3.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <script>
     /* Safety net for the Add to Home Screen icon: if the icon file can't be reached (wrong folder, 404),
        swap in an embedded copy so iOS never falls back to a plain letter tile. */
     (function () {
-      var EMBED = 'data:image/png;base64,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';
+      var EMBED = 'data:image/png;base64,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';
       function useEmbedded() {
         var links = document.querySelectorAll('link[rel="apple-touch-icon"]');
         for (var i = 0; i < links.length; i++) {
@@ -67,7 +68,7 @@ without prior written permission from the copyright owner.
         }
       }
       try {
-        fetch('apple-touch-icon-v2.png', { method: 'HEAD', cache: 'no-store' })
+        fetch('apple-touch-icon-v3.png', { method: 'HEAD', cache: 'no-store' })
           .then(function (r) { if (!r.ok) useEmbedded(); })
           .catch(function () { if (navigator.onLine) useEmbedded(); });
       } catch (e) { /* ignore */ }
@@ -82,13 +83,9 @@ without prior written permission from the copyright owner.
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#ecfeff',
-              100: '#cffaff',
-              500: '#06b6d4',
-              600: '#0891b2',
-              700: '#0e7490',
-            }
+            // MORPHX: the old "cyan" classes now draw a crimson ramp, so every accent surface follows the new brand.
+            cyan: { 50: '#fff0f1', 100: '#ffdfe1', 200: '#ffc2c7', 300: '#ff9aa3', 400: '#ff5d6c', 500: '#ef2b3c', 600: '#d61f33', 700: '#b3182b', 800: '#8c1423', 900: '#6a101c', 950: '#3b0810' },
+            brand: { 50: '#fff0f1', 100: '#ffdfe1', 500: '#ef2b3c', 600: '#d61f33', 700: '#b3182b' }
           }
         }
       }
@@ -131,16 +128,17 @@ without prior written permission from the copyright owner.
     .glass-nav { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); }
     
     /* Dynamic Theme Colors */
+    .accent-crimson { --accent-color: #ef2b3c; --accent-light: rgba(239, 43, 60, 0.15); }
     .accent-cyan { --accent-color: #06b6d4; --accent-light: rgba(6, 182, 212, 0.15); }
     .accent-emerald { --accent-color: #10b981; --accent-light: rgba(16, 185, 129, 0.15); }
     .accent-violet { --accent-color: #8b5cf6; --accent-light: rgba(139, 92, 246, 0.15); }
     .accent-amber { --accent-color: #f59e0b; --accent-light: rgba(245, 158, 11, 0.15); }
     .accent-rose { --accent-color: #f43f5e; --accent-light: rgba(244, 63, 94, 0.15); }
     
-    .bg-accent { background-color: var(--accent-color, #06b6d4); }
-    .text-accent { color: var(--accent-color, #06b6d4); }
-    .border-accent { border-color: var(--accent-color, #06b6d4); }
-    .bg-accent-light { background-color: var(--accent-light, rgba(6, 182, 212, 0.15)); }
+    .bg-accent { background-color: var(--accent-color, #ef2b3c); }
+    .text-accent { color: var(--accent-color, #ef2b3c); }
+    .border-accent { border-color: var(--accent-color, #ef2b3c); }
+    .bg-accent-light { background-color: var(--accent-light, rgba(239, 43, 60, 0.15)); }
 
     /* ==========================================================================
        v7 ADDITIONS — iOS / PWA hardening
@@ -188,14 +186,14 @@ without prior written permission from the copyright owner.
     /* Press feedback + keyboard focus */
     button { transition: transform 0.08s ease, background-color 0.15s ease; }
     button:active { transform: scale(0.97); }
-    :focus-visible { outline: 2px solid var(--accent-color, #06b6d4); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--accent-color, #ef2b3c); outline-offset: 2px; }
 
     /* ACCENT THEME — the swatches in Settings now actually recolour the app */
-    body .text-cyan-400 { color: var(--accent-color, #06b6d4); }
-    body .bg-cyan-600 { background-color: var(--accent-color, #06b6d4); }
-    body .hover\:bg-cyan-500:hover { background-color: var(--accent-color, #06b6d4); filter: brightness(1.12); }
-    body .hover\:text-cyan-300:hover { color: var(--accent-color, #06b6d4); filter: brightness(1.2); }
-    input[type="checkbox"] { accent-color: var(--accent-color, #06b6d4); }
+    body .text-cyan-400 { color: var(--accent-color, #ef2b3c); }
+    body .bg-cyan-600 { background-color: var(--accent-color, #ef2b3c); }
+    body .hover\:bg-cyan-500:hover { background-color: var(--accent-color, #ef2b3c); filter: brightness(1.12); }
+    body .hover\:text-cyan-300:hover { color: var(--accent-color, #ef2b3c); filter: brightness(1.2); }
+    input[type="checkbox"] { accent-color: var(--accent-color, #ef2b3c); }
     #goalBar { transition: width 0.6s ease; }
 
 
@@ -204,19 +202,21 @@ without prior written permission from the copyright owner.
        Tailwind classes in the markup are written for the dark look. In light mode the same classes are
        remapped below, so every screen (including ones built from JavaScript) is readable in both modes.
        ========================================================================== */
+    .accent-crimson { --accent-text: #ff5d6c; }
     .accent-cyan { --accent-text: #06b6d4; }
     .accent-emerald { --accent-text: #10b981; }
     .accent-violet { --accent-text: #8b5cf6; }
     .accent-amber { --accent-text: #f59e0b; }
     .accent-rose { --accent-text: #f43f5e; }
+    html.light .accent-crimson { --accent-text: #c8102e; }
     html.light .accent-cyan { --accent-text: #0e7490; }
     html.light .accent-emerald { --accent-text: #047857; }
     html.light .accent-violet { --accent-text: #6d28d9; }
     html.light .accent-amber { --accent-text: #b45309; }
     html.light .accent-rose { --accent-text: #be123c; }
-    .text-accent { color: var(--accent-text, var(--accent-color, #06b6d4)); }
-    body .text-cyan-400 { color: var(--accent-text, #06b6d4); }
-    body .hover\:text-cyan-300:hover { color: var(--accent-text, #06b6d4); filter: brightness(1.2); }
+    .text-accent { color: var(--accent-text, var(--accent-color, #ef2b3c)); }
+    body .text-cyan-400 { color: var(--accent-text, #ef2b3c); }
+    body .hover\:text-cyan-300:hover { color: var(--accent-text, #ef2b3c); filter: brightness(1.2); }
 
     html.light, html.light body { background: #f1f5f9; color: #0f172a; color-scheme: light; }
     html.light #app { background: #f1f5f9; }
@@ -237,7 +237,7 @@ without prior written permission from the copyright owner.
     html.light .text-slate-500 { color: #64748b; }
     html.light .text-slate-600 { color: #94a3b8; }
     html.light .hover\:text-white:hover, html.light .hover\:text-slate-200:hover { color: #0f172a; }
-    html.light .text-cyan-300 { color: #0e7490; }
+    html.light .text-cyan-300 { color: #b3182b; }
     html.light .text-emerald-400, html.light .text-emerald-300 { color: #047857; }
     html.light .text-emerald-200 { color: #065f46; }
     html.light .text-rose-400, html.light .text-rose-300 { color: #be123c; }
@@ -268,8 +268,8 @@ without prior written permission from the copyright owner.
     /* tinted status panels */
     html.light .bg-emerald-950, html.light .bg-emerald-950\/80, html.light .bg-emerald-950\/20 { background-color: #ecfdf5; }
     html.light .border-emerald-800\/60, html.light .border-emerald-800\/50, html.light .border-emerald-700\/70 { border-color: #6ee7b7; }
-    html.light .bg-cyan-950, html.light .bg-cyan-950\/80, html.light .bg-cyan-950\/20 { background-color: #ecfeff; }
-    html.light .border-cyan-800\/60, html.light .border-cyan-700\/50 { border-color: #67e8f9; }
+    html.light .bg-cyan-950, html.light .bg-cyan-950\/80, html.light .bg-cyan-950\/20 { background-color: #fff0f1; }
+    html.light .border-cyan-800\/60, html.light .border-cyan-700\/50 { border-color: #ffc2c7; }
     html.light .bg-rose-950\/60 { background-color: #fff1f2; }
     html.light .bg-rose-900\/60 { background-color: #ffe4e6; }
     html.light .border-rose-800\/60, html.light .border-rose-800\/70, html.light .border-rose-900\/60, html.light .border-rose-700\/70 { border-color: #fda4af; }
@@ -303,7 +303,7 @@ without prior written permission from the copyright owner.
     html.app-locked #lockScreen { display: flex; }
     html.app-locked body { overflow: hidden; }
     .pad-dot { width: 14px; height: 14px; border-radius: 9999px; border: 2px solid rgba(255,255,255,.55); transition: background .12s, transform .12s; }
-    .pad-dot.on { background: #22d3ee; border-color: #22d3ee; transform: scale(1.12); }
+    .pad-dot.on { background: #ff5d6c; border-color: #ff5d6c; transform: scale(1.12); }
     .pin-key { height: 62px; border-radius: 9999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); color: #fff; font-size: 22px; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .pin-key:active { background: rgba(255,255,255,.24); }
     @keyframes padShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
@@ -326,55 +326,38 @@ without prior written permission from the copyright owner.
   </style>
 </head>
 
-<body class="h-full font-sans antialiased bg-slate-900 text-slate-100 accent-cyan selection:bg-cyan-500 selection:text-white">
+<body class="h-full font-sans antialiased bg-slate-900 text-slate-100 accent-crimson selection:bg-cyan-500 selection:text-white">
 <!-- v8.9: passcode lock screen -->
-<div id="lockScreen" class="fixed inset-0 z-[200] flex-col items-center justify-center px-6" role="dialog" aria-label="App locked" style="background:radial-gradient(120% 90% at 50% 0%,#0e3a4a 0%,#0b1220 55%,#070b14 100%);color:#fff;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)">
-  <svg class="w-16 h-16 rounded-2xl shadow-xl" style="box-shadow:0 10px 30px rgba(8,145,178,.35)" aria-hidden="true"><use href="#vmMark"/></svg>
-  <div class="mt-4 text-lg font-extrabold tracking-tight" style="color:#fff">Visbody &amp; Mounjaro</div>
+<div id="lockScreen" class="fixed inset-0 z-[200] flex-col items-center justify-center px-6" role="dialog" aria-label="App locked" style="background:radial-gradient(120% 90% at 50% 0%,#4a0e18 0%,#120b10 55%,#070709 100%);color:#fff;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)">
+  <svg class="w-16 h-16 rounded-2xl shadow-xl" style="box-shadow:0 10px 30px rgba(239,43,60,.35)" aria-hidden="true"><use href="#mxMark"/></svg>
+  <div class="mt-4 text-2xl font-black tracking-[0.18em]" style="color:#fff">MORPHX</div>
+  <div class="text-[10px] mt-1 mb-1 text-center tracking-wide" style="color:#94a3b8;max-width:16rem">Precision Body Recomposition &amp; Metabolic Telemetry</div>
   <div id="lockVersion" class="text-[10px] mt-0.5" style="color:#64748b"></div>
   <div class="text-xs mb-7" style="color:#94a3b8">Enter your passcode</div>
   <div id="lockPadHost"></div>
   <button type="button" onclick="openForgotPin()" class="mt-6 text-xs underline" style="color:#94a3b8">Forgot passcode?</button>
 </div>
 <div id="privacyShield" onclick="showShield(false)" style="display:none;position:fixed;inset:0;z-index:190;background:#0b1220;align-items:center;justify-content:center;flex-direction:column;color:#fff">
-  <svg class="w-16 h-16 rounded-2xl" aria-hidden="true"><use href="#vmMark"/></svg>
-  <div class="mt-3 text-sm font-bold" style="color:#cbd5e1">Visbody &amp; Mounjaro Tracker</div>
+  <svg class="w-16 h-16 rounded-2xl" aria-hidden="true"><use href="#mxMark"/></svg>
+  <div class="mt-3 text-lg font-black tracking-[0.18em]" style="color:#fff">MORPHX</div>
+  <div class="text-[10px] mt-1 text-center" style="color:#94a3b8;max-width:16rem">Precision Body Recomposition &amp; Metabolic Telemetry</div>
 </div>
 <div id="welcomeOverlay" class="fixed inset-0 z-[150] hidden" onclick="dismissWelcome()" role="dialog" aria-label="Daily welcome" style="overflow:hidden;color:#fff"></div>
 
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="vmMark" viewBox="0 0 1024 1024">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mxMark" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="vm-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1220"/>
-      <stop offset="0.55" stop-color="#0f2a43"/>
-      <stop offset="1" stop-color="#0e5a6b"/>
-    </linearGradient>
-    <radialGradient id="vm-glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.20"/>
-      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="vm-arcg" gradientUnits="userSpaceOnUse" x1="230" y1="760" x2="800" y2="330">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#4ade80"/>
-    </linearGradient>
-    <linearGradient id="vm-arrg" gradientUnits="userSpaceOnUse" x1="352" y1="650" x2="716" y2="404">
-      <stop offset="0" stop-color="#a5f3fc"/>
-      <stop offset="1" stop-color="#ffffff"/>
-    </linearGradient>
+    <linearGradient id="mx-bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#1b1c22"/><stop offset="0.55" stop-color="#0d0e12"/><stop offset="1" stop-color="#050507"/></linearGradient>
+    <radialGradient id="mx-glow" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stop-color="#ff2a3d" stop-opacity="0.40"/><stop offset="1" stop-color="#ff2a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mx-silver" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="720"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d3d8e0"/><stop offset="1" stop-color="#8d95a3"/></linearGradient>
+    <linearGradient id="mx-red" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="720"><stop offset="0" stop-color="#ff5262"/><stop offset="0.5" stop-color="#ee2236"/><stop offset="1" stop-color="#a50f23"/></linearGradient>
   </defs>
-  <rect width="1024" height="1024" fill="url(#vm-bg)"/>
-  
-  <g transform="translate(512 552.0) scale(1.0) translate(-512 -512)">
-    <circle cx="512" cy="512" r="310" fill="url(#vm-glow)"/>
-    <path d="M 299.9 724.1 A 300 300 0 1 1 724.1 724.1" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="64" stroke-linecap="round"/>
-    <path d="M 299.9 724.1 A 300 300 0 1 1 789.2 397.2" fill="none" stroke="url(#vm-arcg)" stroke-width="64" stroke-linecap="round"/>
-    <polyline points="352,650 456,548 536,606 650,478" fill="none" stroke="url(#vm-arrg)" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="716,404 704,530 590,448" fill="url(#vm-arrg)" stroke="#ecfeff" stroke-width="20" stroke-linejoin="round"/>
-    <g>
-      <circle cx="789.2" cy="397.2" r="58" fill="#fde68a" fill-opacity="0.22"/>
-      <polygon points="789.2,335.2 801.4,384.9 851.2,397.2 801.4,409.5 789.2,459.2 776.9,409.5 727.2,397.2 776.9,384.9" fill="#fef3c7" stroke="#fde68a" stroke-width="6" stroke-linejoin="round"/>
-    </g>
+  <rect width="1024" height="1024" fill="url(#mx-bg)"/>
+  <rect width="1024" height="1024" fill="url(#mx-glow)"/>
+  <polygon points="512.0,194.0 787.4,353.0 787.4,671.0 512.0,830.0 236.6,671.0 236.6,353.0" fill="none" stroke="url(#mx-silver)" stroke-width="20" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  <g fill="none" stroke-width="80" stroke-linejoin="miter" stroke-miterlimit="10">
+    <path d="M326 664L512 516L698 664" stroke="url(#mx-silver)"/>
+    <path d="M326 500L512 352L698 500" stroke="url(#mx-red)"/>
   </g>
 </symbol></svg>
 
@@ -384,10 +367,10 @@ without prior written permission from the copyright owner.
     <!-- TOP HEADER -->
     <header class="pt-safe px-4 py-3 glass-card sticky top-0 z-30 flex items-center justify-between border-b border-slate-800">
       <div class="flex items-center space-x-3">
-        <svg class="w-10 h-10 rounded-xl shadow-lg shadow-cyan-500/20 flex-none" aria-hidden="true"><use href="#vmMark"/></svg>
+        <svg class="w-10 h-10 rounded-xl shadow-lg shadow-cyan-500/20 flex-none" aria-hidden="true"><use href="#mxMark"/></svg>
         <div>
           <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
-            <span>Visbody & Mounjaro</span>
+            <span class="font-black tracking-[0.14em]">MORPHX</span>
           </h1>
           <p id="headerSubtitle" class="text-xs text-slate-400">Personal tracker</p>
         </div>
@@ -434,8 +417,14 @@ without prior written permission from the copyright owner.
           <p id="glanceNote" class="text-[11px] text-slate-400"></p>
         </button>
 
-        <!-- KPI Cards Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- v10: one-tap quick log -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openQuickWeight()" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-weight-scale text-cyan-400"></i> + Weight</button>
+          <button type="button" onclick="quickWater(250)" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-droplet text-sky-400"></i> + Water 250 ml</button>
+        </div>
+
+        <!-- KPI Cards Grid: six cards, 2x3 on a phone and 3x2 on a wider screen -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div class="glass-card p-3.5 rounded-2xl border border-slate-800/80 flex flex-col justify-between">
             <div class="flex justify-between items-start text-xs text-slate-400">
               <span>AM Fasted Weight</span>
@@ -484,7 +473,6 @@ without prior written permission from the copyright owner.
             <div class="text-[10px] text-slate-400" id="kpiLbmSub"></div>
           </div>
 
-          <div id="kpiRefStrip" class="col-span-2 sm:col-span-4 glass-card p-3 rounded-2xl border border-slate-800/80 grid grid-cols-4 gap-2 text-center"></div>
 
           <div class="glass-card p-3.5 rounded-2xl border border-slate-800/80 flex flex-col justify-between">
             <div class="flex justify-between items-start text-xs text-slate-400">
@@ -499,6 +487,13 @@ without prior written permission from the copyright owner.
             </div>
             <div class="text-[10px] text-slate-400" id="kpiVflTarget">Target: Level 9 (Healthy)</div>
           </div>
+
+          <div class="glass-card p-3.5 rounded-2xl border border-slate-800/80 flex flex-col justify-between">
+            <div class="flex justify-between items-start text-xs text-slate-400"><span>Muscle Share (SMM %)</span><i class="fa-solid fa-percent text-indigo-400"></i></div>
+            <div class="my-2"><div class="text-2xl font-black text-white" id="kpiSmmPct">— <span class="text-xs font-semibold text-slate-400">%</span></div><div class="text-[11px] font-medium text-slate-400" id="kpiSmmPctDelta">No data yet</div></div>
+            <div class="text-[10px] text-slate-400" id="kpiSmmPctSub">Skeletal muscle ÷ body weight</div>
+          </div>
+          <div id="kpiRefStrip" class="col-span-2 sm:col-span-3 glass-card p-3 rounded-2xl border border-slate-800/80 grid grid-cols-4 gap-2 text-center"></div>
         </div>
 
         <!-- Progress to target (uses the weights from the onboarding screen) -->
@@ -701,7 +696,6 @@ without prior written permission from the copyright owner.
             </div>
 
             <div id="visPage-1" class="p-4 space-y-4">
-              <div id="visPage1Details" class="hidden"></div>
               <div id="visCompTable"></div>
             </div>
             <div id="visPage-2" class="p-4 space-y-4 hidden">
@@ -1316,7 +1310,7 @@ without prior written permission from the copyright owner.
 
         <button onclick="switchTab('tab-mounjaro')" id="nav-tab-mounjaro" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-syringe text-lg mb-0.5"></i>
-          <span class="text-[10px] font-semibold tracking-tight">Mounjaro</span>
+          <span class="text-[10px] font-semibold tracking-tight">Protocol</span>
         </button>
 
         <button onclick="switchTab('tab-dailylog')" id="nav-tab-dailylog" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200">
@@ -1443,7 +1437,8 @@ without prior written permission from the copyright owner.
           <div class="space-y-1">
             <label class="text-xs text-slate-300 block">Accent Color Theme</label>
             <div class="flex gap-2">
-              <button onclick="setAccentColor('accent-cyan')" class="w-7 h-7 rounded-full bg-cyan-500 border-2 border-white/20"></button>
+              <button onclick="setAccentColor('accent-crimson')" aria-label="MORPHX crimson" class="w-7 h-7 rounded-full bg-[#ef2b3c] border-2 border-white/20"></button>
+              <button onclick="setAccentColor('accent-cyan')" aria-label="Cyan" class="w-7 h-7 rounded-full bg-[#06b6d4] border-2 border-white/20"></button>
               <button onclick="setAccentColor('accent-emerald')" class="w-7 h-7 rounded-full bg-emerald-500 border-2 border-white/20"></button>
               <button onclick="setAccentColor('accent-violet')" class="w-7 h-7 rounded-full bg-violet-500 border-2 border-white/20"></button>
               <button onclick="setAccentColor('accent-amber')" class="w-7 h-7 rounded-full bg-amber-500 border-2 border-white/20"></button>
@@ -1505,6 +1500,7 @@ without prior written permission from the copyright owner.
             <pre id="gitignoreBox" class="text-[10px] leading-relaxed bg-slate-950 border border-slate-800 rounded-xl p-2.5 overflow-x-auto text-slate-300"># Never commit personal data
 *[Bb]ackup*.json
 VMT-PRIVATE-*
+MORPHX-PRIVATE-*
 *.visbody.pdf
 Body_*.pdf</pre>
             <p class="text-[10px] text-slate-500 mt-1">The GitHub website uploader ignores .gitignore, so simply keep backups out of the files you upload.</p>
@@ -1555,12 +1551,28 @@ without prior written permission from the copyright owner.</pre>
       </div>
     </div>
 
+    <!-- QUICK WEIGHT MODAL (v10) -->
+    <div id="quickWeightModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-lg hidden flex items-center justify-center p-4" onclick="if (event.target === this) closeQuickWeight()">
+      <div class="glass-card w-full max-w-sm p-5 rounded-3xl border border-slate-800 space-y-3" role="dialog" aria-label="Log AM fasted weight">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-weight-scale text-cyan-400"></i> Log AM fasted weight</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="qwDate" class="text-[11px] text-slate-400 block mb-1">Date</label><input type="date" id="qwDate" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+          <div><label for="qwWeight" class="text-[11px] text-slate-400 block mb-1">Weight (kg)</label><input type="number" id="qwWeight" inputmode="decimal" step="0.1" placeholder="e.g. 70.5" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeQuickWeight()" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
+          <button type="button" onclick="saveQuickWeight()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold py-2.5 rounded-xl">Save</button>
+        </div>
+      </div>
+    </div>
+
     <!-- FIRST-OPEN ONBOARDING MODAL -->
     <div id="onboardingModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-lg hidden flex items-center justify-center p-4">
       <div class="glass-card w-full max-w-lg p-6 rounded-3xl border border-slate-800 space-y-5 max-h-full overflow-y-auto">
         <div class="text-center space-y-2">
-          <svg class="w-16 h-16 rounded-2xl mx-auto shadow-xl shadow-cyan-600/30" aria-hidden="true"><use href="#vmMark"/></svg>
-          <h2 class="text-xl font-black text-white tracking-tight">Visbody & Mounjaro Tracker</h2>
+          <svg class="w-16 h-16 rounded-2xl mx-auto shadow-xl shadow-cyan-600/30" aria-hidden="true"><use href="#mxMark"/></svg>
+          <h2 class="text-2xl font-black text-white tracking-[0.18em]">MORPHX</h2>
+          <p class="text-[11px] font-semibold text-slate-300">Precision Body Recomposition &amp; Metabolic Telemetry</p>
           <p class="text-xs text-slate-400">Tell the app a little about you. Everything stays on this device and every field is optional.</p>
         </div>
 
@@ -1735,9 +1747,10 @@ without prior written permission from the copyright owner.</pre>
       <div>
         <div class="text-[11px] text-slate-400 block mb-1">Goal mode</div>
         <input type="hidden" id="profGoalMode" value="cut">
-        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Goal mode">
+        <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Goal mode">
           <button type="button" data-gm="cut" onclick="pickGoalMode('cut')" class="gm-btn py-2.5 rounded-xl border text-xs font-semibold"><i class="fa-solid fa-arrow-trend-down block text-sm mb-0.5"></i>Cut</button>
           <button type="button" data-gm="recomp" onclick="pickGoalMode('recomp')" class="gm-btn py-2.5 rounded-xl border text-xs font-semibold"><i class="fa-solid fa-dumbbell block text-sm mb-0.5"></i>Lean recomp</button>
+          <button type="button" data-gm="bulk" onclick="pickGoalMode('bulk')" class="gm-btn py-2.5 rounded-xl border text-xs font-semibold"><i class="fa-solid fa-arrow-trend-up block text-sm mb-0.5"></i>Lean bulk</button>
           <button type="button" data-gm="maintenance" onclick="pickGoalMode('maintenance')" class="gm-btn py-2.5 rounded-xl border text-xs font-semibold"><i class="fa-solid fa-scale-balanced block text-sm mb-0.5"></i>Maintain</button>
         </div>
         <p id="goalModeHint" class="text-[10px] text-slate-500 mt-1.5"></p>
@@ -2089,18 +2102,19 @@ without prior written permission from the copyright owner.</pre>
     /* ---- Profile & preferences (previously lost on every reload) ---- */
     const DEFAULT_PROFILE = { name: '', height: '', startWeight: '', targetWeight: '', startDate: '', targetDate: '', targetWaist: '', targetBf: '', nextAppt: '', apptNote: '', plannedDoseDate: '', plannedDose: '', doctorNotes: '', weighDay: 2, sex: '', birthYear: '', goalMode: 'cut', nextApptTime: '', prepList: '' };
     let profile = { ...DEFAULT_PROFILE };
-    let prefs = { sfx: true, accent: 'accent-cyan', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true };
+    let prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true };
 
     function loadProfileAndPrefs() {
       profile = { ...DEFAULT_PROFILE, ...(LS.get('vmt_profile', {}) || {}) };
-      prefs = { sfx: true, accent: 'accent-cyan', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true, ...(LS.get('vmt_prefs', {}) || {}) };
+      prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true, ...(LS.get('vmt_prefs', {}) || {}) };
       delete prefs.hair; delete prefs.beard; // removed with the haircut guide
+      if (!prefs.brandV10) { prefs.accent = 'accent-crimson'; prefs.brandV10 = true; LS.set('vmt_prefs', prefs); } // v10: MORPHX red accent for everyone once
       delete prefs.visTrend; delete prefs.pinMode; delete prefs.foodInj; delete prefs.projBand; // v9.3: the dashboard graph choice is no longer remembered between launches
     }
 
     function applyProfileAndPrefs() {
       const sub = document.getElementById('headerSubtitle');
-      if (sub) sub.innerHTML = profile.name ? `Prepared by <span class="font-medium text-slate-200">${esc(profile.name)}</span>` : 'Personal tracker';
+      if (sub) sub.innerHTML = profile.name ? `Prepared by <span class="font-medium text-slate-200">${esc(profile.name)}</span>` : 'Precision recomposition \u00b7 metabolic telemetry';
       const sfx = document.getElementById('settingSfxToggle');
       if (sfx) sfx.checked = !!prefs.sfx;
       const sfxAl = document.getElementById('settingSfxAlerts');
@@ -2261,8 +2275,9 @@ without prior written permission from the copyright owner.</pre>
     function renderKpiDeltas(scans, amLogs) {
       if (amLogs.length >= 2) {
         const d = amLogs[amLogs.length - 1].amWeight - amLogs[amLogs.length - 2].amWeight;
-        if (d < -0.049) setKpiDelta('kpiAmWeightDelta', 'good', 'fa-arrow-down', `${Math.abs(d).toFixed(1)} kg drop`);
-        else if (d > 0.049) setKpiDelta('kpiAmWeightDelta', 'bad', 'fa-arrow-up', `${d.toFixed(1)} kg up`);
+        const bulk = goalMode() === 'bulk'; // Lean bulk flips the colours: gaining is the goal
+        if (d < -0.049) setKpiDelta('kpiAmWeightDelta', bulk ? 'bad' : 'good', 'fa-arrow-down', `${Math.abs(d).toFixed(1)} kg ${bulk ? 'down' : 'drop'}`);
+        else if (d > 0.049) setKpiDelta('kpiAmWeightDelta', bulk ? 'good' : 'bad', 'fa-arrow-up', `${d.toFixed(1)} kg up`);
         else setKpiDelta('kpiAmWeightDelta', 'flat', 'fa-minus', 'No change');
       } else {
         setKpiDelta('kpiAmWeightDelta', 'flat', 'fa-minus', amLogs.length ? 'First entry logged' : 'No data yet');
@@ -2279,7 +2294,7 @@ without prior written permission from the copyright owner.</pre>
 
       const fat = base.bfm - latest.bfm;
       if (fat > 0.049) setKpiDelta('kpiBfmDelta', 'good', 'fa-arrow-down', `${fat.toFixed(1)} kg lost`);
-      else if (fat < -0.049) setKpiDelta('kpiBfmDelta', 'bad', 'fa-arrow-up', `${Math.abs(fat).toFixed(1)} kg gained`);
+      else if (fat < -0.049) setKpiDelta('kpiBfmDelta', goalMode() === 'bulk' ? 'neutral' : 'bad', 'fa-arrow-up', `${Math.abs(fat).toFixed(1)} kg gained`);
       else setKpiDelta('kpiBfmDelta', 'flat', 'fa-minus', 'No change');
 
       const smm = latest.smm - base.smm;
@@ -2298,13 +2313,13 @@ without prior written permission from the copyright owner.</pre>
       if (!card) return;
       const start = parseFloat(profile.startWeight);
       const target = parseFloat(profile.targetWeight);
-      if (!(start > target) || !latestAm) { card.classList.add('hidden'); return; }
+      if (!(start > 0) || !(target > 0) || start === target || !latestAm) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
-      const now = latestAm.amWeight;
-      const pct = Math.max(0, Math.min(100, ((start - now) / (start - target)) * 100));
+      const now = latestAm.amWeight, up = target > start; // v10: works for a gaining goal too
+      const pct = Math.max(0, Math.min(100, (up ? (now - start) / (target - start) : (start - now) / (start - target)) * 100));
       document.getElementById('goalBar').style.width = `${pct}%`;
       document.getElementById('goalPercent').innerText = `${Math.round(pct)}%`;
-      const remaining = Math.max(0, now - target);
+      const remaining = Math.max(0, up ? target - now : now - target);
       document.getElementById('goalText').innerText = remaining > 0
         ? `Started at ${start.toFixed(1)} kg, now ${now.toFixed(1)} kg. ${remaining.toFixed(1)} kg to reach ${target.toFixed(1)} kg.`
         : `Target of ${target.toFixed(1)} kg reached. Started at ${start.toFixed(1)} kg, now ${now.toFixed(1)} kg.`;
@@ -2346,7 +2361,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '9.4';
+    const APP_VERSION = '10.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -2863,15 +2878,15 @@ without prior written permission from the copyright owner.</pre>
       const today = localDateStr(); if (LS.get('vmt_welcome_last', '') === today) return;
       LS.set('vmt_welcome_last', today);
       const now = new Date(), hr = now.getHours(), part = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
-      const bg = { morning: 'linear-gradient(160deg,#0c4a6e 0%,#0e7490 38%,#0b1220 100%)', afternoon: 'linear-gradient(160deg,#134e4a 0%,#0f766e 36%,#0b1220 100%)', evening: 'linear-gradient(160deg,#312e81 0%,#4c1d95 36%,#0b1220 100%)' }[part];
+      const bg = { morning: 'linear-gradient(160deg,#6a101c 0%,#b3182b 38%,#0b0b10 100%)', afternoon: 'linear-gradient(160deg,#4a0e18 0%,#8c1423 36%,#0b0b10 100%)', evening: 'linear-gradient(160deg,#1f1f2b 0%,#4a0e18 36%,#0b0b10 100%)' }[part];
       const icon = { morning: 'fa-sun', afternoon: 'fa-cloud-sun', evening: 'fa-moon' }[part];
       const name = (profile.name || 'Yusrie').trim(), streak = await computeStreak(), inj = injectionStatus(), bh = backupHealth();
       const wd = Number(profile.weighDay), weighDay = isFinite(wd) ? wd : 2, weighToday = now.getDay() === weighDay && !appState.amScaleLogs.some(l => l.date === today);
       const apptD = profile.nextAppt ? daysUntil(profile.nextAppt) : null, apptSoon = apptD !== null && apptD >= 0 && apptD <= 1;
       let focus;
-      if (weighToday) focus = { i: 'fa-weight-scale', t: `${weighDayName()} weigh-in`, s: apptSoon ? 'Log your AM weight. Your scan is coming up, so check the prep list.' : 'Log your fasted AM weight before breakfast.', c: '#22d3ee' };
-      else if (inj && inj.hot) focus = { i: 'fa-syringe', t: inj.text, s: 'Log it on the Mounjaro tab once it is done.', c: inj.c };
-      else if (apptSoon) focus = { i: 'fa-clipboard-check', t: apptD === 0 ? 'Appointment today' : 'Appointment tomorrow', s: 'Open the Dashboard for your prep checklist.', c: '#22d3ee' };
+      if (weighToday) focus = { i: 'fa-weight-scale', t: `${weighDayName()} weigh-in`, s: apptSoon ? 'Log your AM weight. Your scan is coming up, so check the prep list.' : 'Log your fasted AM weight before breakfast.', c: '#ff5d6c' };
+      else if (inj && inj.hot) focus = { i: 'fa-syringe', t: inj.text, s: 'Log it on the Protocol tab once it is done.', c: inj.c };
+      else if (apptSoon) focus = { i: 'fa-clipboard-check', t: apptD === 0 ? 'Appointment today' : 'Appointment tomorrow', s: 'Open the Dashboard for your prep checklist.', c: '#ff5d6c' };
       else focus = { i: 'fa-bullseye', t: "Today's goals", s: `${(waterTarget() / 1000).toFixed(waterTarget() % 1000 ? 1 : 0)} L of water and ${stepGoal().toLocaleString()} steps.`, c: '#34d399' };
       const chip = (txt, c, ic) => `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:11px;font-weight:600;color:${c}">${ic ? `<i class="fa-solid ${ic}"></i>` : ''}${txt}</span>`;
       const chips = [];
@@ -2881,9 +2896,9 @@ without prior written permission from the copyright owner.</pre>
       const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
       $id('welcomeOverlay').innerHTML = `<div class="absolute inset-0" style="background:${bg}"></div>
         <div class="w-glow absolute" style="width:340px;height:340px;border-radius:9999px;top:-90px;right:-110px;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)"></div>
-        <div class="w-glow absolute" style="width:300px;height:300px;border-radius:9999px;bottom:80px;left:-120px;background:radial-gradient(circle,rgba(34,211,238,.18),transparent 70%);animation-delay:-3s"></div>
+        <div class="w-glow absolute" style="width:300px;height:300px;border-radius:9999px;bottom:80px;left:-120px;background:radial-gradient(circle,rgba(239,43,60,.18),transparent 70%);animation-delay:-3s"></div>
         <div class="relative h-full w-full flex flex-col justify-between px-6" style="padding-top:calc(env(safe-area-inset-top) + 2.5rem);padding-bottom:calc(env(safe-area-inset-bottom) + 1.75rem);max-width:30rem;margin:0 auto">
-          <div class="w-rise flex items-center justify-between"><div class="flex items-center gap-2.5"><svg class="w-9 h-9 rounded-xl" aria-hidden="true"><use href="#vmMark"/></svg><span style="font-size:12px;font-weight:700;color:rgba(255,255,255,.85)">Visbody &amp; Mounjaro</span></div><i class="fa-solid ${icon}" style="font-size:20px;color:rgba(255,255,255,.8)"></i></div>
+          <div class="w-rise flex items-center justify-between"><div class="flex items-center gap-2.5"><svg class="w-9 h-9 rounded-xl" aria-hidden="true"><use href="#mxMark"/></svg><span style="font-size:12px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.9)">MORPHX</span></div><i class="fa-solid ${icon}" style="font-size:20px;color:rgba(255,255,255,.8)"></i></div>
           <div class="space-y-5">
             <div class="w-rise" style="animation-delay:.08s"><div style="font-size:13px;color:rgba(255,255,255,.7);font-weight:600">${esc(date)}</div><div style="font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-top:6px;color:#fff">Good ${part},<br>${esc(name)}</div>${streak >= 1 ? `<div style="margin-top:12px;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:9999px;background:rgba(251,146,60,.18);border:1px solid rgba(251,146,60,.4);font-size:12px;font-weight:700;color:#fdba74"><i class="fa-solid fa-fire"></i>${streak}-day streak</div>` : ''}</div>
             <div class="w-rise" style="animation-delay:.18s;padding:16px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;gap:14px;align-items:flex-start"><span style="width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none"><i class="fa-solid ${focus.i}" style="color:${focus.c};font-size:18px"></i></span><div><div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.6)">Today's focus</div><div style="font-size:17px;font-weight:700;margin-top:2px;color:#fff">${esc(focus.t)}</div><div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;line-height:1.4">${esc(focus.s)}</div></div></div>
@@ -2936,7 +2951,7 @@ without prior written permission from the copyright owner.</pre>
 
     /* ---- one version number for every label ---- */
     function renderVersionLabels() {
-      const a = $id('aboutVersion'); if (a) a.textContent = `Visbody & Mounjaro Tracker v${APP_VERSION} \u00b7 prepared by Yusrie`;
+      const a = $id('aboutVersion'); if (a) a.textContent = `MORPHX v${APP_VERSION} \u00b7 prepared by Yusrie`;
       const l = $id('lockVersion'); if (l) l.textContent = `v${APP_VERSION}`;
       checkCacheVersion();
     }
@@ -3014,7 +3029,7 @@ without prior written permission from the copyright owner.</pre>
         cfg = { type: 'line', data: { labels, datasets: [{ label: 'Skeletal Muscle Mass (kg)', data: scans.map(s => s.smm), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true }] }, options: chartOpts({ ...NO_LEGEND, scales: { y } }, scans.length) };
       } else if (mode === 'lbm') cfg = { type: 'line', data: { labels, datasets: [{ label: 'Lean mass (kg)', data: scans.map(s => (isNum(s.lbm) ? s.lbm : null)), borderColor: '#2dd4bf', backgroundColor: 'rgba(45,212,191,0.1)', fill: true, spanGaps: true }, { label: 'Skeletal muscle (kg)', data: scans.map(s => s.smm), borderColor: '#6366f1', spanGaps: true }] }, options: chartOpts({}, scans.length) };
       else if (mode === 'vfl') cfg = { type: 'bar', data: { labels, datasets: [{ label: 'Visceral Fat Level', data: scans.map(s => s.vfl), backgroundColor: '#f43f5e' }] }, options: chartOpts(NO_LEGEND, scans.length) };
-      else if (mode === 'waist') cfg = { type: 'line', data: { labels, datasets: [{ label: 'High Waist', data: scans.map(s => s.highWaist), borderColor: '#10b981', spanGaps: true }, { label: 'Mid Waist', data: scans.map(s => s.midWaist), borderColor: '#06b6d4', spanGaps: true }, { label: 'Low Waist', data: scans.map(s => s.lowWaist), borderColor: '#8b5cf6', spanGaps: true }] }, options: chartOpts({}, scans.length) };
+      else if (mode === 'waist') cfg = { type: 'line', data: { labels, datasets: [{ label: 'High Waist', data: scans.map(s => s.highWaist), borderColor: '#10b981', spanGaps: true }, { label: 'Mid Waist', data: scans.map(s => s.midWaist), borderColor: '#ef2b3c', spanGaps: true }, { label: 'Low Waist', data: scans.map(s => s.lowWaist), borderColor: '#8b5cf6', spanGaps: true }] }, options: chartOpts({}, scans.length) };
       else cfg = { type: 'line', data: { labels, datasets: [{ label: 'ECW/TBW ratio', data: scans.map(s => s.ecwRatio), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, spanGaps: true }] }, options: chartOpts({ ...NO_LEGEND, scales: { y: { min: 0.34, max: 0.42, grid: { color: 'rgba(255,255,255,0.05)' } } } }, scans.length) };
       CHART_EMPTY.chartVisTrend = { fat: 'Add at least 2 Visbody scans to see fat mass.', lbm: 'Add at least 2 scans with lean mass (import the PDFs).', smm: 'Add at least 2 Visbody scans to see muscle mass.', vfl: 'Add at least 2 Visbody scans to see visceral fat.', waist: 'Add at least 2 scans with waist measurements.', water: 'Add at least 2 scans with body water readings.' }[mode];
       createOrUpdateChart('chartVisTrend', cfg);
@@ -3093,7 +3108,7 @@ without prior written permission from the copyright owner.</pre>
       const fl = calorieFloorInfo(), perCal = remain ? (tCal - eaten('calories')) / remain : 0;
       el.innerHTML = `<h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-wallet text-emerald-400"></i> Week budget (Mon to Sun)</h3>
         <div class="grid grid-cols-7 gap-1">${strip}</div><div class="text-[10px] text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-dumbbell text-emerald-400" style="font-size:10px"></i> dumbbell day (higher calorie target) \u00b7 dot = core-only \u00b7 numbers are each day's kcal target</div>
-        ${tCal ? meter('Calories', 'kcal', tCal, eaten('calories'), '#06b6d4', true) : ''}${meter('Protein', 'g', tPro, eaten('protein'), '#10b981', false)}${meter('Added sugar', 'g', tSug, eaten('sugar'), '#f59e0b', true)}
+        ${tCal ? meter('Calories', 'kcal', tCal, eaten('calories'), '#ef2b3c', true) : ''}${meter('Protein', 'g', tPro, eaten('protein'), '#10b981', false)}${meter('Added sugar', 'g', tSug, eaten('sugar'), '#f59e0b', true)}
         ${unlogged ? `<p class="text-[10px] text-amber-300">${unlogged} earlier day${unlogged === 1 ? '' : 's'} this week ${unlogged === 1 ? 'has' : 'have'} nothing logged, which counts as zero eaten and makes "left" look bigger.</p>` : ''}
         ${fl && remain && tCal && perCal < fl.value ? `<p class="text-[10px] text-amber-300">The average left per day is below your BMR floor (${fl.value.toLocaleString()} kcal). The floor still applies every day, so do not save calories by eating below it.</p>` : ''}
         <p class="text-[10px] text-slate-500">A guide, not a bank. Daily floors and limits still apply, and your doctor's protein target is not changed.</p>`;
@@ -3154,10 +3169,10 @@ without prior written permission from the copyright owner.</pre>
       const f = foods.find(l => l.date === today) || {}, rec = dailyRec(today), meds = (rec && rec.meds) || {}, L = limitsNow(today);
       const isWeigh = now.getDay() === weighDayIdx(), hasAm = appState.amScaleLogs.some(l => l.date === today), scan = appState.visbodyScans.find(s => s.date === today);
       const items = [], add = (p, i, c, t, go) => items.push({ p, i, c, t, go });
-      if (isWeigh && !hasAm && hr < 14) add(1, 'fa-weight-scale', '#22d3ee', `${weighDayName()} check-in: log your fasted weight before breakfast.`, 'tab-dashboard');
-      if (isWeigh && !scan && hr >= 12 && hr < 20) add(1, 'fa-clipboard-check', '#22d3ee', `Scan around 7:00 PM: last meal by ${clock12('16:30')}, last big drink by ${clock12('17:30')}.`, 'tab-visbody');
+      if (isWeigh && !hasAm && hr < 14) add(1, 'fa-weight-scale', '#ff5d6c', `${weighDayName()} check-in: log your fasted weight before breakfast.`, 'tab-dashboard');
+      if (isWeigh && !scan && hr >= 12 && hr < 20) add(1, 'fa-clipboard-check', '#ff5d6c', `Scan around 7:00 PM: last meal by ${clock12('16:30')}, last big drink by ${clock12('17:30')}.`, 'tab-visbody');
       if (isWeigh && scan && hasAm) { const g = Math.round((scan.weight - appState.amScaleLogs.find(l => l.date === today).amWeight) * 10) / 10; add(2, 'fa-scale-balanced', '#34d399', `Scan done. Evening weight is ${sgn1(g)} kg from your fasted weight.`, 'tab-dashboard'); }
-      const inj = injectionStatus(); if (inj && inj.hot) add(1, 'fa-syringe', inj.c, `${inj.text}. Log it on the Mounjaro tab once done.`, 'tab-mounjaro');
+      const inj = injectionStatus(); if (inj && inj.hot) add(1, 'fa-syringe', inj.c, `${inj.text}. Log it on the Protocol tab once done.`, 'tab-mounjaro');
       if (rec && rec.isWorkoutDay && !meds.creatine && hr < 21) add(2, 'fa-bolt', '#34d399', 'Dumbbell day: take your 250 ml Heal Apple Creatine before training.', 'tab-dailylog');
       if (hr >= 17) {
         const pl = Math.max(0, Math.round((L.protein - (f.protein || 0)) * 10) / 10), sl = Math.round((L.sugar - (f.sugar || 0)) * 10) / 10, parts = [];
@@ -3167,7 +3182,7 @@ without prior written permission from the copyright owner.</pre>
       if (hr >= 19 && !meds.omega) add(2, 'fa-capsules', '#a78bfa', 'After dinner: Infinity Supa-EFA Omega-3.', 'tab-dailylog');
       if (hr >= 14 && waterTarget() > 0 && (f.water || 0) < waterTarget() * 0.4) add(4, 'fa-droplet', '#38bdf8', `Water is at ${liters(f.water || 0)} of ${liters(waterTarget())}.`, 'tab-food');
       const apptD = profile.nextAppt ? daysUntil(profile.nextAppt) : null;
-      if (apptD !== null && apptD >= 0 && apptD <= 7) add(apptD <= 1 ? 2 : 5, 'fa-file-lines', '#22d3ee', `Appointment ${apptD === 0 ? 'today' : apptD === 1 ? 'tomorrow' : `in ${apptD} days`}: tap for a plain-English summary.`, 'summary');
+      if (apptD !== null && apptD >= 0 && apptD <= 7) add(apptD <= 1 ? 2 : 5, 'fa-file-lines', '#ff5d6c', `Appointment ${apptD === 0 ? 'today' : apptD === 1 ? 'tomorrow' : `in ${apptD} days`}: tap for a plain-English summary.`, 'summary');
       return items.sort((a, b) => a.p - b.p).slice(0, 3);
     }
     async function renderCoach() {
@@ -3391,7 +3406,7 @@ without prior written permission from the copyright owner.</pre>
       document.getElementById('kpiSmm').innerHTML = `${latestScan ? f1(latestScan.smm) : '—'} ${unit('kg')}`;
       document.getElementById('kpiVisceral').innerHTML = `${latestScan ? f1(latestScan.vfl) : '—'} ${unit('lvl')}`;
 
-      renderLeanKpi92(scans);
+      renderLeanKpi92(scans); renderSmmPctKpi(scans);
       renderAmScaleTable();
       renderKpiDeltas(scans, amLogs);
       renderGoalProgress(latestAm);
@@ -3462,8 +3477,8 @@ without prior written permission from the copyright owner.</pre>
         data: {
           labels: allDates.map(labelFor),
           datasets: [
-            { label: 'AM Fasted Scale (kg)', data: allDates.map(d => amByDate.has(d) ? amByDate.get(d) : null), borderColor: '#06b6d4', backgroundColor: 'rgba(6, 182, 212, 0.1)', fill: true, tension: 0.3, spanGaps: true },
-            { label: 'Visbody Clinic Weight (kg)', data: allDates.map(d => visByDate.has(d) ? visByDate.get(d) : null), borderColor: '#64748b', borderDash: [4, 4], tension: 0.3, spanGaps: true },
+            { label: 'AM Scale (kg)', data: allDates.map(d => amByDate.has(d) ? amByDate.get(d) : null), borderColor: '#ef2b3c', backgroundColor: 'rgba(239, 43, 60, 0.1)', fill: true, tension: 0.3, spanGaps: true },
+            { label: 'Clinic (kg)', data: allDates.map(d => visByDate.has(d) ? visByDate.get(d) : null), borderColor: '#64748b', borderDash: [4, 4], tension: 0.3, spanGaps: true },
             { label: 'AM trend (avg of last 3)', data: allDates.map(d => trendByDate.has(d) ? trendByDate.get(d) : null), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true }
           ]
         },
@@ -3498,7 +3513,7 @@ without prior written permission from the copyright owner.</pre>
       }
       cv.style.display = ''; wrap.style.minHeight = ''; if (ph) ph.style.display = 'none';
       if (['line', 'bar'].includes(config.type) && canvasId !== 'chartVisbodyBreakdown') {
-        if (!pill) { pill = document.createElement('div'); pill.className = canvasId === 'chartProjection' ? 'scrub-pill text-[11px] text-slate-400 text-center min-h-[2.5rem] leading-4 flex items-center justify-center px-1' : 'scrub-pill text-[11px] text-slate-400 text-center h-6 leading-6 truncate'; wrap.parentElement.insertBefore(pill, wrap); }
+        if (!pill) { pill = document.createElement('div'); pill.className = 'scrub-pill text-[11px] text-slate-400 text-center min-h-[2.5rem] leading-4 flex items-center justify-center px-1'; wrap.parentElement.insertBefore(pill, wrap); }
         pill.style.display = ''; pill.textContent = 'Touch the chart to read values'; pill.classList.remove('text-cyan-400', 'font-semibold'); pill.classList.add('text-slate-400');
         cv.style.touchAction = 'pan-y'; // sideways drags scrub the chart, up and down still scroll the page
         config.options = config.options || {};
@@ -3654,7 +3669,7 @@ without prior written permission from the copyright owner.</pre>
 
       if (!scan) {
         const msg = `<p class="col-span-full text-xs text-slate-500">No scan saved yet. Add one with the “Add a Visbody Scan” form above.</p>`;
-        [1, 2, 3, 4, 5].forEach(i => { document.getElementById(`visPage${i}Details`).innerHTML = msg; }); document.getElementById('visBreakTiles').innerHTML = msg;
+        [2, 3, 4, 5].forEach(i => { document.getElementById(`visPage${i}Details`).innerHTML = msg; }); document.getElementById('visBreakTiles').innerHTML = msg;
         return;
       }
 
@@ -3789,7 +3804,7 @@ without prior written permission from the copyright owner.</pre>
         ];
       } else if (metric === 'circumference') {
         datasets = [
-          { label: 'Mid Waist (cm)', data: appState.visbodyScans.map(s => s.midWaist), borderColor: '#06b6d4' },
+          { label: 'Mid Waist (cm)', data: appState.visbodyScans.map(s => s.midWaist), borderColor: '#ef2b3c' },
           { label: 'Chest (cm)', data: appState.visbodyScans.map(s => s.chest), borderColor: '#10b981' }
         ];
       } else if (metric === 'posture') {
@@ -4529,7 +4544,7 @@ without prior written permission from the copyright owner.</pre>
         type: 'line',
         data: { labels, datasets: [
           { label: 'Level (logged doses)', data: logged, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.15)', fill: true, pointRadius: 0, tension: 0.25, segment: { borderDash: c => (c.p0DataIndex >= nowIdx ? [5, 4] : undefined) } },
-          { label: 'If next dose is taken', data: plan, borderColor: '#06b6d4', borderDash: [4, 4], pointRadius: 0, tension: 0.25 }
+          { label: 'If next dose is taken', data: plan, borderColor: '#ef2b3c', borderDash: [4, 4], pointRadius: 0, tension: 0.25 }
         ] },
         options: chartOpts({ plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (i % 16 === 0 ? labels[i].slice(0, -6) : '') } } } }, 0),
         plugins: [{
@@ -4545,7 +4560,7 @@ without prior written permission from the copyright owner.</pre>
               ctx.fillText(txt, Math.min(Math.max(px, a.left + 28), a.right - 28), a.top + dy);
             };
             mark(nowIdx, overdue ? 'Now \u00b7 dose due' : 'Now', '#f59e0b', 10);
-            if (!overdue) mark(nextIdx, 'Next dose', '#06b6d4', 22);
+            if (!overdue) mark(nextIdx, 'Next dose', '#ef2b3c', 22);
             ctx.restore();
           }
         }]
@@ -5130,8 +5145,8 @@ without prior written permission from the copyright owner.</pre>
     const proteinTarget = () => (isNum(prefs.proteinTarget) && prefs.proteinTarget > 0 ? prefs.proteinTarget : 100);
     /* ---- v8.8: effective BMR and the adaptive daily calorie engine ---- */
     const profileAge = () => { const y = parseInt(profile.birthYear, 10), a = y >= 1900 ? new Date().getFullYear() - y : null; return a !== null && a >= 10 && a <= 110 ? a : null; };
-    const goalMode = () => (['cut', 'recomp', 'maintenance'].includes(profile.goalMode) ? profile.goalMode : 'cut');
-    const GOAL_MODE_LABEL = { cut: 'Cut', recomp: 'Lean recomp', maintenance: 'Maintenance' };
+    const goalMode = () => (['cut', 'recomp', 'maintenance', 'bulk'].includes(profile.goalMode) ? profile.goalMode : 'cut');
+    const GOAL_MODE_LABEL = { cut: 'Cut', recomp: 'Lean recomp', maintenance: 'Maintenance', bulk: 'Lean bulk' };
     function latestWeightKg() {
       const am = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight));
       if (am.length) return am[am.length - 1].amWeight;
@@ -5189,7 +5204,7 @@ without prior written permission from the copyright owner.</pre>
     function tdeeFor(date = limDate()) {
       const b = getEffectiveBMR(); if (!b) return null;
       const am = activityMultiplier(date), mode = goalMode(), fl = calorieFloorInfo();
-      const def = mode === 'cut' ? deficitKcal() : mode === 'recomp' ? 250 : 0;
+      const def = mode === 'cut' ? deficitKcal() : mode === 'recomp' ? 250 : mode === 'bulk' ? -250 : 0; // negative = a controlled surplus
       const maint = Math.round(b.value * am.mult / 10) * 10;
       const target = Math.max((fl ? fl.value : b.value) + 100, Math.round((b.value * am.mult - def) / 10) * 10);
       return { bmr: b, am, mode, def, maint, target, floor: fl ? fl.value : b.value };
@@ -5217,11 +5232,11 @@ without prior written permission from the copyright owner.</pre>
     function renderProteinSuggest() {
       const el = document.getElementById('proteinSuggest'); if (!el) return;
       const w = latestWeightKg(), pt = proteinTarget();
-      if (goalMode() !== 'recomp' || !isNum(w) || prefs.protHide === 'recomp') { el.classList.add('hidden'); return; }
+      if (!['recomp', 'bulk'].includes(goalMode()) || !isNum(w) || prefs.protHide === 'recomp') { el.classList.add('hidden'); return; }
       const lo = Math.round(w * 1.6), hi = Math.round(w * 2.0);
       if (pt >= lo) { el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
-      el.innerHTML = `<div class="rounded-xl border border-indigo-800/50 bg-indigo-950/40 p-2.5 space-y-2"><div class="flex items-start gap-2 text-[11px] text-indigo-200"><i class="fa-solid fa-lightbulb text-indigo-300 mt-0.5"></i><span>Lean recomp suggestion: 1.6 to 2.0 g/kg is about <b>${lo} to ${hi} g</b> at ${Math.round(w * 10) / 10} kg. Your target is ${fmtFood(pt)} g. Ask your doctor before changing it.</span></div><div class="flex gap-2"><button type="button" onclick="applyProteinSuggestion(${lo})" class="flex-1 text-[11px] font-semibold py-1.5 rounded-lg bg-indigo-600/80 text-white">Use ${lo} g</button><button type="button" onclick="hideProteinSuggestion()" class="px-3 text-[11px] py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">Not now</button></div></div>`;
+      el.innerHTML = `<div class="rounded-xl border border-indigo-800/50 bg-indigo-950/40 p-2.5 space-y-2"><div class="flex items-start gap-2 text-[11px] text-indigo-200"><i class="fa-solid fa-lightbulb text-indigo-300 mt-0.5"></i><span>${GOAL_MODE_LABEL[goalMode()]} suggestion: 1.6 to 2.0 g/kg is about <b>${lo} to ${hi} g</b> at ${Math.round(w * 10) / 10} kg. Your target is ${fmtFood(pt)} g. Ask your doctor before changing it.</span></div><div class="flex gap-2"><button type="button" onclick="applyProteinSuggestion(${lo})" class="flex-1 text-[11px] font-semibold py-1.5 rounded-lg bg-indigo-600/80 text-white">Use ${lo} g</button><button type="button" onclick="hideProteinSuggestion()" class="px-3 text-[11px] py-1.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">Not now</button></div></div>`;
     }
     function applyProteinSuggestion(v) {
       prefs.proteinTarget = v; prefs.targetsAt = { ...(prefs.targetsAt || {}), proteinTarget: localDateStr() };
@@ -5297,7 +5312,7 @@ without prior written permission from the copyright owner.</pre>
         zEl.innerHTML = (floorV || tgtV) ? [[0, e0, 0], [e0, e1, 1], [e1, e2, 2], [e2, 100, 3]].map(([a, b, i]) => (b > a ? `<div style="width:${b - a}%;background:${ZC[i]};opacity:.22"></div>` : '')).join('') : '';
       }
       const cb = document.getElementById('calBar');
-      if (cb) { cb.style.width = `${pc(cal || 0)}%`; cb.style.background = zone === null ? '#06b6d4' : ZC[zone]; cb.className = 'absolute inset-y-0 left-0 rounded-full transition-all duration-500'; }
+      if (cb) { cb.style.width = `${pc(cal || 0)}%`; cb.style.background = zone === null ? '#ef2b3c' : ZC[zone]; cb.className = 'absolute inset-y-0 left-0 rounded-full transition-all duration-500'; }
       [['calMinMark', floorV], ['calMaxMark', tgtV], ['calMaintMark', maintV > tgtV ? maintV : 0]].forEach(([id, v]) => { const e = document.getElementById(id); if (e) { e.classList.toggle('hidden', !v); if (v) e.style.left = `${pc(v)}%`; } });
       const dist = v => fmtFood(Math.abs(v));
       const calMsg = !(floorV || tgtV) ? 'Add a Visbody scan, or your sex and birth year in Profile, to see your calorie zones'
@@ -5310,7 +5325,7 @@ without prior written permission from the copyright owner.</pre>
       const lg = document.getElementById('calLegend');
       if (lg) lg.innerHTML = (floorV || tgtV) ? [['Under BMR', 0], ['Target zone', 1], ['Above target', 2], ['Over maintenance', 3]].map(([l, i]) => `<span class="inline-flex items-center gap-1 ${zone === i ? 'text-white font-semibold' : 'text-slate-500'}"><span class="w-2 h-2 rounded-full" style="background:${ZC[i]}"></span>${l}</span>`).join('') : '';
       const ti = document.getElementById('foodTdeeInfo');
-      if (ti) ti.textContent = TD ? `Maintenance ${TD.maint.toLocaleString()} kcal = BMR ${TD.bmr.value.toLocaleString()} (${TD.bmr.source === 'scan' ? 'scan' : 'estimated'}) \u00d7 ${TD.am.mult}${TD.am.fixed ? '' : ` for a ${TD.am.lifting ? 'dumbbell' : 'core-only'} day with ${TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.ownSteps ? '' : 'usual '}steps` : 'usual steps'}`} \u00b7 ${GOAL_MODE_LABEL[TD.mode]}${TD.def ? `, minus ${TD.def}` : ''}` : '';
+      if (ti) ti.textContent = TD ? `Maintenance ${TD.maint.toLocaleString()} kcal = BMR ${TD.bmr.value.toLocaleString()} (${TD.bmr.source === 'scan' ? 'scan' : 'estimated'}) \u00d7 ${TD.am.mult}${TD.am.fixed ? '' : ` for a ${TD.am.lifting ? 'dumbbell' : 'core-only'} day with ${TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.ownSteps ? '' : 'usual '}steps` : 'usual steps'}`} \u00b7 ${GOAL_MODE_LABEL[TD.mode]}${TD.def ? (TD.def > 0 ? `, minus ${TD.def}` : `, plus ${-TD.def}`) : ''}` : '';
       const lim = (vId, bId, sId, lId, v, max, color) => {
         const has = isNum(v), o = has && !!max && v > max;
         set(vId, fmtFood(v), V + (o ? 'text-rose-400' : 'text-white'));
@@ -5345,7 +5360,7 @@ without prior written permission from the copyright owner.</pre>
       if (!b) { el.innerText = 'Add a Visbody scan with a BMR, or your sex and birth year in Profile, to get a suggested calorie maximum. Blank fields follow the suggestion.'; return; }
       if (auto) {
         const TD = tdeeFor();
-        el.innerText = `Auto: your calorie maximum follows each day's steps and dumbbell-day flag. Today: BMR ${b.value.toLocaleString()} (${b.source === 'scan' ? 'scan' : 'estimated'}) \u00d7 ${TD.am.mult} = ${TD.maint.toLocaleString()} kcal to maintain, ${TD.def ? `minus ${TD.def} ` : ''}= ${TD.target.toLocaleString()} kcal for ${GOAL_MODE_LABEL[TD.mode]}, with about ${Math.round(TD.target * 0.3 / 9)} g fat (30% of calories). Blank fields follow this. Your doctor's advice comes first.`;
+        el.innerText = `Auto: your calorie maximum follows each day's steps and dumbbell-day flag. Today: BMR ${b.value.toLocaleString()} (${b.source === 'scan' ? 'scan' : 'estimated'}) \u00d7 ${TD.am.mult} = ${TD.maint.toLocaleString()} kcal to maintain, ${TD.def ? (TD.def > 0 ? `minus ${TD.def} ` : `plus ${-TD.def} `) : ''}= ${TD.target.toLocaleString()} kcal for ${GOAL_MODE_LABEL[TD.mode]}, with about ${Math.round(TD.target * 0.3 / 9)} g fat (30% of calories). Blank fields follow this. Your doctor's advice comes first.`;
         return;
       }
       const act = parseFloat(sel) || 1.55, def = Math.max(0, parseFloat(tgt('targetDeficit').value) || 0), s = suggestedCalMax(act, def);
@@ -5527,7 +5542,7 @@ without prior written permission from the copyright owner.</pre>
       if ((profile.doctorNotes || '').trim()) gRows.push(['Notes', profile.doctorNotes.trim()]);
       if (gRows.length) secs.push({ t: 'Goals and notes', head: ['Item', 'Value'], rows: gRows });
       const who = [profile.name, profile.sex && profileAge() ? `${profile.sex}, ${profileAge()} y` : '', profile.height ? `${profile.height} cm` : '', profile.startWeight ? `start ${profile.startWeight} kg` : '', profile.targetWeight ? `target ${profile.targetWeight} kg` : ''].filter(Boolean).join(' \u00b7 ');
-      const note = 'Self-reported data from the VM Tracker app. Informational only, not medical advice.';
+      const note = 'Self-reported data from the MORPHX app. Informational only, not medical advice.';
       doctorText = [`Health summary, ${today}`, who, ''].concat(...secs.map(x => [x.t, ...x.rows.map(r => '  ' + r.filter(v => v !== '').join(' | ')), ''])).concat(note).join('\n');
       document.getElementById('doctorBody').innerHTML = `<h1>Health summary</h1><p>${esc(today)}${who ? ' \u00b7 ' + esc(who) : ''}</p>`
         + secs.map(x => `<h2>${esc(x.t)}</h2>` + (x.rows.length ? `<table><tr>${x.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${x.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>` : '<p>No data yet.</p>')).join('')
@@ -5821,6 +5836,36 @@ without prior written permission from the copyright owner.</pre>
       }
     }
 
+    /* ---- v10: Dashboard quick log (weight and water) ---- */
+    function openQuickWeight() {
+      playSfx('click');
+      document.getElementById('qwDate').value = localDateStr(); document.getElementById('qwWeight').value = '';
+      document.getElementById('quickWeightModal').classList.remove('hidden');
+      setTimeout(() => { const w = document.getElementById('qwWeight'); if (w) w.focus(); }, 60);
+    }
+    function closeQuickWeight() { document.getElementById('quickWeightModal').classList.add('hidden'); }
+    async function saveQuickWeight() {
+      document.getElementById('fastAmScaleDate').value = document.getElementById('qwDate').value;
+      document.getElementById('fastAmScaleWeight').value = document.getElementById('qwWeight').value;
+      await saveAmFastedScaleEntry(); // same saving, checks and messages as the Protocol tab form
+      if (document.getElementById('fastAmScaleWeight').value === '') closeQuickWeight(); // stays open when the entry was rejected
+    }
+    async function adjustWaterFor(date, ml) {
+      const rec = (await dbGet('foodLogs', date)) || { date, water: 0, calories: null, protein: null, fat: null, sugar: null, entries: [], baseCalories: null, baseProtein: null, baseFat: null, baseSugar: null, proteinTarget: proteinTarget(), limits: limitsNow(date) };
+      const w = Math.max(0, (rec.water || 0) + ml);
+      await dbPut('foodLogs', { ...rec, date, water: w, updatedAt: Date.now() });
+      if (document.getElementById('foodLogDate').value === date) await loadFoodLogForDate(); else if (typeof renderWeeklyFoodStrip === 'function') renderWeeklyFoodStrip();
+      if (typeof renderTodayGlance === 'function') renderTodayGlance();
+      return w;
+    }
+    async function quickWater(ml) {
+      const date = localDateStr();
+      try {
+        playSfx('water');
+        const w = await adjustWaterFor(date, ml);
+        showUndoToast(`Water today: ${w.toLocaleString()} ml`, async () => { await adjustWaterFor(date, -ml); showToast('Water removed'); });
+      } catch (err) { showToast("Couldn't log the water", 'error'); }
+    }
     function addWater(ml) {
       playSfx('water');
       currentWaterMl += ml;
@@ -5903,7 +5948,7 @@ without prior written permission from the copyright owner.</pre>
     let foodSummary = { metric: 'sugar', days: 7 };
     const FOOD_METRICS = {
       sugar: { label: 'Added sugar', unit: 'g', color: '#f59e0b', target: 20, targetColor: '#f43f5e' },
-      calories: { label: 'Calories', unit: 'kcal', color: '#06b6d4', target: null },
+      calories: { label: 'Calories', unit: 'kcal', color: '#ef2b3c', target: null },
       protein: { label: 'Protein', unit: 'g', color: '#fb7185', target: 100, targetColor: '#10b981' },
       fat: { label: 'Dietary fat', unit: 'g', color: '#a78bfa', target: null },
       water: { label: 'Water', unit: 'ml', color: '#38bdf8', target: 2500, targetColor: '#10b981' }
@@ -6178,6 +6223,21 @@ without prior written permission from the copyright owner.</pre>
         r.innerHTML = cell('BMI', f92(c.bmi), '') + cell('BMR', isNum(c.bmr) ? Math.round(c.bmr).toLocaleString() : '\u2014', 'kcal') + cell('WHR', f92(w, 2), '') + cell('Waist', f92(c.midWaist), 'cm');
       }
     }
+    // v10: muscle share of body weight, so muscle gain still shows when the scale stays flat
+    function renderSmmPctKpi(scans) {
+      const el = document.getElementById('kpiSmmPct'); if (!el) return;
+      const unit = '<span class="text-xs font-semibold text-slate-400">%</span>', dEl = document.getElementById('kpiSmmPctDelta');
+      const pct = x => (isNum(x.smm) && isNum(x.weight) && x.weight > 0 ? x.smm / x.weight * 100 : null);
+      const ok = scans.filter(x => pct(x) !== null), cur = ok.length ? ok[ok.length - 1] : null;
+      if (!cur) { el.innerHTML = '\u2014 ' + unit; dEl.className = 'text-[11px] font-medium text-slate-400'; dEl.textContent = scans.length ? 'Needs SMM and weight' : 'Add a scan'; return; }
+      el.innerHTML = `${pct(cur).toFixed(1)} ${unit}`;
+      const prev = ok.length > 1 ? ok[ok.length - 2] : null, first = ok[0], parts = [];
+      if (prev) parts.push(`${sgn92(pct(cur) - pct(prev))} vs last`);
+      if (first !== cur) parts.push(`${sgn92(pct(cur) - pct(first))} since ${shortDate(first.date)}`);
+      const d = prev ? pct(cur) - pct(prev) : 0;
+      dEl.textContent = parts.length ? parts.join(' \u00b7 ') : 'First scan';
+      dEl.className = `text-[11px] font-medium ${!prev || Math.abs(d) < 0.05 ? 'text-slate-400' : d > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
     function statusOf92(v, r) { return !isNum(v) || !r ? '' : v < r[0] ? 'Under' : v > r[1] ? 'Over' : 'In range'; }
     function renderVisCompV92(scan) {
       const host = document.getElementById('visCompV92'), ch = document.getElementById('visCompTable'); if (!host || !ch) return;
@@ -6275,7 +6335,7 @@ without prior written permission from the copyright owner.</pre>
         if (latestScan && isNum(latestScan.smm)) recomp += ` Skeletal muscle mass on your latest scan is ${latestScan.smm.toFixed(1)} kg, so keep an eye on it while the scale moves.`;
       }
 
-      let mj = 'No injections logged yet. Log one on the Mounjaro tab to see notes here.';
+      let mj = 'No injections logged yet. Log one on the Protocol tab to see notes here.';
       if (shots.length) {
         const last = shots[shots.length - 1];
         const dd = daysSince(last.dateTime);
@@ -6331,7 +6391,7 @@ without prior written permission from the copyright owner.</pre>
       } else if (type === 'dose') {
         title.innerText = "Diagnostic: Mounjaro Step-Up Readiness";
         if (!shots.length) {
-          body.innerHTML = li('Log an injection on the Mounjaro tab to see dose and appetite notes here.');
+          body.innerHTML = li('Log an injection on the Protocol tab to see dose and appetite notes here.');
         } else {
           const last = shots[shots.length - 1];
           let html = li(`<strong>Last dose:</strong> ${last.dose} mg on ${esc(last.dateTime.replace('T', ' '))}.`) +
@@ -6512,7 +6572,7 @@ without prior written permission from the copyright owner.</pre>
           items.push({
             id: 'weighin', label: 'AM weigh-in', icon: 'fa-weight-scale', color: 'text-cyan-400', weight: 10,
             ratio: 0, value: 'Missed', detail: 'No AM weight logged this week.',
-            tips: ['Weigh in fasted on the same scale after the bathroom, and log it straight away on the Mounjaro tab.']
+            tips: ['Weigh in fasted on the same scale after the bathroom, and log it straight away on the Protocol tab.']
           });
         }
       }
@@ -6571,7 +6631,7 @@ without prior written permission from the copyright owner.</pre>
       }
 
       const s = cur.score;
-      const tone = s >= 85 ? { c: '#10b981', t: 'Excellent week' } : s >= 70 ? { c: '#22d3ee', t: 'Solid week' } : s >= 50 ? { c: '#f59e0b', t: 'Building momentum' } : { c: '#f43f5e', t: 'Needs a reset' };
+      const tone = s >= 85 ? { c: '#10b981', t: 'Excellent week' } : s >= 70 ? { c: '#38bdf8', t: 'Solid week' } : s >= 50 ? { c: '#f59e0b', t: 'Building momentum' } : { c: '#f43f5e', t: 'Needs a reset' };
       let delta = 'No earlier week to compare with yet.';
       if (prev.score !== null) {
         const d = s - prev.score;
@@ -6994,7 +7054,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const note = document.getElementById('profileNote');
       if (note) note.textContent = `${profile.name ? profile.name + ' \u00b7 ' : ''}AM weigh-in day: ${weighDayName()}`;
     }
-    const GOAL_HINTS = { cut: 'Maintenance minus your daily deficit, never below your BMR floor.', recomp: 'A smaller deficit (about 250 kcal) and a protein suggestion of 1.6 to 2.0 g/kg. Ask your doctor before changing your protein target.', maintenance: 'Eat at your daily maintenance (BMR x activity).' };
+    const GOAL_HINTS = { cut: 'Maintenance minus your daily deficit, never below your BMR floor.', recomp: 'A smaller deficit (about 250 kcal) and a protein suggestion of 1.6 to 2.0 g/kg. Ask your doctor before changing your protein target.', maintenance: 'Eat at your daily maintenance (BMR x activity).', bulk: 'Maintenance plus about 250 kcal a day, a controlled surplus (roughly +200 to +300). Protein suggestion of 1.6 to 2.0 g/kg. Aim for about 0.25 to 0.5% of bodyweight gained per week. Weight and muscle gains show in green.' };
     function pickGoalMode(m, quiet) {
       if (!quiet) playSfx('click');
       document.getElementById('profGoalMode').value = m;
@@ -7052,6 +7112,17 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         createOrUpdateChart('chartProjection', { type: 'line', data: { labels: [], datasets: [{ label: 'Actual', data: [] }] }, options: {} });
         return;
       }
+      if (goalMode() === 'bulk') { // v10: a gaining projection (0.25 to 0.5% of bodyweight a week) instead of the fat-loss one
+        const cw = gp.cw, tw = gp.tw, pc = gp.pace, toGo = Math.max(0, tw - cw), reached = cw >= tw;
+        const st = reached ? ['Reached', 'emerald'] : !pc ? ['Needs data', 'slate'] : pc.pct < 0.1 ? ['Not gaining', 'amber'] : pc.pct < 0.25 ? ['Slow gain', 'amber'] : pc.pct <= 0.5 ? ['Lean pace', 'emerald'] : ['Gaining fast', 'rose'];
+        chip(st[0], st[1]);
+        const wks = pc && pc.kg > 0.02 && toGo > 0 ? toGo / pc.kg : null, c2 = (l, v, sub) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-bold text-white">${v}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
+        q('projGrid').innerHTML = c2('To go', reached ? 'Done' : `${r1p(toGo)} kg`, `${r1p(cw)} \u2192 ${r1p(tw)} kg`) + c2('Your pace', pc ? `${pc.kg > 0 ? '+' : ''}${pc.kg.toFixed(2)} kg/wk` : '\u2013', pc ? `${pc.pct.toFixed(2)}%/wk${pc.n < 3 ? ' \u00b7 low confidence' : ''}` : 'needs 2+ weights over 2 weeks') + c2('Reach target', wks ? shortDate(addDaysStr(today, Math.round(wks * 7))) : '\u2013', wks ? `about ${Math.round(wks)} weeks` : 'at your pace');
+        q('projAim').textContent = `Lean bulk: aim for about ${(cw * 0.0025).toFixed(2)} to ${(cw * 0.005).toFixed(2)} kg of gain a week (0.25 to 0.5% of bodyweight). Gaining faster than that tends to add more fat than muscle.`;
+        q('projPaths').innerHTML = ''; q('projCheck').textContent = '';
+        createOrUpdateChart('chartProjection', { type: 'line', data: { labels: [], datasets: [{ label: 'Actual', data: [] }] }, options: {} });
+        return;
+      }
       chip(gp.status[0], gp.status[1]);
       const cell = (l, v, sub) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-bold text-white">${v}</div><div class="text-[10px] text-slate-500">${sub || ''}</div></div>`;
       q('projGrid').innerHTML = cell('To go', gp.reached ? 'Done' : `${r1p(gp.toGo)} kg`, `${r1p(gp.cw)} \u2192 ${r1p(gp.tw)} kg`)
@@ -7066,7 +7137,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         q('projAim').textContent = `Aim for about ${aim.toFixed(2)} kg of loss a week: roughly ${exp.toFixed(1)} kg at your ${weighDayName()} weigh-in on ${shortDate(nw)}.${gp.neededKg && gp.neededPct > 1 ? ` Your target date needs about ${gp.neededPct.toFixed(2)}% a week, just above the usual 0.5 to 1.0% reference, so a slightly later date would be gentler.` : ''}`;
       }
       // v8.7: three clear lines (your weigh-ins, your pace, the pace your date needs) plus the target. The 0.5 to 1.0% range is optional.
-      const C = { actual: '#22d3ee', pace: '#fbbf24', need: '#c084fc', target: '#34d399' }, showBand = !!viewState.projBand;
+      const C = { actual: '#ff5d6c', pace: '#fbbf24', need: '#c084fc', target: '#34d399' }, showBand = !!viewState.projBand;
       const bb = q('projBandBtn'); if (bb) { bb.textContent = showBand ? 'Hide usual range' : 'Show usual range'; bb.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full border ${showBand ? 'border-cyan-500 text-cyan-400' : 'border-slate-700 text-slate-300'} bg-slate-800`; }
       const rowSw = (col, st) => `<span class="inline-block w-6 shrink-0" style="border-top:3px ${st} ${col}"></span>`;
       const row = (sw, name, val) => `<div class="flex items-center gap-2">${sw}<span class="text-slate-200">${name}</span><span class="ml-auto text-right text-slate-300">${val}</span></div>`;
@@ -7273,7 +7344,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
           ['Injections.csv', toCsv(['dateTime', 'dose', 'site', 'appetite', 'notes'], byDate(shots, 'dateTime'))],
           ['Daily_intake.csv', toCsv(['date', 'calories', 'protein_g', 'fat_g', 'sugar_g', 'water_ml', 'protein_target', 'calorie_min', 'calorie_max', 'fat_max', 'sugar_max', 'steps'], intake)]
         ].map(([n, t]) => new File([t], `VM_${localDateStr()}_${n}`, { type: 'text/csv' }));
-        try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: 'VM Tracker CSV export' }); showToast('CSV files ready'); return; } }
+        try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: 'MORPHX CSV export' }); showToast('CSV files ready'); return; } }
         catch (err) { if (err && err.name === 'AbortError') return; }
         files.forEach((f, i) => setTimeout(() => { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }, i * 400));
         showToast('CSV files saved');
@@ -7316,7 +7387,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       try { payload = await buildBackupPayload(); json = JSON.stringify(payload, null, 2); }
       catch (err) { showToast("Couldn't read your data for the backup", 'error'); return; }
 
-      const d = new Date(), name = `VMT-PRIVATE-backup_${localDateStr(d)}_${pad2(d.getHours())}${pad2(d.getMinutes())}.json`;
+      const d = new Date(), name = `MORPHX-PRIVATE-backup_${localDateStr(d)}_${pad2(d.getHours())}${pad2(d.getMinutes())}.json`;
       const c = payload.counts, summary = `Exported: ${c.visbodyScans} scans, ${c.amScaleLogs} weights, ${c.foodLogs} food days, ${c.mjShots} injections`;
       try {
         const file = new File([json], name, { type: 'application/json' });

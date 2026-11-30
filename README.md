@@ -1,7 +1,22 @@
-# Visbody & Mounjaro Tracker (iOS PWA)
+# MORPHX (iOS PWA)
+
+*Precision Body Recomposition & Metabolic Telemetry.* Formerly the Visbody & Mounjaro Tracker.
 
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
+
+## What's new in v10.0: MORPHX
+
+- **New name and look.** The app is now **MORPHX** everywhere: browser title, Home Screen name, manifest, header, lock screen, privacy shield, welcome screen and first-open screen. The subtitle is "Precision Body Recomposition & Metabolic Telemetry". The accent colour is a crimson red (Settings, Accent Color Theme still lets you pick another, including the old cyan).
+- **New icon.** A letter-free emblem: a silver hexagon frame holding two stacked chevrons (crimson over silver) on obsidian carbon, for upward progress. New files: `apple-touch-icon-v3.png`, `apple-touch-icon-167-v3.png`, `apple-touch-icon-152-v3.png`, plus refreshed `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon-32.png` and `icon.svg`. `manifest.webmanifest` has the new name.
+- **Your data is untouched.** The database name (`VisbodyMounjaroDB_v6`) and every `vmt_*` key are unchanged, so scans, logs and settings carry over. Backups are now named `MORPHX-PRIVATE-backup_...json`; older backups still restore.
+- **Six KPI cards.** A new **Muscle Share (SMM %)** card (skeletal muscle divided by body weight) balances the grid into 2 x 3 on a phone and 3 x 2 on a wider screen, so muscle gain shows even when the scale stays flat.
+- **Lean bulk goal mode.** Profile, Goal mode now has **Lean bulk**: the calorie target is maintenance plus about 250 kcal, weight and muscle gains show in green, the protein suggestion applies, the progress bar works for a gaining target, and the projection card shows a gaining pace (0.25 to 0.5% of bodyweight a week).
+- **Mounjaro tab is now Protocol.** Only the tab label and the hints that point to it changed. The injection form and history keep their names.
+- **Quick log.** `+ Weight` (opens a small form that saves the AM fasted weight) and `+ Water 250 ml` (adds to today's water, with Undo) sit at the top of the Dashboard.
+- **Weight chart readout** now wraps onto two lines instead of being cut off, and the series are named **Clinic (kg)** and **AM Scale (kg)**.
+- **Cleanup.** The unused hidden `#visPage1Details` container is gone; the tiles live in `#visBreakTiles`.
+- **Updating on an iPhone.** The installed icon and name only change when the app is added to the Home Screen again. Export a backup first (Settings, Backup), because removing a Home Screen app can remove its stored data. Then add it again and restore the backup.
 
 ## What's new in v9.4
 
@@ -166,8 +181,8 @@ Everything you enter stays on your device (IndexedDB and localStorage). Nothing 
 | --- | --- |
 | `index.html` | The whole app |
 | `manifest.webmanifest` | Name, colours and icons for installing |
-| `sw.js` | Offline support (service worker). Version `v9.2.0` |
-| `apple-touch-icon-v2.png`, `apple-touch-icon-167-v2.png`, `apple-touch-icon-152-v2.png` | The icon iOS uses for Add to Home Screen |
+| `sw.js` | Offline support (service worker). Version `v10.0.0` |
+| `apple-touch-icon-v3.png`, `apple-touch-icon-167-v3.png`, `apple-touch-icon-152-v3.png` | The icon iOS uses for Add to Home Screen (the `-v2` files can be deleted) |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon-32.png`, `icon.svg` | Manifest, browser tab and source artwork |
 
 Everything sits in **one flat folder**. There is no `icons/` sub-folder, so upload every file to the root of the repository.

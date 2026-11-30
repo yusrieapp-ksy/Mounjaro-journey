@@ -1,4 +1,4 @@
-/* Visbody & Mounjaro Tracker: service worker
+/* MORPHX: service worker
  *
  * - Pages: network first (3.5 s timeout) so updates arrive as soon as you're online, falling back to the
  *   cached copy so the app opens instantly with no signal.
@@ -8,7 +8,7 @@
  * User data lives in IndexedDB / localStorage, never in these caches, so updating the app can't touch it.
  * Bump VERSION when you change this file or the pre-cache lists.
  */
-const VERSION = 'v9.4.0';
+const VERSION = 'v10.0.0';
 const SHELL_CACHE = `vmt-shell-${VERSION}`;
 const RUNTIME_CACHE = 'vmt-runtime';
 
@@ -19,9 +19,9 @@ const SHELL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon-v2.png',
-  './apple-touch-icon-167-v2.png',
-  './apple-touch-icon-152-v2.png',
+  './apple-touch-icon-v3.png',
+  './apple-touch-icon-167-v3.png',
+  './apple-touch-icon-152-v3.png',
   './favicon-32.png'
 ];
 
