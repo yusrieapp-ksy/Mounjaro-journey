@@ -5575,7 +5575,7 @@ without prior written permission from the copyright owner.</pre>
       const buffer = ['offramp', 'maintenance'].includes(ph.phase) && ph.days >= 8 && ph.days <= 35 ? 0.95 : 1;
       const raw = b.value * am.mult * buffer, maint = Math.round(raw / 10) * 10, floorV = (fl ? fl.value : b.value) + 100;
       let target = Math.max(floorV, Math.round((raw - def) / 10) * 10), ramp = null;
-      if (ph.phase === 'offramp' && mode === 'cut') { // off-ramp: about +125 kcal a week toward maintenance
+      if (ph.phase === 'offramp' && (mode === 'cut' || mode === 'recomp')) { // off-ramp for any goal with a deficit: about +125 kcal a week toward maintenance
         ramp = { week: ph.week, step: 125, from: target };
         target = Math.max(floorV, Math.min(maint, target + 125 * ph.week));
       }
