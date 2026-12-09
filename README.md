@@ -5,6 +5,22 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.1: after Mounjaro
+
+- **Mounjaro cycles.** Settings has a new **Mounjaro cycles** card. Each cycle has a first shot date and a final shot date (a planned date is fine, edit it if pens are spaced out). **+ Start new cycle** adds another cycle and never deletes anything. Older injections count as Cycle 1, and every new shot is tagged with its cycle.
+- **Phases from the dates.** Active treatment runs until the final shot. Days 1 to 7 after it keep your treatment targets. Days 8 to 28 are the metabolic off-ramp: the calorie target steps up about 125 kcal each week toward maintenance, and a clearance bar shows roughly how much of the last dose is still active (half-life about 5 days). From day 29 the app is in maintenance. A cut goal turns into Maintenance on its own, and you can still pick Lean recomp or Lean bulk by hand. A 5% adaptation buffer applies to maintenance calories on days 8 to 35.
+- **Dashboard strip** shows the phase, the clearance and today's calorie target during the washout and maintenance.
+- **Body Comp tab.** In maintenance the Protocol slot in the bottom bar becomes **Body Comp**. It holds the phase card, the 7-day median weight band (default plus or minus 1.5 kg, editable), the two-sign rebound check, the post-Mounjaro baseline, weekly tape results, a body fat % chart, a weight chart and strength retention.
+- **Rebound warning** fires only when both signs appear together: the 7-day median weight is above target plus the band, and the navel waist is up 1.0 cm or more across the last 3 weekly tape entries (2 weeks). It shows in the Body Comp tab and in the Today coach list.
+- **Lock Post-Mounjaro Baseline** saves your last Visbody body fat % and muscle, the 7-day median weight and the navel waist. Later check-ins are compared with it and read as glycogen and water, steady, or fat regain.
+- **Weekly tape and lift** (Daily tab, new collapsible card): navel waist, narrowest waist, hip, neck, plus a top dumbbell or kettlebell load. From these the app works out waist-to-height ratio (target under 0.50) and the US Navy body fat %. On days with both a tape and a Visbody scan, the Navy estimate is shifted to match Visbody, so the tape line continues from your last scan.
+- **Three-tier BMR.** Visbody BMR when the scan is 30 days old or less. Otherwise Katch-McArdle from the 7-day median weight and the latest body fat % (scan or calibrated tape). Otherwise Mifflin-St Jeor. An older scan is used only if nothing else is possible.
+- **Protein-first floor** after the final shot: at least 1.7 g per kg of target weight. The coach also flags a low 3-day step average and a due weekly tape.
+- **Archive.** In maintenance the Protocol tab opens as a read-only **Mounjaro cycle archive** with weight and waist change per dose tier, Visbody progression and **+ Start New Mounjaro Cycle**. Reach it from Body Comp or Settings. Injection logging and its due reminders stop after the final shot.
+- **Chart shading.** Mounjaro cycles are tinted on the Dashboard weight trend, the body composition trend and the new Body Comp charts.
+- Cycles, the baseline and the band are included in the JSON backup and restore with it.
+- **First step after updating:** open Settings, Mounjaro cycles and set the final shot date. Until you do, Cycle 1 stays open and the app behaves as before.
+
 ## What's new in v10.0: MORPHX
 
 - **New name and look.** The app is now **MORPHX** everywhere: browser title, Home Screen name, manifest, header, lock screen, privacy shield, welcome screen and first-open screen. The subtitle is "Precision Body Recomposition & Metabolic Telemetry". The accent colour is a crimson red (Settings, Accent Color Theme still lets you pick another, including the old cyan).

@@ -115,6 +115,8 @@ without prior written permission from the copyright owner.
       mask-image: linear-gradient(to right, transparent 0, #000 var(--hl, 0px), #000 calc(100% - var(--hr, 0px)), transparent 100%); }
     .hs-fade::-webkit-scrollbar { display: none; }
 
+    .mj-archive .mj-hbtns { display: none; }
+
     /* Custom Scrollbars & iOS Safe Areas */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
@@ -416,6 +418,8 @@ without prior written permission from the copyright owner.
           <div id="glanceGrid" class="grid grid-cols-5 gap-1.5 text-center"></div>
           <p id="glanceNote" class="text-[11px] text-slate-400"></p>
         </button>
+
+        <div id="phaseStrip" class="hidden"></div>
 
         <!-- v10: one-tap quick log -->
         <div class="grid grid-cols-2 gap-2">
@@ -771,8 +775,11 @@ without prior written permission from the copyright owner.
 
       <!-- TAB 3: MOUNJARO TRACKER -->
       <section id="tab-mounjaro" class="tab-content hidden space-y-6">
+        <!-- v10.1: phase card (washout) and read-only cycle archive (maintenance) -->
+        <div id="mjPhaseCard" class="hidden glass-card p-4 rounded-2xl border border-slate-800 space-y-2"></div>
+        <div id="mjArchiveCard" class="hidden space-y-4"></div>
         <!-- Tuesday Fasted Scale Fast-Log Card -->
-        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3 bg-gradient-to-r from-slate-900 to-cyan-950/40">
+        <div id="mjFastLogCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3 bg-gradient-to-r from-slate-900 to-cyan-950/40">
           <div class="flex justify-between items-center">
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-weight-scale text-cyan-400"></i> Fast Log: <span class="weigh-day">Tuesday</span> AM Fasted Scale
@@ -797,7 +804,7 @@ without prior written permission from the copyright owner.
         </div>
 
         <!-- Mounjaro Injection Logging Form -->
-        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-4">
+        <div id="mjFormCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-4">
           <div class="flex justify-between items-center border-b border-slate-800 pb-3">
             <div>
               <h2 id="mounjaroFormTitle" class="text-base font-bold text-white flex items-center gap-2">
@@ -891,6 +898,29 @@ without prior written permission from the copyright owner.
       </section>
 
       <!-- TAB 4: DAILY LOG & MEDICATIONS -->
+      <!-- v10.1: MAINTENANCE / BODY COMP TAB (takes the Protocol slot once maintenance starts) -->
+      <section id="tab-bodycomp" class="tab-content hidden space-y-6">
+        <div id="bcPhaseCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-2"></div>
+        <div id="bcBandCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3"></div>
+        <div id="bcBaselineCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3"></div>
+        <div id="bcTapeCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3"></div>
+        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-percent text-amber-400"></i> Body fat %: Visbody and tape</h3>
+          <div class="h-56 w-full relative"><canvas id="chartBcBodyFat"></canvas></div>
+          <p class="text-[10px] text-slate-500">The tape line is the US Navy estimate shifted by your paired Visbody days, so it continues from your last scan. Shaded: Mounjaro cycle.</p>
+        </div>
+        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-weight-scale text-cyan-400"></i> Weight: 7-day median and band</h3>
+          <div class="h-56 w-full relative"><canvas id="chartBcWeight"></canvas></div>
+          <p class="text-[10px] text-slate-500">Dashed lines are your target plus and minus the maintenance band. Shaded: Mounjaro cycle.</p>
+        </div>
+        <div id="bcStrengthCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-2"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openMjArchive()" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-box-archive text-cyan-400"></i> Mounjaro Cycle Archive</button>
+          <button type="button" onclick="startNewMjCycle()" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-plus text-cyan-400"></i> Start New Cycle</button>
+        </div>
+      </section>
+
       <section id="tab-dailylog" class="tab-content hidden space-y-6">
         <!-- Date Selector Strip: fixed three-column grid so the date box can never push past the card -->
         <div class="glass-card p-3 rounded-2xl border border-slate-800 space-y-2">
@@ -962,6 +992,21 @@ without prior written permission from the copyright owner.
           </div>
 
           <button type="button" onclick="editStepGoal()" class="text-[11px] text-cyan-400 underline">Steps goal <span id="stepGoalVal">8,000</span> · edit</button>
+
+          <!-- v10.1: weekly tape and lift load -->
+          <details id="tapeDetails" class="rounded-xl border border-slate-700 bg-slate-900/40">
+            <summary class="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-slate-200 flex items-center gap-2"><i class="fa-solid fa-ruler text-cyan-400"></i> Weekly tape and lift (optional)</summary>
+            <div class="px-3 pb-3 space-y-3">
+              <p class="text-[10px] text-slate-500">Measure fasted and relaxed, same spot each week. On a clinic scan day log it too: those pairs calibrate the home body fat estimate.</p>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="dailyTapeNavel" class="text-[11px] text-slate-400 block mb-1">Navel waist (cm)</label><input type="number" inputmode="decimal" step="0.1" id="dailyTapeNavel" onchange="saveDailyLogState()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+                <div><label for="dailyTapeNarrow" class="text-[11px] text-slate-400 block mb-1">Narrowest waist (cm)</label><input type="number" inputmode="decimal" step="0.1" id="dailyTapeNarrow" onchange="saveDailyLogState()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+                <div><label for="dailyTapeHip" class="text-[11px] text-slate-400 block mb-1">Hip / glute (cm)</label><input type="number" inputmode="decimal" step="0.1" id="dailyTapeHip" onchange="saveDailyLogState()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+                <div><label for="dailyTapeNeck" class="text-[11px] text-slate-400 block mb-1">Neck (cm)</label><input type="number" inputmode="decimal" step="0.1" id="dailyTapeNeck" onchange="saveDailyLogState()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+              </div>
+              <div><label for="dailyLiftLoad" class="text-[11px] text-slate-400 block mb-1">Top dumbbell / kettlebell load today (kg)</label><input type="number" inputmode="decimal" step="0.5" id="dailyLiftLoad" onchange="saveDailyLogState()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+            </div>
+          </details>
 
           <!-- Exercise Checklist -->
           <div class="space-y-2">
@@ -1389,6 +1434,17 @@ without prior written permission from the copyright owner.
           <button onclick="toggleSettingsDrawer(false)" class="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
+        </div>
+
+        <!-- v10.1: Mounjaro cycles -->
+        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-syringe text-cyan-400"></i> Mounjaro cycles</h3>
+            <button type="button" onclick="startNewMjCycle()" class="text-xs text-cyan-400 underline">+ Start new cycle</button>
+          </div>
+          <div id="mjCycleList" class="space-y-2"></div>
+          <button type="button" onclick="openMjArchive(true)" class="w-full text-xs text-cyan-400 border border-slate-700 rounded-xl py-2.5">Mounjaro cycle archive</button>
+          <p class="text-[10px] leading-relaxed text-slate-500">Set the final shot date (a planned date is fine, edit it if pens are spaced out). Days 1 to 7 after it keep your treatment targets, days 8 to 28 step calories up toward maintenance, and from day 29 maintenance mode starts. Nothing is ever deleted.</p>
         </div>
 
         <!-- Profile & goals -->
@@ -2361,7 +2417,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.0';
+    const APP_VERSION = '10.1';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -2581,6 +2637,12 @@ without prior written permission from the copyright owner.</pre>
         prefs.calorieFloor = isNum(nt.calorieFloor) && nt.calorieFloor > 0 ? nt.calorieFloor : null;
         ['sugarMax', 'fatMax', 'calorieMax', 'activity', 'deficit', 'waterTarget', 'stepTarget'].forEach(k => { if (nt[k] === null || isNum(nt[k])) prefs[k] = nt[k]; });
         if (nt.targetsAt && typeof nt.targetsAt === 'object') prefs.targetsAt = nt.targetsAt;
+      }
+      if (imported.maintenance && typeof imported.maintenance === 'object') { // v10.1
+        const m = imported.maintenance;
+        if (Array.isArray(m.cycles)) prefs.mounjaroCycles = m.cycles.filter(c => c && /^\d{4}-\d{2}-\d{2}$/.test(c.startDate || ''));
+        if (m.baselineLock && typeof m.baselineLock === 'object') prefs.baselineLock = m.baselineLock;
+        if (isNum(m.band) && m.band > 0) prefs.maintBand = m.band;
       }
       if (Array.isArray(imported.savedMeals)) prefs.meals = imported.savedMeals;
       if (['dark', 'light', 'auto'].includes(imported.appearance)) prefs.theme = imported.appearance;
@@ -2866,6 +2928,7 @@ without prior written permission from the copyright owner.</pre>
       return d >= 7 ? { text: `Backup due \u00b7 ${age}`, c: '#fbbf24' } : { text: `Backup OK \u00b7 ${age}`, c: '#34d399' };
     }
     function injectionStatus() {
+      if (['coverage', 'offramp', 'maintenance'].includes(getPhaseState().phase)) return null; // no more injections due after the final shot
       const last = appState.mjShots[appState.mjShots.length - 1]; if (!last) return null;
       const d = daysUntil(addDaysStr(String(last.dateTime).slice(0, 10), 7));
       if (d > 1) return { text: `Next injection in ${d} days`, c: '#94a3b8', hot: false };
@@ -3007,6 +3070,184 @@ without prior written permission from the copyright owner.</pre>
     function clearQuickPaste() { ['foodQuickPaste', 'foodItemCal', 'foodItemProtein', 'foodItemFat', 'foodItemSugar'].forEach(id => { const e = $id(id); if (e) e.value = ''; }); parseQuickPaste(); }
     function togglePinMode() { playSfx('click'); viewState.pinMode = viewState.pinMode === 'eaten' ? 'left' : 'eaten'; renderFoodDay(); }
 
+
+    /* ==========================================================================
+       v10.1 UI: nav slot, phase cards, Body Comp tab, archive, cycle editor
+       ========================================================================== */
+    const PH_COLOR = { active: '#ff5d6c', none: '#94a3b8', pre: '#94a3b8', coverage: '#fbbf24', offramp: '#fbbf24', maintenance: '#34d399' };
+    function applyNavSlot() { // Protocol while treating, Body Comp once maintenance starts
+      const b = document.getElementById('nav-tab-mounjaro'); if (!b) return;
+      const m = getPhaseState().phase === 'maintenance';
+      b.querySelector('i').className = `fa-solid ${m ? 'fa-heart-pulse' : 'fa-syringe'} text-lg mb-0.5`;
+      b.querySelector('span').textContent = m ? 'Body Comp' : 'Protocol';
+      b.setAttribute('onclick', m ? "switchTab('tab-bodycomp')" : "switchTab('tab-mounjaro')");
+    }
+    function phaseCardHtml() {
+      const ph = getPhaseState(), c = PH_COLOR[ph.phase] || '#94a3b8', TD = tdeeFor(localDateStr()), cy = ph.cycle;
+      const fin = cy && cy.finalShotDate ? shortDate(cy.finalShotDate, true) : null;
+      let line = '';
+      if (ph.phase === 'none') line = 'No cycle yet. Your first logged injection starts Cycle 1.';
+      else if (ph.phase === 'pre') line = `Treatment starts ${shortDate(cy.startDate, true)}.`;
+      else if (ph.phase === 'active') line = `Day ${ph.days} of this cycle. ${fin ? `Final shot planned ${fin}.` : 'No final shot date set yet.'}`;
+      else if (ph.phase === 'coverage') line = `Day ${ph.days} after the final shot (${fin}). The last dose is still at treatment level, so targets stay as they are.`;
+      else if (ph.phase === 'offramp') line = `Day ${ph.days} of 28 after the final shot. Hunger returns now, so calories step up about 125 kcal each week toward maintenance.`;
+      else line = `Day ${ph.days} after the final shot (${fin}). Maintenance is on: body fat from your latest source, 7-day median weight band, weekly tape and a protein-first floor.`;
+      const bar = ['coverage', 'offramp'].includes(ph.phase) ? `<div class="space-y-1"><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full" style="width:${ph.clear}%;background:${c}"></div></div><div class="text-[10px] text-slate-400">About ${ph.clear}% of the last dose is still active (half-life about 5 days).</div></div>` : '';
+      const tg = TD ? `<div class="text-[11px] text-slate-400">Today: ${TD.target.toLocaleString()} kcal target, maintenance ${TD.maint.toLocaleString()} kcal${TD.ramp ? `, off-ramp week ${TD.ramp.week} of 3` : ''}.</div>` : '';
+      return `<div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-hourglass-half" style="color:${c}"></i> ${esc(ph.label)}</h3><span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${c}22;color:${c}">${ph.phase === 'maintenance' ? 'Day ' + ph.days : ph.days !== null ? 'Day ' + ph.days : '\u2013'}</span></div><div class="text-xs text-slate-300">${line}</div>${bar}${tg}`;
+    }
+    function renderPhaseStrip() {
+      const el = document.getElementById('phaseStrip'); if (!el) return;
+      const ph = getPhaseState();
+      if (!['coverage', 'offramp', 'maintenance'].includes(ph.phase)) { el.className = 'hidden'; el.innerHTML = ''; return; }
+      const TD = tdeeFor(localDateStr()), c = PH_COLOR[ph.phase];
+      const txt = ph.phase === 'maintenance' ? `Maintenance, day ${ph.days} after the final shot` : `${ph.label}, day ${ph.days}, about ${ph.clear}% of last dose active`;
+      el.className = '';
+      el.innerHTML = `<button type="button" onclick="openPhaseHome()" class="w-full glass-card p-3 rounded-2xl border border-slate-800/80 flex items-center gap-3 text-left"><span class="w-8 h-8 rounded-xl flex-none flex items-center justify-center" style="background:${c}22;color:${c}"><i class="fa-solid ${ph.phase === 'maintenance' ? 'fa-heart-pulse' : 'fa-hourglass-half'}"></i></span><span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-white">${txt}</span>${TD ? `<span class="block text-[11px] text-slate-400">Target ${TD.target.toLocaleString()} kcal today</span>` : ''}</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i></button>`;
+    }
+    function openPhaseHome() { switchTab(getPhaseState().phase === 'maintenance' ? 'tab-bodycomp' : 'tab-mounjaro'); }
+    function goLogTape() {
+      playSfx('click'); document.getElementById('dailyLogDateInput').value = localDateStr(); switchTab('tab-dailylog');
+      setTimeout(() => { const d = document.getElementById('tapeDetails'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 300);
+    }
+    function setMaintBand(v) { const n = parseFloat(v); if (n > 0 && n <= 10) { prefs.maintBand = n; LS.set('vmt_prefs', prefs); } renderBodyComp(); }
+    const r1x = v => (isNum(v) ? String(Math.round(v * 10) / 10) : '\u2013');
+    function lockBaseline() {
+      const rw = rollingWeight(), sc = (appState.visbodyScans || []).filter(x => isNum(x.pbf) || isNum(x.smm)), last = sc[sc.length - 1];
+      if (!rw || !last) { showToast('Needs a Visbody scan and morning weights first', 'error'); return; }
+      if (prefs.baselineLock && !confirm(`Replace the baseline locked on ${prefs.baselineLock.date}?`)) return;
+      const tp = tapeEntries().filter(t => isNum(t.navel)), lt = tp[tp.length - 1];
+      const navel = lt && lt.date >= last.date ? lt.navel : isNum(last.midWaist) ? last.midWaist : lt ? lt.navel : null;
+      prefs.baselineLock = { date: localDateStr(), scanDate: last.date, bf: isNum(last.pbf) ? last.pbf : null, smm: isNum(last.smm) ? last.smm : null, weight: rw.value, navel: isNum(navel) ? navel : null };
+      LS.set('vmt_prefs', prefs); playSfx('chime'); showToast('Post-Mounjaro baseline locked'); renderBodyComp();
+    }
+    function renderBodyComp() {
+      const $g = id => document.getElementById(id), today = localDateStr();
+      $g('bcPhaseCard').innerHTML = phaseCardHtml();
+      // weight band and dual-trigger rebound
+      const rb = reboundAlert(), wb = rb.wb, dot = (on, t, sub) => `<div class="flex items-start gap-2 text-xs"><span class="mt-1 w-2 h-2 rounded-full flex-none" style="background:${on === null ? '#64748b' : on ? '#fb7185' : '#34d399'}"></span><span class="text-slate-200">${t}<span class="block text-[10px] text-slate-500">${sub}</span></span></div>`;
+      let band = `<div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-cyan-400"></i> 7-day weight band</h3><label class="text-[11px] text-slate-400 flex items-center gap-1">\u00b1<input type="number" step="0.5" min="0.5" max="10" value="${maintBand()}" onchange="setMaintBand(this.value)" class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" aria-label="Maintenance band in kg"> kg</label></div>`;
+      if (!wb) band += '<div class="text-xs text-slate-400">Set a target weight (Settings, Profile and goals) and log morning weights to see your band.</div>';
+      else {
+        const col = wb.state === 'inside' ? 'text-emerald-400' : wb.state === 'above' ? 'text-rose-400' : 'text-amber-400', word = wb.state === 'inside' ? 'Inside the band' : wb.state === 'above' ? 'Above the band' : 'Below the band';
+        band += `<div class="flex items-end justify-between"><div><div class="text-2xl font-black text-white">${wb.median.toFixed(1)} <span class="text-xs font-semibold text-slate-400">kg median</span></div><div class="text-[11px] text-slate-400">${wb.n} weigh-in${wb.n === 1 ? '' : 's'} in the last 7 days</div></div><div class="text-right"><div class="text-xs font-bold ${col}">${word}</div><div class="text-[11px] text-slate-400">${sgn1(wb.diff)} kg vs target ${wb.target.toFixed(1)}</div></div></div>`;
+      }
+      band += `<div class="space-y-2 pt-1">${dot(wb ? wb.state === 'above' : null, 'Median above the upper band', wb ? `Upper limit ${(wb.target + wb.band).toFixed(1)} kg` : 'Needs a target weight')}${dot(rb.rise === null ? null : rb.waistTrig, 'Navel waist up 1.0 cm or more over 2 weekly check-ins', rb.rise === null ? `Needs 3 weekly tape entries (${rb.weeks} so far)` : `Change over the last 2 weeks: ${sgn1(rb.rise)} cm`)}</div>`;
+      band += rb.fire ? '<div class="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs text-rose-200">Rebound warning: both signs are present. Hold protein-first meals, keep steps up and re-check the tape next week.</div>' : '<div class="text-[10px] text-slate-500">The warning only fires when both signs appear together, so normal water and glycogen swings stay quiet.</div>';
+      $g('bcBandCard').innerHTML = band;
+      // baseline anchor
+      const bl = prefs.baselineLock, tp = tapeEntries().filter(t => isNum(t.navel)), lt = tp[tp.length - 1], rw = rollingWeight();
+      let bh = `<div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-lock text-cyan-400"></i> Post-Mounjaro baseline</h3><button type="button" onclick="lockBaseline()" class="text-xs text-cyan-400 underline">${bl ? 'Re-lock' : 'Lock baseline'}</button></div>`;
+      if (!bl) bh += '<div class="text-xs text-slate-400">On your final clinic visit, tap Lock baseline. It saves your last Visbody body fat % and muscle, the 7-day median weight and the navel waist, so later check-ins can tell glycogen and water from fat regain.</div>';
+      else {
+        const dW = rw ? rw.value - bl.weight : null, nowNav = lt ? lt.navel : null, dN = isNum(nowNav) && isNum(bl.navel) ? nowNav - bl.navel : null;
+        let read = 'Log a weekly tape to read the change.', rc = 'text-slate-300';
+        if (dN !== null && dW !== null) {
+          if (dN >= 1.0) { read = 'Waist is expanding: this looks like fat regain. Act early.'; rc = 'text-rose-300'; }
+          else if (dW > 2.0) { read = 'Scale is above the usual 1 to 2 kg rebound while the waist is steady. Watch another week.'; rc = 'text-amber-300'; }
+          else if (dW > 0.3) { read = 'Scale up, waist steady: most likely glycogen and water, which is normal after stopping.'; rc = 'text-emerald-300'; }
+          else { read = 'Weight and waist are holding at the anchor.'; rc = 'text-emerald-300'; }
+        }
+        const row = (l, a, b, u) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-bold text-white">${b}</div><div class="text-[10px] text-slate-500">locked ${a}${u}</div></div>`;
+        bh += `<div class="text-[11px] text-slate-400">Locked ${shortDate(bl.date, true)} from the scan of ${shortDate(bl.scanDate, true)}.</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${row('Median weight', r1x(bl.weight), rw ? `${r1x(rw.value)} kg` : '\u2013', ' kg')}${row('Navel waist', r1x(bl.navel), isNum(nowNav) ? `${r1x(nowNav)} cm` : '\u2013', ' cm')}${row('Body fat %', r1x(bl.bf), (latestBodyFat() ? `${r1x(latestBodyFat().value)} %` : '\u2013'), ' %')}${row('Muscle (SMM)', r1x(bl.smm), `${r1x(bl.smm)} kg`, ' kg')}</div><div class="text-xs ${rc}">${read}</div>`;
+      }
+      $g('bcBaselineCard').innerHTML = bh;
+      // tape metrics
+      const cal = navyCalibration(), tail = tapeEntries(), lt2 = tail[tail.length - 1], ts = bodyFatSeries(), lbf = ts[ts.length - 1], wh = lt2 ? whtr(lt2) : null;
+      const kpi = (l, v, sub, c) => `<div class="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-lg font-black ${c || 'text-white'}">${v}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
+      let th = `<div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-ruler text-cyan-400"></i> Weekly tape</h3><button type="button" onclick="goLogTape()" class="text-xs text-cyan-400 underline">Log weekly tape</button></div>`;
+      th += lt2 ? `<div class="text-[11px] text-slate-400">Latest tape: ${shortDate(lt2.date, true)}${dayDiff(lt2.date, today) >= 8 ? ' (a new one is due)' : ''}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${kpi('Navel waist', isNum(lt2.navel) ? `${lt2.navel} cm` : '\u2013', 'tape')}${kpi('Waist to height', wh !== null ? wh.toFixed(2) : '\u2013', wh === null ? 'needs height' : wh < 0.5 ? 'under 0.50, on target' : 'target under 0.50', wh === null ? '' : wh < 0.5 ? 'text-emerald-400' : 'text-amber-400')}${kpi('Hip', isNum(lt2.hip) ? `${lt2.hip} cm` : '\u2013', 'tape')}${kpi('Neck', isNum(lt2.neck) ? `${lt2.neck} cm` : '\u2013', 'tape')}</div>` : '<div class="text-xs text-slate-400">No tape logged yet. Add navel and narrowest waist, hip and neck once a week on the Daily tab.</div>';
+      th += `<div class="grid grid-cols-2 gap-2">${kpi('Navy body fat', lbf ? `${lbf.raw} %` : '\u2013', 'raw tape estimate')}${kpi('Calibrated to Visbody', lbf ? `${lbf.cal} %` : '\u2013', cal.n ? `${sgn1(cal.offset)} points from ${cal.n} paired day${cal.n === 1 ? '' : 's'}` : 'log tape on scan days to calibrate')}</div>`;
+      if (!profile.height || !(profile.sex === 'male' || profile.sex === 'female')) th += '<div class="text-[10px] text-amber-300">Add height and sex in Settings, Profile and goals so the body fat estimate can run.</div>';
+      $g('bcTapeCard').innerHTML = th;
+      // strength proxy
+      const from = addDaysStr(today, -27), recs = (appState.dailyLogs || []).filter(r => r.date >= from && r.date <= today), defEx = getDefaultExercises();
+      const lift = recs.filter(r => r.isWorkoutDay).length, core = recs.filter(r => { const l = r.circuit || defEx; return l.length > 0 && l.every(e => (r.exercises || {})[e.id]); }).length;
+      const loads = tapeEntries().filter(t => isNum(t.load)), recent = loads.filter(t => t.date >= from).map(t => t.load), before = loads.filter(t => t.date < from && t.date >= addDaysStr(from, -28)).map(t => t.load);
+      const topNow = recent.length ? Math.max(...recent) : null, topBefore = before.length ? Math.max(...before) : null;
+      $g('bcStrengthCard').innerHTML = `<h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-dumbbell text-indigo-400"></i> Strength retention (last 28 days)</h3><div class="grid grid-cols-3 gap-2">${kpi('Lifting days', String(lift), 'dumbbell days ticked')}${kpi('Full core days', String(core), 'whole circuit done')}${kpi('Top load', topNow !== null ? `${topNow} kg` : '\u2013', topBefore !== null && topNow !== null ? `${sgn1(topNow - topBefore)} kg vs the 28 days before` : 'log a load on the Daily tab')}</div><div class="text-[10px] text-slate-500">Steady or rising loads with a steady waist are your day-to-day proof that lean mass is holding.</div>`;
+      // charts
+      const sc = (appState.visbodyScans || []).filter(x => isNum(x.pbf)), bfDates = [...new Set([...sc.map(x => x.date), ...ts.map(x => x.date)])].sort(), multi = new Set(bfDates.map(d => d.slice(0, 4))).size > 1;
+      createOrUpdateChart('chartBcBodyFat', { type: 'line', data: { labels: bfDates.map(d => shortDate(d, multi)), datasets: [
+        { label: 'Visbody (%)', data: bfDates.map(d => { const x = sc.find(s => s.date === d); return x ? x.pbf : null; }), borderColor: '#94a3b8', backgroundColor: '#94a3b8', tension: 0.3, spanGaps: true },
+        { label: 'Tape, calibrated (%)', data: bfDates.map(d => { const x = ts.find(s => s.date === d); return x ? x.cal : null; }), borderColor: '#ef2b3c', borderDash: [5, 4], tension: 0.3, spanGaps: true }
+      ] }, options: chartOpts({ plugins: { cycleShade: { dates: bfDates } } }, bfDates.length) });
+      const am = [...(appState.amScaleLogs || [])].filter(l => isNum(l.amWeight)).sort((a, b) => a.date.localeCompare(b.date)), tw = parseFloat(profile.targetWeight), bd = maintBand(), multiW = new Set(am.map(x => x.date.slice(0, 4))).size > 1;
+      const med = d => { const r = rollingWeight(d); return r && r.n ? r.value : null; };
+      createOrUpdateChart('chartBcWeight', { type: 'line', data: { labels: am.map(x => shortDate(x.date, multiW)), datasets: [
+        { label: 'AM Scale (kg)', data: am.map(x => x.amWeight), borderColor: 'rgba(148,163,184,0.7)', pointRadius: 2, tension: 0.2, spanGaps: true },
+        { label: '7-day median (kg)', data: am.map(x => med(x.date)), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true },
+        ...(tw > 0 ? [{ label: 'Target', data: am.map(() => tw), borderColor: '#38bdf8', borderWidth: 1.5, pointRadius: 0, noPill: true }, { label: 'Upper band', data: am.map(() => tw + bd), borderColor: 'rgba(251,113,133,0.7)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }, { label: 'Lower band', data: am.map(() => tw - bd), borderColor: 'rgba(251,191,36,0.6)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }] : [])
+      ] }, options: chartOpts({ plugins: { cycleShade: { dates: am.map(x => x.date) } } }, am.length) });
+    }
+
+    /* ---- read-only cycle archive on the Protocol tab ---- */
+    function openMjArchive(fromSettings) { if (fromSettings) toggleSettingsDrawer(false); switchTab('tab-mounjaro'); }
+    function amAt(date, tol) { let best = null, bd = 99; (appState.amScaleLogs || []).forEach(l => { if (!isNum(l.amWeight)) return; const d = Math.abs(dayDiff(l.date, date)); if (d <= tol && d < bd) { best = l.amWeight; bd = d; } }); return best; }
+    function scanAt(date, tol, key) { let best = null, bd = 99; (appState.visbodyScans || []).forEach(l => { if (!isNum(l[key])) return; const d = Math.abs(dayDiff(l.date, date)); if (d <= tol && d < bd) { best = l[key]; bd = d; } }); return best; }
+    function cycleTiers(c) {
+      const shots = (appState.mjShots || []).map(x => ({ ...x, d: String(x.dateTime).slice(0, 10) })).filter(x => x.d >= c.startDate && (!c.finalShotDate || x.d <= c.finalShotDate)).sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+      const runs = []; shots.forEach(x => { const l = runs[runs.length - 1]; if (l && Number(l.dose) === Number(x.dose)) l.n++; else runs.push({ dose: Number(x.dose), start: x.d, n: 1 }); });
+      const endAll = c.finalShotDate || (shots.length ? shots[shots.length - 1].d : c.startDate);
+      return runs.map((r, i) => { const end = i < runs.length - 1 ? runs[i + 1].start : endAll, w0 = amAt(r.start, 3), w1 = amAt(end, 3), a0 = scanAt(r.start, 7, 'midWaist'), a1 = scanAt(end, 7, 'midWaist'); return { ...r, end, dW: isNum(w0) && isNum(w1) ? w1 - w0 : null, dA: isNum(a0) && isNum(a1) ? a1 - a0 : null }; });
+    }
+    function archiveHtml() {
+      const cy = mjCyclesEff().slice().reverse(), dl = v => (isNum(v) ? `${sgn1(v)}` : '\u2013');
+      const blocks = cy.map(c => {
+        const tiers = cycleTiers(c), endD = c.finalShotDate || localDateStr(), w0 = amAt(c.startDate, 7), w1 = amAt(endD, 7), a0 = scanAt(c.startDate, 10, 'midWaist'), a1 = scanAt(endD, 10, 'midWaist');
+        const sc = (appState.visbodyScans || []).filter(x => x.date >= c.startDate && x.date <= addDaysStr(endD, 7)), f = sc[0], l = sc[sc.length - 1];
+        const rows = tiers.map(t => `<tr class="border-b border-slate-800"><td class="p-2 font-bold text-emerald-400">${t.dose} mg</td><td class="p-2 text-slate-300">${shortDate(t.start)} to ${shortDate(t.end)}</td><td class="p-2 text-slate-400">${t.n}</td><td class="p-2 text-right text-white">${dl(t.dW)} kg</td><td class="p-2 text-right text-white">${dl(t.dA)} cm</td></tr>`).join('');
+        const prog = f && l && f !== l ? `<div class="grid grid-cols-3 gap-2 text-center">${[['Weight', f.weight, l.weight, 'kg'], ['Body fat', f.pbf, l.pbf, '%'], ['Muscle', f.smm, l.smm, 'kg']].map(([n, a, b, u]) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${n}</div><div class="text-xs font-bold text-white">${r1x(a)} to ${r1x(b)} ${u}</div><div class="text-[10px] text-slate-500">${isNum(a) && isNum(b) ? sgn1(b - a) : '\u2013'} ${u}</div></div>`).join('')}</div>` : '<div class="text-[11px] text-slate-500">Visbody progression needs two scans inside the cycle.</div>';
+        return `<div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3"><div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">${esc(String(c.id).replace('_', ' '))}</h3><span class="text-[10px] text-slate-400">${shortDate(c.startDate, true)} to ${c.finalShotDate ? shortDate(c.finalShotDate, true) : 'open'}</span></div><div class="grid grid-cols-2 gap-2 text-center"><div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Weight change</div><div class="text-sm font-bold text-white">${isNum(w0) && isNum(w1) ? sgn1(w1 - w0) + ' kg' : '\u2013'}</div></div><div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Waist change</div><div class="text-sm font-bold text-white">${isNum(a0) && isNum(a1) ? sgn1(a1 - a0) + ' cm' : '\u2013'}</div></div></div>${tiers.length ? `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-slate-400 text-left"><th class="p-2">Dose</th><th class="p-2">Dates</th><th class="p-2">Shots</th><th class="p-2 text-right">Weight</th><th class="p-2 text-right">Waist</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="text-[11px] text-slate-500">No injections logged in this cycle.</div>'}${prog}</div>`;
+      }).join('');
+      return `<div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-box-archive text-cyan-400"></i> Mounjaro cycle archive</h3><div class="text-xs text-slate-400">Read-only summary. Your injection records are still saved below and in every backup.</div><div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="switchTab('tab-bodycomp')" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold py-2.5 rounded-xl">Back to Body Comp</button><button type="button" onclick="startNewMjCycle()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold py-2.5 rounded-xl">+ Start New Mounjaro Cycle</button></div></div>${blocks}`;
+    }
+    function renderMjArchiveMode() {
+      const ph = getPhaseState(), arch = ph.phase === 'maintenance', tab = document.getElementById('tab-mounjaro'); if (!tab) return;
+      tab.classList.toggle('mj-archive', arch);
+      ['mjFastLogCard', 'mjFormCard'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.toggle('hidden', arch); });
+      const pc = document.getElementById('mjPhaseCard'); if (pc) { const show = ['coverage', 'offramp'].includes(ph.phase); pc.classList.toggle('hidden', !show); if (show) pc.innerHTML = phaseCardHtml(); }
+      const ac = document.getElementById('mjArchiveCard'); if (ac) { ac.classList.toggle('hidden', !arch); if (arch) ac.innerHTML = archiveHtml(); }
+    }
+
+    /* ---- cycle editor (Settings) ---- */
+    function saveCycles(cy) {
+      const today = localDateStr();
+      prefs.mounjaroCycles = cy.map(c => ({ id: c.id, startDate: c.startDate, finalShotDate: c.finalShotDate || null, status: !c.finalShotDate || c.finalShotDate >= today ? 'active' : 'completed' }));
+      LS.set('vmt_prefs', prefs); applyNavSlot();
+      if (appState.activeTab === 'tab-bodycomp' && getPhaseState().phase !== 'maintenance') switchTab('tab-mounjaro'); else renderActiveTab();
+      renderMjCycleList(); renderPhaseStrip();
+    }
+    function renderMjCycleList() {
+      const el = document.getElementById('mjCycleList'); if (!el) return;
+      const cy = mjCyclesEff(), inp = 'bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white w-full';
+      el.innerHTML = cy.length ? cy.map(c => `<div class="p-2.5 bg-slate-800/60 rounded-xl border border-slate-700 space-y-2"><div class="text-xs font-bold text-white">${esc(String(c.id).replace('_', ' '))}</div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">First shot</label><input type="date" value="${esc(c.startDate)}" onchange="updateMjCycle('${esc(c.id)}','startDate',this.value)" class="${inp}"></div><div><label class="text-[10px] text-slate-400 block mb-1">Final shot (planned or actual)</label><input type="date" value="${esc(c.finalShotDate || '')}" onchange="updateMjCycle('${esc(c.id)}','finalShotDate',this.value)" class="${inp}"></div></div></div>`).join('') : '<div class="text-xs text-slate-500">No cycle yet. Your first logged injection starts Cycle 1.</div>';
+    }
+    function updateMjCycle(id, key, val) {
+      const cy = mjCyclesEff().map(c => ({ ...c })), c = cy.find(x => x.id === id); if (!c) return;
+      const old = c[key]; c[key] = key === 'finalShotDate' && !val ? null : val;
+      if (!c.startDate || (c.finalShotDate && c.finalShotDate < c.startDate)) { c[key] = old; showToast('The final shot cannot be before the first shot', 'error'); renderMjCycleList(); return; }
+      saveCycles(cy); showToast('Cycle updated');
+    }
+    function startNewMjCycle() {
+      if (!confirm('Start a new Mounjaro cycle today? Earlier cycles and every record stay saved. Targets switch back to active-treatment logic.')) return;
+      const cy = mjCyclesEff().map(c => ({ ...c })), today = localDateStr(), open = cy[cy.length - 1];
+      if (open && (!open.finalShotDate || open.finalShotDate >= today)) { const last = [...(appState.mjShots || [])].reverse().find(x => String(x.dateTime).slice(0, 10) <= today); open.finalShotDate = last ? String(last.dateTime).slice(0, 10) : today; if (open.finalShotDate < open.startDate) open.finalShotDate = open.startDate; }
+      cy.push({ id: `cycle_${cy.length + 1}`, startDate: today, finalShotDate: null, status: 'active' });
+      playSfx('chime'); saveCycles(cy); showToast('New cycle started');
+      if (appState.activeTab === 'tab-mounjaro' || appState.activeTab === 'tab-bodycomp') switchTab('tab-mounjaro');
+    }
+    function cycleForNewShot(date) { // a shot dated after the final shot of the current cycle
+      const ph = getPhaseState(date);
+      if (['coverage', 'offramp', 'maintenance'].includes(ph.phase)) {
+        const cy = mjCyclesEff().map(c => ({ ...c }));
+        if (confirm('This shot is after the final shot date. OK starts a new cycle on this date. Cancel keeps the current cycle and extends its final shot date.')) cy.push({ id: `cycle_${cy.length + 1}`, startDate: date, finalShotDate: null, status: 'active' });
+        else { const c = cy.find(x => x.id === ph.cycle.id); if (c) c.finalShotDate = date; }
+        saveCycles(cy);
+      } else if (!Array.isArray(prefs.mounjaroCycles) || !prefs.mounjaroCycles.length) { saveCycles(mjCyclesEff().length ? mjCyclesEff() : [{ id: 'cycle_1', startDate: date, finalShotDate: null, status: 'active' }]); }
+      return cycleIdFor(date);
+    }
+
     /* ---- one body-composition trend chart with a pill switcher ---- */
     const VIS_MODES = { fat: ['Fat mass', 'fa-chart-area text-amber-400', 'Body Fat Mass (kg)'], smm: ['Muscle', 'fa-dumbbell text-indigo-400', 'Skeletal Muscle Mass (kg), zoomed'], lbm: ['Lean mass', 'fa-person text-teal-400', 'Lean Mass and Muscle (kg)'], vfl: ['Visceral', 'fa-heart-pulse text-rose-400', 'Visceral Fat Level'], waist: ['Waist', 'fa-ruler-horizontal text-emerald-400', 'Waist Circumferences (cm)'], water: ['Water', 'fa-droplet text-sky-400', 'ECW/TBW ratio (normal 0.360 to 0.390)'] };
     // v9.3: the chosen graph is remembered only while the app is open; a fresh launch starts on Fat mass again
@@ -3032,6 +3273,7 @@ without prior written permission from the copyright owner.</pre>
       else if (mode === 'waist') cfg = { type: 'line', data: { labels, datasets: [{ label: 'High Waist', data: scans.map(s => s.highWaist), borderColor: '#10b981', spanGaps: true }, { label: 'Mid Waist', data: scans.map(s => s.midWaist), borderColor: '#ef2b3c', spanGaps: true }, { label: 'Low Waist', data: scans.map(s => s.lowWaist), borderColor: '#8b5cf6', spanGaps: true }] }, options: chartOpts({}, scans.length) };
       else cfg = { type: 'line', data: { labels, datasets: [{ label: 'ECW/TBW ratio', data: scans.map(s => s.ecwRatio), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, spanGaps: true }] }, options: chartOpts({ ...NO_LEGEND, scales: { y: { min: 0.34, max: 0.42, grid: { color: 'rgba(255,255,255,0.05)' } } } }, scans.length) };
       CHART_EMPTY.chartVisTrend = { fat: 'Add at least 2 Visbody scans to see fat mass.', lbm: 'Add at least 2 scans with lean mass (import the PDFs).', smm: 'Add at least 2 Visbody scans to see muscle mass.', vfl: 'Add at least 2 Visbody scans to see visceral fat.', waist: 'Add at least 2 scans with waist measurements.', water: 'Add at least 2 scans with body water readings.' }[mode];
+      cfg.options = cfg.options || {}; cfg.options.plugins = { ...(cfg.options.plugins || {}), cycleShade: { dates: scans.map(x => x.date) } };
       createOrUpdateChart('chartVisTrend', cfg);
     }
 
@@ -3183,6 +3425,16 @@ without prior written permission from the copyright owner.</pre>
       if (hr >= 14 && waterTarget() > 0 && (f.water || 0) < waterTarget() * 0.4) add(4, 'fa-droplet', '#38bdf8', `Water is at ${liters(f.water || 0)} of ${liters(waterTarget())}.`, 'tab-food');
       const apptD = profile.nextAppt ? daysUntil(profile.nextAppt) : null;
       if (apptD !== null && apptD >= 0 && apptD <= 7) add(apptD <= 1 ? 2 : 5, 'fa-file-lines', '#ff5d6c', `Appointment ${apptD === 0 ? 'today' : apptD === 1 ? 'tomorrow' : `in ${apptD} days`}: tap for a plain-English summary.`, 'summary');
+      const phNow = getPhaseState(today).phase;
+      if (['coverage', 'offramp', 'maintenance'].includes(phNow)) { // v10.1 rebound guardrails
+        const rb = reboundAlert();
+        if (rb.fire) add(1, 'fa-triangle-exclamation', '#fb7185', `Rebound warning: 7-day median ${rb.wb.median.toFixed(1)} kg is ${rb.wb.diff.toFixed(1)} kg over target and navel waist is up ${rb.rise} cm over 2 weeks. Lean on protein first and keep steps up.`, 'tab-bodycomp');
+        const pt = proteinTarget();
+        if (hr >= 14 && (f.protein || 0) < pt * 0.5) add(2, 'fa-drumstick-bite', '#fbbf24', `Protein first: ${Math.round(f.protein || 0)} of ${pt} g so far. Hunger is returning, so anchor each meal on protein.`, 'tab-food');
+        const st = [1, 2, 3].map(i => dailyRec(addDaysStr(today, -i))).map(r => (r && isNum(r.steps) ? r.steps : null)).filter(isNum);
+        if (st.length >= 2) { const avg = Math.round(st.reduce((a, b) => a + b, 0) / st.length); if (avg < stepGoal() * 0.75) add(3, 'fa-shoe-prints', '#38bdf8', `Steps averaged ${avg.toLocaleString()} over the last ${st.length} days (goal ${stepGoal().toLocaleString()}). Keep a step floor.`, 'tab-dailylog'); }
+        if (phNow === 'maintenance') { const te = tapeEntries(), lt = te[te.length - 1]; if (!lt || dayDiff(lt.date, today) >= 8) add(3, 'fa-ruler', '#ff5d6c', 'Weekly tape is due: navel and narrowest waist, hip and neck.', 'tape'); }
+      }
       return items.sort((a, b) => a.p - b.p).slice(0, 3);
     }
     async function renderCoach() {
@@ -3190,7 +3442,7 @@ without prior written permission from the copyright owner.</pre>
       const html = items.length ? items.map(it => `<button type="button" onclick="coachGo('${it.go}')" class="w-full flex items-start gap-3 text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60"><span class="w-8 h-8 rounded-xl flex items-center justify-center flex-none" style="background:${it.c}22"><i class="fa-solid ${it.i}" style="color:${it.c}"></i></span><span class="text-xs text-slate-200 leading-snug pt-1.5">${esc(it.t)}</span></button>`).join('') : '<p class="text-[11px] text-slate-400">Nothing needs your attention right now.</p>';
       ['coachList', 'advisorCoachList'].forEach(id => { const e = $id(id); if (e) e.innerHTML = html; });
     }
-    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else switchTab(tab); }
+    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else if (tab === 'tape') goLogTape(); else switchTab(tab); }
 
     /* ---- plain-English summary for an appointment ---- */
     let summaryText = '';
@@ -3348,6 +3600,7 @@ without prior written permission from the copyright owner.</pre>
       if (tabId === 'tab-dashboard') renderDashboard();
       if (tabId === 'tab-visbody') { renderVisbodyView(); renderScanAge(); }
       if (tabId === 'tab-mounjaro') renderMounjaroView();
+      if (tabId === 'tab-bodycomp') renderBodyComp();
       if (tabId === 'tab-dailylog') loadDailyLogForSelectedDate();
       if (tabId === 'tab-food') loadFoodLogForDate();
       if (tabId === 'tab-advisor') renderAdvisorTab();
@@ -3369,7 +3622,7 @@ without prior written permission from the copyright owner.</pre>
         btn.classList.remove('text-cyan-400');
         btn.classList.add('text-slate-400');
       });
-      const activeNavBtn = document.getElementById(`nav-${tabId}`);
+      const activeNavBtn = document.getElementById(`nav-${tabId === 'tab-bodycomp' ? 'tab-mounjaro' : tabId}`); // Body Comp shares the Protocol slot
       if (activeNavBtn) {
         activeNavBtn.classList.remove('text-slate-400');
         activeNavBtn.classList.add('text-cyan-400');
@@ -3393,6 +3646,7 @@ without prior written permission from the copyright owner.</pre>
        6. DASHBOARD TAB & CHART.JS ENGINE
        ========================================================================== */
     function renderDashboard() {
+      applyNavSlot(); renderPhaseStrip();
       const scans = appState.visbodyScans;
       const amLogs = appState.amScaleLogs;
       const latestScan = scans.length ? scans[scans.length - 1] : null;
@@ -3482,7 +3736,7 @@ without prior written permission from the copyright owner.</pre>
             { label: 'AM trend (avg of last 3)', data: allDates.map(d => trendByDate.has(d) ? trendByDate.get(d) : null), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true }
           ]
         },
-        options: chartOpts({}, allDates.length)
+        options: chartOpts({ plugins: { cycleShade: { dates: allDates } } }, allDates.length)
       });
 
       renderVisTrend();
@@ -3493,7 +3747,7 @@ without prior written permission from the copyright owner.</pre>
       chartWeightTrend: 'Log at least 2 weights (AM scale or Visbody) to see the trend.',
       chartFatTrend: 'Add at least 2 Visbody scans to see fat mass.', chartSmmTrend: 'Add at least 2 Visbody scans to see muscle mass.',
       chartVisceralTrend: 'Add at least 2 Visbody scans to see visceral fat.', chartWaistTrend: 'Add at least 2 scans with waist measurements.',
-      chartMjActiveLevel: 'Log an injection to see your estimated level curve.', chartFoodTrend: 'Log at least 2 days of intake to see this trend.'
+      chartMjActiveLevel: 'Log an injection to see your estimated level curve.', chartBcBodyFat: 'Log your weekly tape (and a Visbody scan) on at least 2 days to see body fat %.', chartBcWeight: 'Log at least 2 morning weights to see the median and band.', chartFoodTrend: 'Log at least 2 days of intake to see this trend.'
     };
     const chartPointCount = config => Math.max(0, ...config.data.datasets.filter(d => d.label !== 'Target').map(d => (d.data || []).filter(v => v !== null && v !== undefined && !Number.isNaN(v)).length));
     function createOrUpdateChart(canvasId, config) {
@@ -3538,6 +3792,23 @@ without prior written permission from the copyright owner.</pre>
           .map(x => `${String(x.d.label || '').replace(/\s*\(.*?\)/, '').slice(0, 18)} ${typeof x.v === 'number' ? Math.round(x.v * 10) / 10 : x.v}`);
         pill.textContent = `${lab}: ${parts.join(' \u00b7 ')}`;
         pill.classList.remove('text-slate-400'); pill.classList.add('text-cyan-400', 'font-semibold');
+      }
+    });
+    // v10.1: a soft tint behind every Mounjaro cycle on long-term charts (options.plugins.cycleShade.dates lines up with the labels)
+    if (window.Chart) Chart.register({
+      id: 'cycleShade',
+      beforeDatasetsDraw(chart) {
+        const o = chart.options.plugins && chart.options.plugins.cycleShade; if (!o || !o.dates || !o.dates.length || !chart.scales.x) return;
+        const x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx, dates = o.dates, n = dates.length, step = n > 1 ? x.getPixelForValue(1) - x.getPixelForValue(0) : 0, today = localDateStr();
+        ctx.save(); ctx.fillStyle = 'rgba(239, 43, 60, 0.08)';
+        mjCyclesEff().forEach(c => {
+          const end = c.finalShotDate && c.finalShotDate < today ? c.finalShotDate : today;
+          let i0 = dates.findIndex(d => d >= c.startDate), i1 = -1; for (let i = n - 1; i >= 0; i--) if (dates[i] <= end) { i1 = i; break; }
+          if (i0 < 0 || i1 < i0) return;
+          const l = i0 === 0 ? a.left : Math.max(a.left, x.getPixelForValue(i0) - step / 2), r = i1 === n - 1 ? a.right : Math.min(a.right, x.getPixelForValue(i1) + step / 2);
+          ctx.fillRect(l, a.top, Math.max(0, r - l), a.bottom - a.top);
+        });
+        ctx.restore();
       }
     });
 
@@ -4382,6 +4653,7 @@ without prior written permission from the copyright owner.</pre>
       initMjSiteGrid();
       renderMjHistoryList();
       renderMjActiveLevelChart();
+      renderMjArchiveMode();
     }
 
     function mjLastUsed(siteId) {
@@ -4439,6 +4711,9 @@ without prior written permission from the copyright owner.</pre>
         appetite,
         notes
       };
+      // v10.1: every shot belongs to a cycle. A shot after the final shot date can extend that cycle or start a new one.
+      if (appState.currentMjEditId) { const old = appState.mjShots.find(x => x.id === shot.id); shot.cycleId = (old && old.cycleId) || cycleIdFor(String(dateTime).slice(0, 10)); }
+      else shot.cycleId = cycleForNewShot(String(dateTime).slice(0, 10));
 
       const prevShot = appState.mjShots.filter(x => x.id !== shot.id && x.dateTime < dateTime).slice(-1)[0];
       const doseChanged = !!prevShot && Number(prevShot.dose) !== dose;
@@ -4500,7 +4775,7 @@ without prior written permission from the copyright owner.</pre>
             <div class="text-[11px] text-slate-400">${shot.dateTime.replace('T', ' ')} • Appetite Rating: ${shot.appetite}/5</div>
             ${shot.notes ? `<div class="text-[10px] text-slate-400 italic">"${esc(shot.notes)}"</div>` : ''}
           </div>
-          <div class="flex items-center space-x-1">
+          <div class="mj-hbtns flex items-center space-x-1">
             <button onclick="editMjShot('${shot.id}')" class="p-2 text-cyan-400 hover:bg-slate-700 rounded-lg"><i class="fa-solid fa-pen"></i></button>
             <button onclick="deleteMjShot('${shot.id}')" class="p-2 text-rose-400 hover:bg-slate-700 rounded-lg"><i class="fa-solid fa-trash"></i></button>
           </div>
@@ -4642,6 +4917,9 @@ without prior written permission from the copyright owner.</pre>
       document.getElementById('dailyIsWorkoutDay').checked = !!rec.isWorkoutDay;
       document.getElementById('dailySteps').value = rec.steps ?? '';
       document.getElementById('dailyDistance').value = rec.distance ?? '';
+      const tpR = rec.tape || {};
+      [['navel', 'dailyTapeNavel'], ['narrow', 'dailyTapeNarrow'], ['hip', 'dailyTapeHip'], ['neck', 'dailyTapeNeck'], ['load', 'dailyLiftLoad']].forEach(([k, id]) => { document.getElementById(id).value = tpR[k] ?? ''; });
+      const td = document.getElementById('tapeDetails'); if (td && Object.keys(tpR).length) td.open = true;
       updateSoreUI();
     }
 
@@ -5054,6 +5332,8 @@ without prior written permission from the copyright owner.</pre>
       const prev = await dbGet('dailyLogs', date);
       const keepMeds = { ...((prev && prev.meds) || {}), ...meds };
       const keepEx = { ...((prev && prev.exercises) || {}), ...exercises };
+      const tp = {}; // v10.1 weekly tape and lift load
+      [['navel', 'dailyTapeNavel'], ['narrow', 'dailyTapeNarrow'], ['hip', 'dailyTapeHip'], ['neck', 'dailyTapeNeck'], ['load', 'dailyLiftLoad']].forEach(([k, id]) => { const el = document.getElementById(id), n = el && el.value !== '' ? Number(el.value) : NaN; if (isFinite(n) && n > 0) tp[k] = n; });
 
       try {
         const rec = {
@@ -5065,6 +5345,7 @@ without prior written permission from the copyright owner.</pre>
           exercises: keepEx,
           ...(dayCircuit ? { circuit: dayCircuit } : {}),
           ...(Object.keys(dayMedQty).length ? { medQty: { ...dayMedQty } } : {}),
+          ...(Object.keys(tp).length ? { tape: tp } : {}),
           sore: daySore,
           updatedAt: Date.now()
         };
@@ -5142,10 +5423,17 @@ without prior written permission from the copyright owner.</pre>
     const fmtFood = v => v === null ? '\u2013' : Number(v).toLocaleString(undefined, { maximumFractionDigits: 1 });
 
     /* ---- Daily targets (v8.1): protein from your doctor's advice, calorie floor from your Visbody BMR ---- */
-    const proteinTarget = () => (isNum(prefs.proteinTarget) && prefs.proteinTarget > 0 ? prefs.proteinTarget : 100);
+    const proteinTarget = () => {
+      const base = isNum(prefs.proteinTarget) && prefs.proteinTarget > 0 ? prefs.proteinTarget : 100;
+      if (!['coverage', 'offramp', 'maintenance'].includes(getPhaseState().phase)) return base;
+      // v10.1 protein-first floor while appetite returns: 1.7 g per kg of target weight (middle of 1.6 to 1.8)
+      const tw = parseFloat(profile.targetWeight) > 0 ? parseFloat(profile.targetWeight) : (rollingWeight() || {}).value;
+      return isNum(tw) ? Math.max(base, Math.round(1.7 * tw)) : base;
+    };
     /* ---- v8.8: effective BMR and the adaptive daily calorie engine ---- */
     const profileAge = () => { const y = parseInt(profile.birthYear, 10), a = y >= 1900 ? new Date().getFullYear() - y : null; return a !== null && a >= 10 && a <= 110 ? a : null; };
-    const goalMode = () => (['cut', 'recomp', 'maintenance', 'bulk'].includes(profile.goalMode) ? profile.goalMode : 'cut');
+    // v10.1: once maintenance starts, a saved Cut becomes Maintenance on its own (pick Recomp or Lean bulk by hand if you prefer)
+    const goalMode = () => { const g = ['cut', 'recomp', 'maintenance', 'bulk'].includes(profile.goalMode) ? profile.goalMode : 'cut'; return g === 'cut' && getPhaseState().phase === 'maintenance' ? 'maintenance' : g; };
     const GOAL_MODE_LABEL = { cut: 'Cut', recomp: 'Lean recomp', maintenance: 'Maintenance', bulk: 'Lean bulk' };
     function latestWeightKg() {
       const am = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight));
@@ -5155,19 +5443,97 @@ without prior written permission from the copyright owner.</pre>
     }
     // Priority 1: the BMR measured on your latest Visbody scan. Priority 2: Mifflin-St Jeor from your profile and latest AM weight.
     // Sex, birth year and height come only from your Profile. A PDF upload never changes them.
+/* ==========================================================================
+       v10.1: MOUNJARO CYCLES, PHASES, ROLLING WEIGHT, TAPE METRICS
+       ========================================================================== */
+    function dayDiff(a, b) { return Math.round((parseLocalDate(b) - parseLocalDate(a)) / 86400000); }
+    function mjCyclesEff() {
+      let c = Array.isArray(prefs.mounjaroCycles) ? prefs.mounjaroCycles.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.startDate || '')) : [];
+      if (!c.length && (appState.mjShots || []).length) { // legacy data: the first shot starts cycle_1, open until you set a final shot date
+        c = [{ id: 'cycle_1', startDate: String(appState.mjShots[0].dateTime).slice(0, 10), finalShotDate: null, status: 'active', auto: true }];
+      }
+      return c.slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
+    }
+    const CLEARANCE_HALF_LIFE_DAYS = 5; // tirzepatide, about 5 days
+    function getPhaseState(date = localDateStr()) {
+      const cy = mjCyclesEff();
+      if (!cy.length) return { phase: 'none', cycle: null, label: 'No Mounjaro cycle yet', days: null };
+      let cur = null; for (const c of cy) if (c.startDate <= date) cur = c;
+      if (!cur) return { phase: 'pre', cycle: cy[0], label: 'Before treatment', days: null };
+      if (!cur.finalShotDate || date <= cur.finalShotDate) return { phase: 'active', cycle: cur, label: 'Active Mounjaro', days: dayDiff(cur.startDate, date) + 1 };
+      const d = dayDiff(cur.finalShotDate, date), clear = Math.round(Math.pow(0.5, d / CLEARANCE_HALF_LIFE_DAYS) * 100);
+      if (d <= 7) return { phase: 'coverage', cycle: cur, label: 'Final-dose coverage', days: d, clear };
+      if (d <= 28) return { phase: 'offramp', cycle: cur, label: 'Metabolic off-ramp', days: d, clear, week: Math.floor((d - 8) / 7) + 1 };
+      return { phase: 'maintenance', cycle: cur, label: 'Maintenance', days: d, clear };
+    }
+    function cycleIdFor(date) { let id = null; mjCyclesEff().forEach(c => { if (c.startDate <= date) id = c.id; }); return id; }
+    function rollingWeight(date = localDateStr()) {
+      const from = addDaysStr(date, -6);
+      const v = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight) && l.date >= from && l.date <= date).map(l => l.amWeight).sort((a, b) => a - b);
+      if (!v.length) { const w = latestWeightKg(); return isNum(w) ? { value: w, n: 0 } : null; }
+      const m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+      return { value: Math.round(m * 100) / 100, n: v.length };
+    }
+    function tapeEntries() {
+      return (appState.dailyLogs || []).filter(r => r.tape && Object.values(r.tape).some(isNum)).map(r => ({ date: r.date, ...r.tape })).sort((a, b) => a.date.localeCompare(b.date));
+    }
+    function navyBF(t) { // US Navy method, metric. Men: navel waist and neck. Women: narrow waist, hip and neck.
+      const h = Number(profile.height), sx = profile.sex, L = Math.log10; if (!t || !(h > 0)) return null;
+      let v = null;
+      if (sx === 'male' && isNum(t.navel) && isNum(t.neck) && t.navel > t.neck) v = 495 / (1.0324 - 0.19077 * L(t.navel - t.neck) + 0.15456 * L(h)) - 450;
+      else if (sx === 'female') { const w = isNum(t.narrow) ? t.narrow : t.navel; if (isNum(w) && isNum(t.hip) && isNum(t.neck) && w + t.hip > t.neck) v = 495 / (1.29579 - 0.35004 * L(w + t.hip - t.neck) + 0.22100 * L(h)) - 450; }
+      return v !== null && isFinite(v) && v > 2 && v < 65 ? Math.round(v * 10) / 10 : null;
+    }
+    function whtr(t) { const h = Number(profile.height), w = t && (isNum(t.navel) ? t.navel : t.narrow); return h > 0 && isNum(w) ? Math.round(w / h * 1000) / 1000 : null; }
+    function navyCalibration() { // average gap between Visbody BF% and Navy BF% on days that have both (within 1 day)
+      const sc = (appState.visbodyScans || []).filter(x => isNum(x.pbf)), gaps = [];
+      tapeEntries().forEach(t => { const nb = navyBF(t); if (nb === null) return; const s = sc.find(x => Math.abs(dayDiff(x.date, t.date)) <= 1); if (s) gaps.push(s.pbf - nb); });
+      return gaps.length ? { offset: Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length * 10) / 10, n: gaps.length } : { offset: 0, n: 0 };
+    }
+    function bodyFatSeries() {
+      const cal = navyCalibration();
+      return tapeEntries().map(t => { const raw = navyBF(t); return raw === null ? null : { date: t.date, raw, cal: Math.round((raw + cal.offset) * 10) / 10 }; }).filter(Boolean);
+    }
+    function latestBodyFat() { // newest of the last Visbody BF% and the last calibrated tape BF%
+      const sc = (appState.visbodyScans || []).filter(x => isNum(x.pbf)), ls = sc[sc.length - 1], ts = bodyFatSeries(), lt = ts[ts.length - 1];
+      if (lt && (!ls || lt.date > ls.date)) return { value: lt.cal, date: lt.date, source: 'tape' };
+      return ls ? { value: ls.pbf, date: ls.date, source: 'scan' } : null;
+    }
+    const maintBand = () => (isNum(prefs.maintBand) && prefs.maintBand > 0 ? prefs.maintBand : 1.5);
+    function weightBandState() {
+      const tw = parseFloat(profile.targetWeight), rw = rollingWeight(); if (!(tw > 0) || !rw) return null;
+      const band = maintBand(), diff = Math.round((rw.value - tw) * 100) / 100;
+      return { median: rw.value, n: rw.n, target: tw, band, diff, state: diff > band ? 'above' : diff < -band ? 'below' : 'inside' };
+    }
+    function weeklyNavelSeries() { // newest navel reading in each calendar week
+      const m = new Map();
+      tapeEntries().filter(t => isNum(t.navel)).forEach(t => { const wk = addDaysStr(t.date, -((parseLocalDate(t.date).getDay() + 6) % 7)); m.set(wk, t.navel); });
+      return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([week, v]) => ({ week, v }));
+    }
+    function reboundAlert() { // fires only when BOTH triggers are true
+      const wb = weightBandState(), nv = weeklyNavelSeries(), weightTrig = !!wb && wb.state === 'above';
+      let rise = null; if (nv.length >= 3) rise = Math.round((nv[nv.length - 1].v - nv[nv.length - 3].v) * 10) / 10;
+      const waistTrig = rise !== null && rise >= 1.0;
+      return { wb, rise, weeks: nv.length, weightTrig, waistTrig, fire: weightTrig && waistTrig };
+    }
+    const bmrSrc = s => (s === 'scan' ? 'scan' : s === 'katch' ? 'Katch-McArdle' : 'estimated');
+    /* v10.1: three-tier BMR. 1) Visbody scan up to 30 days old. 2) Katch-McArdle from the 7-day median weight and the latest body fat %.
+       3) Mifflin-St Jeor. An older scan is only the last resort. */
     function getEffectiveBMR() {
-      const sc = (appState.visbodyScans || []).filter(x => isNum(x.bmr));
-      if (sc.length) return { value: Math.round(sc[sc.length - 1].bmr), source: 'scan', date: sc[sc.length - 1].date };
-      const h = Number(profile.height), age = profileAge(), w = latestWeightKg(), sx = profile.sex;
-      if (h > 0 && age && isNum(w) && (sx === 'male' || sx === 'female')) return { value: Math.round(10 * w + 6.25 * h - 5 * age + (sx === 'male' ? 5 : -161)), source: 'estimate' };
+      const today = localDateStr(), sc = (appState.visbodyScans || []).filter(x => isNum(x.bmr)), last = sc[sc.length - 1];
+      if (last && dayDiff(last.date, today) <= 30) return { value: Math.round(last.bmr), source: 'scan', date: last.date };
+      const rw = rollingWeight(today), bf = latestBodyFat(), h = Number(profile.height), age = profileAge(), sx = profile.sex;
+      if (rw && bf && bf.value > 3 && bf.value < 60) return { value: Math.round(370 + 21.6 * rw.value * (1 - bf.value / 100)), source: 'katch', date: bf.date };
+      if (h > 0 && age && rw && (sx === 'male' || sx === 'female')) return { value: Math.round(10 * rw.value + 6.25 * h - 5 * age + (sx === 'male' ? 5 : -161)), source: 'estimate' };
+      if (last) return { value: Math.round(last.bmr), source: 'scan', date: last.date, stale: true };
       return null;
     }
-    const latestScanBmr = () => { const b = getEffectiveBMR(); return b ? b.value : null; };
+        const latestScanBmr = () => { const b = getEffectiveBMR(); return b ? b.value : null; };
     // { value, source } where source is 'set by you', 'scan BMR' or 'estimated BMR'; null when none exists
     function calorieFloorInfo() {
       if (isNum(prefs.calorieFloor) && prefs.calorieFloor > 0) return { value: Math.round(prefs.calorieFloor), source: 'set by you' };
       const b = getEffectiveBMR();
-      return b ? { value: b.value, source: b.source === 'scan' ? 'scan BMR' : 'estimated BMR' } : null;
+      return b ? { value: b.value, source: b.source === 'scan' ? 'scan BMR' : b.source === 'katch' ? 'Katch-McArdle BMR' : 'estimated BMR' } : null;
     }
     const sugarMax = () => (isNum(prefs.sugarMax) && prefs.sugarMax > 0 ? prefs.sugarMax : 20);
     const fixedActivity = () => (isNum(prefs.activity) && prefs.activity >= 1.2 ? prefs.activity : 1.55);
@@ -5203,13 +5569,19 @@ without prior written permission from the copyright owner.</pre>
     // Maintenance (TDEE) and the daily target for one date, by goal mode. BMR (or your own floor) is the minimum.
     function tdeeFor(date = limDate()) {
       const b = getEffectiveBMR(); if (!b) return null;
-      const am = activityMultiplier(date), mode = goalMode(), fl = calorieFloorInfo();
+      const am = activityMultiplier(date), mode = goalMode(), fl = calorieFloorInfo(), ph = getPhaseState(date);
       const def = mode === 'cut' ? deficitKcal() : mode === 'recomp' ? 250 : mode === 'bulk' ? -250 : 0; // negative = a controlled surplus
-      const maint = Math.round(b.value * am.mult / 10) * 10;
-      const target = Math.max((fl ? fl.value : b.value) + 100, Math.round((b.value * am.mult - def) / 10) * 10);
-      return { bmr: b, am, mode, def, maint, target, floor: fl ? fl.value : b.value };
+      // v10.1: a 5% adaptation buffer on days 8 to 35 after the final shot
+      const buffer = ['offramp', 'maintenance'].includes(ph.phase) && ph.days >= 8 && ph.days <= 35 ? 0.95 : 1;
+      const raw = b.value * am.mult * buffer, maint = Math.round(raw / 10) * 10, floorV = (fl ? fl.value : b.value) + 100;
+      let target = Math.max(floorV, Math.round((raw - def) / 10) * 10), ramp = null;
+      if (ph.phase === 'offramp' && mode === 'cut') { // off-ramp: about +125 kcal a week toward maintenance
+        ramp = { week: ph.week, step: 125, from: target };
+        target = Math.max(floorV, Math.min(maint, target + 125 * ph.week));
+      }
+      return { bmr: b, am, mode, def, maint, target, floor: fl ? fl.value : b.value, ramp, phase: ph };
     }
-    // act and def given: the classic "BMR x activity - deficit" used by the editor. Omitted: today's adaptive target.
+        // act and def given: the classic "BMR x activity - deficit" used by the editor. Omitted: today's adaptive target.
     function suggestedCalMax(act, def, date) {
       const b = getEffectiveBMR(); if (!b) return null;
       if (act === undefined || act === null) { const t = tdeeFor(date); return t ? t.target : null; }
@@ -5325,7 +5697,7 @@ without prior written permission from the copyright owner.</pre>
       const lg = document.getElementById('calLegend');
       if (lg) lg.innerHTML = (floorV || tgtV) ? [['Under BMR', 0], ['Target zone', 1], ['Above target', 2], ['Over maintenance', 3]].map(([l, i]) => `<span class="inline-flex items-center gap-1 ${zone === i ? 'text-white font-semibold' : 'text-slate-500'}"><span class="w-2 h-2 rounded-full" style="background:${ZC[i]}"></span>${l}</span>`).join('') : '';
       const ti = document.getElementById('foodTdeeInfo');
-      if (ti) ti.textContent = TD ? `Maintenance ${TD.maint.toLocaleString()} kcal = BMR ${TD.bmr.value.toLocaleString()} (${TD.bmr.source === 'scan' ? 'scan' : 'estimated'}) \u00d7 ${TD.am.mult}${TD.am.fixed ? '' : ` for a ${TD.am.lifting ? 'dumbbell' : 'core-only'} day with ${TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.ownSteps ? '' : 'usual '}steps` : 'usual steps'}`} \u00b7 ${GOAL_MODE_LABEL[TD.mode]}${TD.def ? (TD.def > 0 ? `, minus ${TD.def}` : `, plus ${-TD.def}`) : ''}` : '';
+      if (ti) ti.textContent = TD ? `Maintenance ${TD.maint.toLocaleString()} kcal = BMR ${TD.bmr.value.toLocaleString()} (${bmrSrc(TD.bmr.source)}) \u00d7 ${TD.am.mult}${TD.am.fixed ? '' : ` for a ${TD.am.lifting ? 'dumbbell' : 'core-only'} day with ${TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.ownSteps ? '' : 'usual '}steps` : 'usual steps'}`} \u00b7 ${GOAL_MODE_LABEL[TD.mode]}${TD.def ? (TD.def > 0 ? `, minus ${TD.def}` : `, plus ${-TD.def}`) : ''}` : '';
       const lim = (vId, bId, sId, lId, v, max, color) => {
         const has = isNum(v), o = has && !!max && v > max;
         set(vId, fmtFood(v), V + (o ? 'text-rose-400' : 'text-white'));
@@ -6945,7 +7317,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
     function toggleSettingsDrawer(show) {
       playSfx('click');
       const drawer = document.getElementById('settingsDrawer');
-      if (show) { drawer.classList.remove('hidden'); renderProfileSummary(); renderDataSafety(); renderLockStatus(); }
+      if (show) { drawer.classList.remove('hidden'); renderProfileSummary(); renderDataSafety(); renderLockStatus(); renderMjCycleList(); }
       else drawer.classList.add('hidden');
     }
 
@@ -7050,7 +7422,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         + cell('Waist / height', h > 0 && isNum(waist) ? (waist / h).toFixed(2) : dash, 'under 0.5 is a common reference')
         + cell('Next visit', appt !== null && appt >= 0 ? (appt === 0 ? 'Today' : `${appt} d`) : dash, profile.nextAppt && appt >= 0 ? `${shortDate(profile.nextAppt)}${profile.nextApptTime ? ' ' + profile.nextApptTime : ''}` : 'set an appointment')
         + cell('Goal mode', GOAL_MODE_LABEL[goalMode()], profileAge() ? `${profile.sex || 'sex not set'}, age ${profileAge()}` : 'add sex and birth year')
-        + cell('BMR', (() => { const b = getEffectiveBMR(); return b ? `${b.value.toLocaleString()} kcal` : dash; })(), (() => { const b = getEffectiveBMR(); return b ? (b.source === 'scan' ? 'from your latest scan' : 'estimated (Mifflin-St Jeor)') : 'add a scan, or sex and birth year'; })());
+        + cell('BMR', (() => { const b = getEffectiveBMR(); return b ? `${b.value.toLocaleString()} kcal` : dash; })(), (() => { const b = getEffectiveBMR(); return b ? (b.source === 'scan' ? (b.stale ? 'from an older scan' : 'from your latest scan') : b.source === 'katch' ? 'Katch-McArdle, from your 7-day median weight and body fat %' : 'estimated (Mifflin-St Jeor)') : 'add a scan, or sex and birth year'; })());
       const note = document.getElementById('profileNote');
       if (note) note.textContent = `${profile.name ? profile.name + ' \u00b7 ' : ''}AM weigh-in day: ${weighDayName()}`;
     }
@@ -7375,6 +7747,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         nutritionTargets: { proteinTarget: prefs.proteinTarget, calorieFloor: prefs.calorieFloor, sugarMax: prefs.sugarMax, fatMax: prefs.fatMax, calorieMax: prefs.calorieMax, activity: prefs.activity, deficit: prefs.deficit, waterTarget: prefs.waterTarget, stepTarget: prefs.stepTarget, targetsAt: prefs.targetsAt },
         savedMeals: prefs.meals,
         appearance: prefs.theme,
+        maintenance: { cycles: prefs.mounjaroCycles || null, baselineLock: prefs.baselineLock || null, band: isNum(prefs.maintBand) ? prefs.maintBand : null },
         profile
       };
       return finishPayload(out);
