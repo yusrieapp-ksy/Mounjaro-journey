@@ -5,10 +5,12 @@
  * - Same-origin files (icons, manifest): cached, refreshed in the background.
  * - CDN libraries (Tailwind, Chart.js, Font Awesome): pre-cached on first install and then served from cache.
  *
+ * - Updates: a new version waits in the background until the in-app Upgrade banner sends SKIP_WAITING.
+ *
  * User data lives in IndexedDB / localStorage, never in these caches, so updating the app can't touch it.
  * Bump VERSION when you change this file or the pre-cache lists.
  */
-const VERSION = 'v10.1.0';
+const VERSION = 'v10.2.1';
 const SHELL_CACHE = `vmt-shell-${VERSION}`;
 const RUNTIME_CACHE = 'vmt-runtime';
 
@@ -48,8 +50,13 @@ self.addEventListener('install', event => {
       const res = await fetch(url, { mode: cors ? 'cors' : 'no-cors' });
       if (res.ok || res.type === 'opaque') await runtime.put(url, res);
     }));
-    await self.skipWaiting();
+    // No skipWaiting here: a new version waits until you tap Upgrade in the app (see the message handler below).
   })());
+});
+
+// Sent by the in-app Upgrade banner
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {

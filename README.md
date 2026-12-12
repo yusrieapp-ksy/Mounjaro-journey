@@ -5,6 +5,30 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.2.1: update prompt
+
+- **Upgrade banner.** When you push a new version to GitHub Pages, the app downloads it in the background and shows a **MORPHX update ready** banner with **Upgrade** and **Later**. Nothing reloads while you are typing, and your data is untouched.
+- **Checks every time you return.** iOS keeps Home Screen apps suspended, so the app looks for a new version whenever it comes back to the screen or gets back online. Settings, About also has **Check for updates**.
+- **One-time step for phones on an older version.** Phones that have v10.2 or earlier do not have the banner yet. On each one: open the app on Wi-Fi or data, wait about 5 seconds, swipe it closed in the iOS app switcher, then open it again (do it twice if the version in About still shows the old number). From then on the banner appears by itself.
+- **Release checklist.** 1) Change `APP_VERSION` in `index.html`. 2) Change `VERSION` in `sw.js` to the same number with a `v` in front (for example `v10.3.0` with `10.3.0`). 3) Upload both files to GitHub and wait for the Pages deployment to finish. Open the app: the banner appears, tap Upgrade.
+
+## What's new in v10.2
+
+- **Pause / On hold for any medication or supplement.** In the pencil editor, switch on **Pause / On hold** and add an optional reason and a **resume weight (kg)**. The item moves to a muted **On hold** footer in the Daily checklist with an ON HOLD badge, its reason and resume weight, and a disabled checkbox. Past check-ins are never touched.
+  - Paused days are not counted in the medication adherence score, so an intentional pause never lowers it.
+  - The dumbbell-day creatine coach reminder stops while creatine is paused. When your latest morning weight reaches the resume weight, the coach shows a "resume it?" card for 7 days.
+  - Every start, pause and resume is stamped with the date and your weight, shown under the item in Settings (for example "Active since 12 Oct, Paused 12 Dec at 90.0 kg") and in the plain-text doctor summary.
+  - When creatine is resumed, a dashed **Creatine resumed** marker appears on the weight charts, and the rebound check allows 1.2 kg of muscle water for 21 days so a normal gain is not read as fat.
+- **BMI chart.** Profile and goals has a **BMI reference standard**: Asian-Pacific (default: normal under 23, overweight 23 to 27.4, obese 27.5 and up) or WHO (25 and 30). The Dashboard body composition chart has a new **BMI** pill showing Visbody BMI, an optional dashed **scale BMI** line from your morning weights (toggle under the pills), dashed overweight and obese lines for your standard, a goal line at your target weight, and the Mounjaro cycle shading. The BMI tile in Settings now names the category.
+- **Fit Planner** (the shirt icon, replaces the Asian Size Predictor).
+  - Six measurements from your latest scan: neck, shoulder, chest, waist, hip and thigh. Waist and chest are moved by your weight change since the scan, using your own cm-per-kg history, and are marked "est." (switch off under Estimate between scans).
+  - **Tops and outerwear:** letter size, body and garment chest, shoulder and a broad-shoulder flag. **Bottoms:** W x L, letter size and **thigh clearance** (slim, regular or athletic and tapered). **Formal and tailored:** collar, chest, waist, outseam and a waist-suppression flag.
+  - **Athletic drop** (chest minus waist): under 14 cm regular, 14 to 18 cm athletic, over 18 cm V-taper.
+  - **Sizing region** (Asian / MY cut or US / UK cut) and the existing Fitted, Regular and Relaxed drape.
+  - **Closet anchors:** save one top and one bottom you own (for example "Airism Tee L, comfortable" or "Levi's 511 34x30, snug"). Snug anchors delay size-down alerts, loose ones bring them forward, and a bottom like 34x30 sets your length.
+  - **Wardrobe timeline:** from your 14-day weight pace (or calorie deficit) it estimates when you cross into the next pants and top sizes, what the target-weight wardrobe looks like, and shows a **Buy now or Wait** advisory.
+- Medication pause state and anchors are part of the JSON backup.
+
 ## What's new in v10.1: after Mounjaro
 
 - **Mounjaro cycles.** Settings has a new **Mounjaro cycles** card. Each cycle has a first shot date and a final shot date (a planned date is fine, edit it if pens are spaced out). **+ Start new cycle** adds another cycle and never deletes anything. Older injections count as Cycle 1, and every new shot is tagged with its cycle.

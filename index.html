@@ -608,6 +608,7 @@ without prior written permission from the copyright owner.
         <div class="glass-card p-4 rounded-2xl border border-slate-800">
           <h2 id="visTrendTitle" class="text-sm font-bold text-white flex items-center gap-2 mb-3"></h2>
           <div id="visTrendPills" class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-semibold mb-3 overflow-x-auto"></div>
+          <label id="bmiToggleRow" class="hidden flex items-center justify-between gap-3 text-[11px] text-slate-400 mb-3 cursor-pointer"><span>Show scale BMI between scans (morning weight ÷ height²)</span><input type="checkbox" id="bmiScaleChk" onchange="setBmiScale(this.checked)" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 flex-none"></label>
           <div class="h-56 w-full relative"><canvas id="chartVisTrend"></canvas></div>
         </div>
       </section>
@@ -1386,16 +1387,25 @@ without prior written permission from the copyright owner.
         <div id="sizeSection" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <h3 class="text-xs font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-shirt text-amber-400"></i> Asian Size Predictor
+              <i class="fa-solid fa-shirt text-amber-400"></i> Fit Planner
             </h3>
             <span id="sizeScanDate" class="text-[10px] text-slate-500 text-right"></span>
           </div>
-          <div id="sizeMeasures" class="grid grid-cols-4 gap-1.5 text-center"></div>
+          <div id="sizeMeasures" class="grid grid-cols-3 gap-1.5 text-center"></div>
+          <div id="sizeDrop"></div>
           <div id="sizeCards" class="space-y-2"></div>
+          <div id="sizeTimeline"></div>
           <div id="sizeNotes" class="space-y-1.5"></div>
 
           <div class="pt-3 border-t border-slate-800 space-y-2">
-            <div class="text-[11px] font-semibold text-slate-300">Fit you like</div>
+            <div class="text-[11px] font-semibold text-slate-300">Sizing region</div>
+            <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-semibold">
+              <button type="button" id="sizeRegion-asian" onclick="setSizeRegion('asian')" class="flex-1 py-1.5 rounded-md text-slate-400">Asian / MY cut</button>
+              <button type="button" id="sizeRegion-us" onclick="setSizeRegion('us')" class="flex-1 py-1.5 rounded-md text-slate-400">US / UK cut</button>
+            </div>
+            <p class="text-[10px] text-slate-500">Asian cuts (Uniqlo MY, Padini, local Baju Melayu) run about a size narrower in the torso and shoulders than US / UK cuts (Levi's, Nike, H&amp;M).</p>
+            <div class="flex items-center justify-between gap-2 pt-1"><div class="min-w-0"><div class="text-[11px] font-semibold text-slate-300">Estimate between scans</div><div class="text-[10px] text-slate-500">Moves waist and chest by your weight change since the last scan, using your own cm per kg.</div></div><button type="button" id="sizeInterpBtn" onclick="toggleSizeInterp()" class="px-3 py-1 rounded-full text-[10px] font-bold border bg-slate-800 text-slate-400 border-slate-700">On</button></div>
+            <div class="text-[11px] font-semibold text-slate-300 pt-1">Fit you like</div>
             <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-semibold">
               <button type="button" id="sizeFit-fitted" onclick="setSizeFit('fitted')" class="flex-1 py-1.5 rounded-md text-slate-400">Fitted</button>
               <button type="button" id="sizeFit-regular" onclick="setSizeFit('regular')" class="flex-1 py-1.5 rounded-md text-slate-400">Regular</button>
@@ -1418,8 +1428,19 @@ without prior written permission from the copyright owner.
               <button type="button" onclick="clearSizeCal()" class="px-3 bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs rounded-xl border border-slate-700">Clear</button>
             </div>
             <p class="text-[11px] text-slate-500">Enter the sizes you wear today and tap Calibrate. The predictor then works out how your clothes sit on your body and projects every future size from that.</p>
+
+            <div class="text-[11px] font-semibold text-slate-300 pt-2">Closet anchors (1 top, 1 bottom)</div>
+            <div id="anchorList" class="space-y-1.5"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="anchorKind" aria-label="Anchor garment type" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"><option value="top">Top</option><option value="bottom">Bottom</option></select>
+              <select id="anchorFeel" aria-label="How it fits" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"><option value="comfortable">Comfortable</option><option value="snug">Snug</option><option value="loose">Loose</option></select>
+              <input type="text" id="anchorName" maxlength="40" placeholder="e.g. Uniqlo Airism Tee" aria-label="Garment name" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <input type="text" id="anchorSize" maxlength="12" placeholder="L or 34x30" aria-label="Garment size" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+            <button type="button" onclick="saveFitAnchor()" class="w-full bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold text-xs py-2 rounded-xl border border-slate-700">Save anchor garment</button>
+            <p class="text-[10px] text-slate-500">A garment you own and how it feels. A snug anchor delays size-down alerts, a loose one brings them forward, and a bottom like 34x30 sets your length.</p>
           </div>
-          <p class="text-[10px] text-slate-500">Built on a common Asian-sizing body chart (cm). Brands vary by about one size, so treat results as a guide and check each product's own size chart.</p>
+          <p class="text-[10px] text-slate-500">Built on a common men's Asian-sizing body chart (cm), shifted for the region you pick. Visbody gives shoulder circumference, not width, so shoulders are shown as a flag. Brands vary by about one size, so check each product's own size chart.</p>
         </div>
 
       </div>
@@ -1596,6 +1617,7 @@ Body_*.pdf</pre>
           <h3 class="text-xs font-bold text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-slate-400"></i> About &amp; Legal</h3>
           <p id="aboutVersion" class="text-[11px] text-slate-400"></p>
           <p id="aboutCache" class="text-[10px] text-slate-500"></p>
+          <button type="button" onclick="checkForUpdate()" class="text-[11px] text-cyan-400 underline">Check for updates</button>
           <pre class="text-[10px] leading-relaxed whitespace-pre-wrap text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">Copyright (c) 2026 Yusrie. All rights reserved.
 
 This software and its source code belong to Yusrie.
@@ -1687,6 +1709,16 @@ without prior written permission from the copyright owner.</pre>
           <select id="medRule" onchange="medRuleChanged()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white w-full"><option value="daily">Daily</option><option value="dumbbell">Dumbbell Days only</option><option value="days">Specific days of the week</option></select>
           <div id="medDaysRow" class="hidden flex gap-1 mt-2"></div></div>
         <div><label for="customMedNote" class="text-[11px] text-slate-400 block mb-1">Notes / instructions (optional)</label><input type="text" id="customMedNote" maxlength="120" placeholder="e.g. Take 30 min pre-lifting with 250 ml water" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white w-full"></div>
+        <div class="rounded-xl border border-slate-700 bg-slate-900/40 p-3 space-y-2">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span class="text-[11px] font-semibold text-slate-300">Pause / On hold<span class="block text-[10px] font-normal text-slate-500">Keeps the item and its history. Stops ticks, reminders and adherence scoring until you resume.</span></span>
+            <input type="checkbox" id="medPaused" onchange="medPauseChanged()" class="w-5 h-5 rounded text-indigo-600 bg-slate-900 border-slate-700 flex-none">
+          </label>
+          <div id="medPauseFields" class="hidden space-y-2">
+            <div><label for="medPauseReason" class="text-[11px] text-slate-400 block mb-1">Reason (optional)</label><input type="text" id="medPauseReason" maxlength="90" placeholder="e.g. Cutting phase: avoid water-weight noise" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white w-full"></div>
+            <div><label for="medResumeKg" class="text-[11px] text-slate-400 block mb-1">Resume at morning weight (kg, optional)</label><input type="number" id="medResumeKg" min="20" max="400" step="0.1" inputmode="decimal" placeholder="e.g. 80.0" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white w-full"></div>
+          </div>
+        </div>
         <div class="rounded-xl border border-slate-700 bg-slate-900/40 p-3 space-y-2">
           <div class="text-[11px] font-semibold text-slate-300">Counts as food (optional)</div>
           <div class="text-[10px] text-slate-500">Fill this in and ticking the item adds it to that day's Food log as a Snack. Unticking removes it. Leave it empty for items with no calories.</div>
@@ -1799,6 +1831,13 @@ without prior written permission from the copyright owner.</pre>
       <div class="grid grid-cols-2 gap-2">
         <div><label for="profSex" class="text-[11px] text-slate-400 block mb-1">Sex</label><select id="profSex" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="">Not set</option><option value="male">Male</option><option value="female">Female</option></select><p class="text-[10px] text-slate-500 mt-1">Only used to estimate BMR when there is no scan. Never read from a PDF.</p></div>
         <div><label for="profBirthYear" class="text-[11px] text-slate-400 block mb-1">Birth year</label><input type="number" inputmode="numeric" id="profBirthYear" placeholder="e.g. 1992" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p id="profAgeNote" class="text-[10px] text-slate-500 mt-1">Age is worked out for you.</p></div>
+      </div>
+      <div>
+        <label for="profBmiStd" class="text-[11px] text-slate-400 block mb-1">BMI reference standard</label>
+        <select id="profBmiStd" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+          <option value="asian">Asian-Pacific: normal under 23, overweight 23 to 27.4, obese 27.5 and up</option>
+          <option value="who">WHO: normal under 25, overweight 25 to 29.9, obese 30 and up</option>
+        </select>
       </div>
       <div>
         <div class="text-[11px] text-slate-400 block mb-1">Goal mode</div>
@@ -1973,6 +2012,18 @@ without prior written permission from the copyright owner.</pre>
   </div>
 
   <div id="toastHost" aria-live="polite" class="fixed left-0 right-0 z-[60] pointer-events-none flex justify-center px-4" style="bottom: calc(env(safe-area-inset-bottom) + 5.25rem);"></div>
+
+  <!-- v10.2.1: update ready banner (shown when a newer version has been downloaded and is waiting) -->
+  <div id="updateBanner" role="alert" class="hidden fixed left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md glass-card rounded-2xl border border-cyan-600/70 shadow-2xl p-3.5 flex items-center justify-between gap-3" style="bottom: calc(env(safe-area-inset-bottom) + 5.25rem);">
+    <div class="min-w-0">
+      <div class="text-sm font-bold text-cyan-400">MORPHX update ready</div>
+      <div class="text-[11px] text-slate-300 leading-snug">A newer version is ready. Your data stays on this phone.</div>
+    </div>
+    <div class="flex items-center gap-2 flex-none">
+      <button type="button" onclick="dismissUpdateBanner()" class="text-[11px] text-slate-400 px-2 py-2">Later</button>
+      <button type="button" id="updateBtn" onclick="applyUpdate()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl">Upgrade</button>
+    </div>
+  </div>
 
   <!-- JAVASCRIPT APPLICATION CORE -->
   <script>
@@ -2313,10 +2364,43 @@ without prior written permission from the copyright owner.</pre>
     const NO_LEGEND = { plugins: { legend: { display: false } } };
 
     /* ---- Offline support ---- */
+    /* v10.2.1: a new version waits in the background and the Upgrade banner asks before switching, so nothing reloads mid-entry.
+       Your data is in IndexedDB / localStorage and is never touched by an update. */
+    let swReg = null, swWaiting = null, swUpgrading = false;
+    function showUpdateBanner(worker) { swWaiting = worker; const b = document.getElementById('updateBanner'); if (b) b.classList.remove('hidden'); }
+    function dismissUpdateBanner() { playSfx('click'); const b = document.getElementById('updateBanner'); if (b) b.classList.add('hidden'); }
+    function applyUpdate() {
+      const w = swWaiting || (swReg && swReg.waiting); playSfx('chime');
+      if (!w) { location.reload(); return; }
+      swUpgrading = true; const btn = document.getElementById('updateBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+      w.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(() => { if (swUpgrading) location.reload(); }, 4000); // iOS sometimes skips the controllerchange event
+    }
+    async function checkForUpdate() {
+      playSfx('click');
+      if (!swReg) { showToast('Updates work once the app is installed and online', 'warn'); return; }
+      try {
+        await swReg.update();
+        if (swReg.waiting) showUpdateBanner(swReg.waiting);
+        else if (swReg.installing) showToast('Update downloading. A banner will appear when it is ready.');
+        else showToast('You are on the latest version');
+      } catch (e) { showToast("Couldn't check for updates. Are you online?", 'warn'); }
+    }
     function registerServiceWorker() {
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker not registered', err));
-      }
+      if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (swUpgrading) location.reload(); }); // only after you tapped Upgrade
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting); // an update was already waiting when the app opened
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing; if (!w) return;
+          w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(w); });
+        });
+        // iOS keeps installed web apps suspended, so look for a new version every time you come back to the app or get back online
+        const look = () => { reg.update().catch(() => { /* offline: keep running from the cache */ }); };
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
+        window.addEventListener('online', look);
+      }).catch(err => console.warn('Service worker not registered', err));
     }
 
     /* ---- Dashboard extras (live KPI deltas, goal progress, diurnal badge) ---- */
@@ -2417,7 +2501,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.1';
+    const APP_VERSION = '10.2.1';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -3024,7 +3108,7 @@ without prior written permission from the copyright owner.</pre>
         const k = (await caches.keys()).find(x => x.startsWith('vmt-shell-'));
         if (!k) { el.textContent = 'Offline cache: not created yet'; return; }
         const v = k.replace('vmt-shell-v', ''), ok = v === APP_VERSION || v.startsWith(APP_VERSION + '.');
-        el.textContent = `Offline cache v${v}${ok ? ' (up to date)' : ' (older: close and reopen the app to update)'}`;
+        el.textContent = `Offline cache v${v}${ok ? ' (up to date)' : ' (older: tap Upgrade when it appears, or Check for updates)'}`;
         el.style.color = ok ? '' : '#fbbf24';
       } catch (e) { el.textContent = ''; }
     }
@@ -3133,6 +3217,7 @@ without prior written permission from the copyright owner.</pre>
         band += `<div class="flex items-end justify-between"><div><div class="text-2xl font-black text-white">${wb.median.toFixed(1)} <span class="text-xs font-semibold text-slate-400">kg median</span></div><div class="text-[11px] text-slate-400">${wb.n} weigh-in${wb.n === 1 ? '' : 's'} in the last 7 days</div></div><div class="text-right"><div class="text-xs font-bold ${col}">${word}</div><div class="text-[11px] text-slate-400">${sgn1(wb.diff)} kg vs target ${wb.target.toFixed(1)}</div></div></div>`;
       }
       band += `<div class="space-y-2 pt-1">${dot(wb ? wb.state === 'above' : null, 'Median above the upper band', wb ? `Upper limit ${(wb.target + wb.band).toFixed(1)} kg` : 'Needs a target weight')}${dot(rb.rise === null ? null : rb.waistTrig, 'Navel waist up 1.0 cm or more over 2 weekly check-ins', rb.rise === null ? `Needs 3 weekly tape entries (${rb.weeks} so far)` : `Change over the last 2 weeks: ${sgn1(rb.rise)} cm`)}</div>`;
+      if (wb && wb.grace) band += `<div class="text-[10px] text-sky-300">Creatine was resumed in the last 3 weeks, so ${wb.grace} kg of normal muscle water is allowed before the band is crossed.</div>`;
       band += rb.fire ? '<div class="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs text-rose-200">Rebound warning: both signs are present. Hold protein-first meals, keep steps up and re-check the tape next week.</div>' : '<div class="text-[10px] text-slate-500">The warning only fires when both signs appear together, so normal water and glycogen swings stay quiet.</div>';
       $g('bcBandCard').innerHTML = band;
       // baseline anchor
@@ -3178,7 +3263,7 @@ without prior written permission from the copyright owner.</pre>
         { label: 'AM Scale (kg)', data: am.map(x => x.amWeight), borderColor: 'rgba(148,163,184,0.7)', pointRadius: 2, tension: 0.2, spanGaps: true },
         { label: '7-day median (kg)', data: am.map(x => med(x.date)), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true },
         ...(tw > 0 ? [{ label: 'Target', data: am.map(() => tw), borderColor: '#38bdf8', borderWidth: 1.5, pointRadius: 0, noPill: true }, { label: 'Upper band', data: am.map(() => tw + bd), borderColor: 'rgba(251,113,133,0.7)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }, { label: 'Lower band', data: am.map(() => tw - bd), borderColor: 'rgba(251,191,36,0.6)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }] : [])
-      ] }, options: chartOpts({ plugins: { cycleShade: { dates: am.map(x => x.date) } } }, am.length) });
+      ] }, options: chartOpts({ plugins: { cycleShade: { dates: am.map(x => x.date) }, markerLines: { dates: am.map(x => x.date), marks: creatineResumes() } } }, am.length) });
     }
 
     /* ---- read-only cycle archive on the Protocol tab ---- */
@@ -3249,9 +3334,28 @@ without prior written permission from the copyright owner.</pre>
     }
 
     /* ---- one body-composition trend chart with a pill switcher ---- */
-    const VIS_MODES = { fat: ['Fat mass', 'fa-chart-area text-amber-400', 'Body Fat Mass (kg)'], smm: ['Muscle', 'fa-dumbbell text-indigo-400', 'Skeletal Muscle Mass (kg), zoomed'], lbm: ['Lean mass', 'fa-person text-teal-400', 'Lean Mass and Muscle (kg)'], vfl: ['Visceral', 'fa-heart-pulse text-rose-400', 'Visceral Fat Level'], waist: ['Waist', 'fa-ruler-horizontal text-emerald-400', 'Waist Circumferences (cm)'], water: ['Water', 'fa-droplet text-sky-400', 'ECW/TBW ratio (normal 0.360 to 0.390)'] };
+    const VIS_MODES = { fat: ['Fat mass', 'fa-chart-area text-amber-400', 'Body Fat Mass (kg)'], smm: ['Muscle', 'fa-dumbbell text-indigo-400', 'Skeletal Muscle Mass (kg), zoomed'], lbm: ['Lean mass', 'fa-person text-teal-400', 'Lean Mass and Muscle (kg)'], vfl: ['Visceral', 'fa-heart-pulse text-rose-400', 'Visceral Fat Level'], waist: ['Waist', 'fa-ruler-horizontal text-emerald-400', 'Waist Circumferences (cm)'], bmi: ['BMI', 'fa-weight-scale text-sky-400', 'BMI (kg/m\u00b2)'], water: ['Water', 'fa-droplet text-sky-400', 'ECW/TBW ratio (normal 0.360 to 0.390)'] };
     // v9.3: the chosen graph is remembered only while the app is open; a fresh launch starts on Fat mass again
     let visTrendMode = 'fat';
+    /* ---- v10.2: BMI reference standard and trend ---- */
+    const bmiCuts = () => (profile.bmiStd === 'who' ? { over: 25.0, obese: 30.0, name: 'WHO' } : { over: 23.0, obese: 27.5, name: 'Asian-Pacific' });
+    const bmiCat = v => { const c = bmiCuts(); return v < c.over ? 'Normal' : v < c.obese ? 'Overweight' : 'Obese'; };
+    function setBmiScale(on) { prefs.bmiScale = !!on; LS.set('vmt_prefs', prefs); renderVisTrend(); }
+    function bmiTrendCfg(scans) {
+      const h = Number(profile.height) / 100, cuts = bmiCuts(), r1 = v => Math.round(v * 10) / 10;
+      const sc = scans.filter(x => isNum(x.bmi) || (isNum(x.weight) && h > 0));
+      const am = prefs.bmiScale !== false && h > 0 ? (appState.amScaleLogs || []).filter(l => isNum(l.amWeight)) : [];
+      const dates = [...new Set([...sc.map(x => x.date), ...am.map(l => l.date)])].sort(), multi = new Set(dates.map(d => d.slice(0, 4))).size > 1;
+      const scanBmi = d => { const x = sc.find(q => q.date === d); return x ? (isNum(x.bmi) ? x.bmi : r1(x.weight / (h * h))) : null; };
+      const scaleBmi = d => { const l = am.find(q => q.date === d); return l ? r1(l.amWeight / (h * h)) : null; };
+      const tw = parseFloat(profile.targetWeight), goal = h > 0 && tw > 0 ? r1(tw / (h * h)) : null;
+      const ref = (label, v, color, dash) => ({ label, data: dates.map(() => v), borderColor: color, borderDash: dash, borderWidth: 1.3, pointRadius: 0, noPill: true });
+      const ds = [{ label: 'Visbody BMI', data: dates.map(scanBmi), borderColor: '#38bdf8', backgroundColor: '#38bdf8', pointRadius: 4, tension: 0.25, spanGaps: true }];
+      if (am.length) ds.push({ label: 'Scale BMI (est.)', data: dates.map(scaleBmi), borderColor: 'rgba(148,163,184,0.9)', borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0, tension: 0.2, spanGaps: true });
+      ds.push(ref(`Overweight from ${cuts.over.toFixed(1)}`, cuts.over, 'rgba(251,191,36,0.8)', [4, 4]), ref(`Obese from ${cuts.obese.toFixed(1)}`, cuts.obese, 'rgba(251,113,133,0.85)', [4, 4]));
+      if (goal) ds.push(ref(`Goal ${goal.toFixed(1)} at ${tw} kg`, goal, 'rgba(52,211,153,0.9)', [2, 5]));
+      return { _dates: dates, type: 'line', data: { labels: dates.map(d => shortDate(d, multi)), datasets: ds }, options: chartOpts({ plugins: { legend: { display: true, labels: { boxWidth: 18, font: { size: 10 } } } } }, dates.length) };
+    }
     function setVisTrend(m) { playSfx('click'); visTrendMode = m; renderVisTrend(true); }
     function renderVisTrend(smooth) {
       const pills = $id('visTrendPills'); if (!pills) return;
@@ -3271,9 +3375,11 @@ without prior written permission from the copyright owner.</pre>
       } else if (mode === 'lbm') cfg = { type: 'line', data: { labels, datasets: [{ label: 'Lean mass (kg)', data: scans.map(s => (isNum(s.lbm) ? s.lbm : null)), borderColor: '#2dd4bf', backgroundColor: 'rgba(45,212,191,0.1)', fill: true, spanGaps: true }, { label: 'Skeletal muscle (kg)', data: scans.map(s => s.smm), borderColor: '#6366f1', spanGaps: true }] }, options: chartOpts({}, scans.length) };
       else if (mode === 'vfl') cfg = { type: 'bar', data: { labels, datasets: [{ label: 'Visceral Fat Level', data: scans.map(s => s.vfl), backgroundColor: '#f43f5e' }] }, options: chartOpts(NO_LEGEND, scans.length) };
       else if (mode === 'waist') cfg = { type: 'line', data: { labels, datasets: [{ label: 'High Waist', data: scans.map(s => s.highWaist), borderColor: '#10b981', spanGaps: true }, { label: 'Mid Waist', data: scans.map(s => s.midWaist), borderColor: '#ef2b3c', spanGaps: true }, { label: 'Low Waist', data: scans.map(s => s.lowWaist), borderColor: '#8b5cf6', spanGaps: true }] }, options: chartOpts({}, scans.length) };
+      else if (mode === 'bmi') cfg = bmiTrendCfg(scans);
       else cfg = { type: 'line', data: { labels, datasets: [{ label: 'ECW/TBW ratio', data: scans.map(s => s.ecwRatio), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, spanGaps: true }] }, options: chartOpts({ ...NO_LEGEND, scales: { y: { min: 0.34, max: 0.42, grid: { color: 'rgba(255,255,255,0.05)' } } } }, scans.length) };
-      CHART_EMPTY.chartVisTrend = { fat: 'Add at least 2 Visbody scans to see fat mass.', lbm: 'Add at least 2 scans with lean mass (import the PDFs).', smm: 'Add at least 2 Visbody scans to see muscle mass.', vfl: 'Add at least 2 Visbody scans to see visceral fat.', waist: 'Add at least 2 scans with waist measurements.', water: 'Add at least 2 scans with body water readings.' }[mode];
-      cfg.options = cfg.options || {}; cfg.options.plugins = { ...(cfg.options.plugins || {}), cycleShade: { dates: scans.map(x => x.date) } };
+      CHART_EMPTY.chartVisTrend = { bmi: 'Add at least 2 Visbody scans, and your height in Profile and goals, to see BMI.', fat: 'Add at least 2 Visbody scans to see fat mass.', lbm: 'Add at least 2 scans with lean mass (import the PDFs).', smm: 'Add at least 2 Visbody scans to see muscle mass.', vfl: 'Add at least 2 Visbody scans to see visceral fat.', waist: 'Add at least 2 scans with waist measurements.', water: 'Add at least 2 scans with body water readings.' }[mode];
+      cfg.options = cfg.options || {}; cfg.options.plugins = { ...(cfg.options.plugins || {}), cycleShade: { dates: cfg._dates || scans.map(x => x.date) } };
+      { const row = $id('bmiToggleRow'); if (row) { row.classList.toggle('hidden', mode !== 'bmi'); const c = $id('bmiScaleChk'); if (c) c.checked = prefs.bmiScale !== false; } }
       createOrUpdateChart('chartVisTrend', cfg);
     }
 
@@ -3415,7 +3521,7 @@ without prior written permission from the copyright owner.</pre>
       if (isWeigh && !scan && hr >= 12 && hr < 20) add(1, 'fa-clipboard-check', '#ff5d6c', `Scan around 7:00 PM: last meal by ${clock12('16:30')}, last big drink by ${clock12('17:30')}.`, 'tab-visbody');
       if (isWeigh && scan && hasAm) { const g = Math.round((scan.weight - appState.amScaleLogs.find(l => l.date === today).amWeight) * 10) / 10; add(2, 'fa-scale-balanced', '#34d399', `Scan done. Evening weight is ${sgn1(g)} kg from your fasted weight.`, 'tab-dashboard'); }
       const inj = injectionStatus(); if (inj && inj.hot) add(1, 'fa-syringe', inj.c, `${inj.text}. Log it on the Protocol tab once done.`, 'tab-mounjaro');
-      if (rec && rec.isWorkoutDay && !meds.creatine && hr < 21) add(2, 'fa-bolt', '#34d399', 'Dumbbell day: take your 250 ml Heal Apple Creatine before training.', 'tab-dailylog');
+      if (rec && rec.isWorkoutDay && !meds.creatine && hr < 21 && !medHeldNow('creatine')) add(2, 'fa-bolt', '#34d399', 'Dumbbell day: take your 250 ml Heal Apple Creatine before training.', 'tab-dailylog');
       if (hr >= 17) {
         const pl = Math.max(0, Math.round((L.protein - (f.protein || 0)) * 10) / 10), sl = Math.round((L.sugar - (f.sugar || 0)) * 10) / 10, parts = [];
         if (pl > 0) parts.push(`${pl} g protein to go`); if (sl >= 0) parts.push(`${sl} g added sugar left`); else parts.push(`${-sl} g over your sugar limit`);
@@ -3425,6 +3531,13 @@ without prior written permission from the copyright owner.</pre>
       if (hr >= 14 && waterTarget() > 0 && (f.water || 0) < waterTarget() * 0.4) add(4, 'fa-droplet', '#38bdf8', `Water is at ${liters(f.water || 0)} of ${liters(waterTarget())}.`, 'tab-food');
       const apptD = profile.nextAppt ? daysUntil(profile.nextAppt) : null;
       if (apptD !== null && apptD >= 0 && apptD <= 7) add(apptD <= 1 ? 2 : 5, 'fa-file-lines', '#ff5d6c', `Appointment ${apptD === 0 ? 'today' : apptD === 1 ? 'tomorrow' : `in ${apptD} days`}: tap for a plain-English summary.`, 'summary');
+      { // v10.2: resume alert when the morning weight reaches a paused item's resume weight (shown for 7 days, then stops)
+        const lw = latestWeightKg();
+        effMeds(true).filter(m => medPausedOn(m, today) && isNum(m.resumeTargetKg) && isNum(lw) && lw <= m.resumeTargetKg).forEach(m => {
+          if (!m.resumeAlertDate) patchMed(m.id, { resumeAlertDate: today });
+          if (!m.resumeAlertDate || dayDiff(m.resumeAlertDate, today) <= 6) add(1, 'fa-play', '#34d399', `${m.name}: your latest morning weight ${lw.toFixed(1)} kg is at or under the resume weight of ${m.resumeTargetKg} kg. Time to resume it?`, 'med:' + m.id);
+        });
+      }
       const phNow = getPhaseState(today).phase;
       if (['coverage', 'offramp', 'maintenance'].includes(phNow)) { // v10.1 rebound guardrails
         const rb = reboundAlert();
@@ -3442,7 +3555,7 @@ without prior written permission from the copyright owner.</pre>
       const html = items.length ? items.map(it => `<button type="button" onclick="coachGo('${it.go}')" class="w-full flex items-start gap-3 text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60"><span class="w-8 h-8 rounded-xl flex items-center justify-center flex-none" style="background:${it.c}22"><i class="fa-solid ${it.i}" style="color:${it.c}"></i></span><span class="text-xs text-slate-200 leading-snug pt-1.5">${esc(it.t)}</span></button>`).join('') : '<p class="text-[11px] text-slate-400">Nothing needs your attention right now.</p>';
       ['coachList', 'advisorCoachList'].forEach(id => { const e = $id(id); if (e) e.innerHTML = html; });
     }
-    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else if (tab === 'tape') goLogTape(); else switchTab(tab); }
+    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else if (tab === 'tape') goLogTape(); else if (String(tab).startsWith('med:')) openAddMedModal(String(tab).slice(4)); else switchTab(tab); }
 
     /* ---- plain-English summary for an appointment ---- */
     let summaryText = '';
@@ -3484,6 +3597,7 @@ without prior written permission from the copyright owner.</pre>
       else out.push('- No injections logged in this period.');
       const tick = id => dr.filter(x => x.meds && x.meds[id]).length;
       out.push('', 'Medication and supplement check-ins', `- Rosuvastatin ticked on ${tick('rosuva')} of ${dr.length} logged days, omega-3 on ${tick('omega')}, creatine on ${tick('creatine')} (of ${dumb} dumbbell days).`);
+      medStatusLines().forEach(l => out.push(l));
       const so = dr.filter(x => isNum(x.sore) && x.sore > 0);
       if (dailies.some(x => isNum(x.sore))) out.push(`- Muscle soreness logged on ${so.length} day${so.length === 1 ? '' : 's'}${so.length ? `, strongest ${Math.max(...so.map(x => x.sore))} of 3` : ''}.`);
       if (profile.doctorNotes) out.push('', 'Things I want to ask', profile.doctorNotes);
@@ -3736,7 +3850,7 @@ without prior written permission from the copyright owner.</pre>
             { label: 'AM trend (avg of last 3)', data: allDates.map(d => trendByDate.has(d) ? trendByDate.get(d) : null), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true }
           ]
         },
-        options: chartOpts({ plugins: { cycleShade: { dates: allDates } } }, allDates.length)
+        options: chartOpts({ plugins: { cycleShade: { dates: allDates }, markerLines: { dates: allDates, marks: creatineResumes() } } }, allDates.length)
       });
 
       renderVisTrend();
@@ -3749,7 +3863,7 @@ without prior written permission from the copyright owner.</pre>
       chartVisceralTrend: 'Add at least 2 Visbody scans to see visceral fat.', chartWaistTrend: 'Add at least 2 scans with waist measurements.',
       chartMjActiveLevel: 'Log an injection to see your estimated level curve.', chartBcBodyFat: 'Log your weekly tape (and a Visbody scan) on at least 2 days to see body fat %.', chartBcWeight: 'Log at least 2 morning weights to see the median and band.', chartFoodTrend: 'Log at least 2 days of intake to see this trend.'
     };
-    const chartPointCount = config => Math.max(0, ...config.data.datasets.filter(d => d.label !== 'Target').map(d => (d.data || []).filter(v => v !== null && v !== undefined && !Number.isNaN(v)).length));
+    const chartPointCount = config => Math.max(0, ...config.data.datasets.filter(d => d.label !== 'Target' && !d.noPill).map(d => (d.data || []).filter(v => v !== null && v !== undefined && !Number.isNaN(v)).length));
     function createOrUpdateChart(canvasId, config) {
       if (!window.Chart) return; // Chart.js not loaded yet (first launch while offline): skip instead of breaking the page
       const cv = document.getElementById(canvasId); if (!cv) return;
@@ -3792,6 +3906,22 @@ without prior written permission from the copyright owner.</pre>
           .map(x => `${String(x.d.label || '').replace(/\s*\(.*?\)/, '').slice(0, 18)} ${typeof x.v === 'number' ? Math.round(x.v * 10) / 10 : x.v}`);
         pill.textContent = `${lab}: ${parts.join(' \u00b7 ')}`;
         pill.classList.remove('text-slate-400'); pill.classList.add('text-cyan-400', 'font-semibold');
+      }
+    });
+    // v10.2: dashed vertical markers (creatine resumed) so a normal water gain is not read as fat
+    if (window.Chart) Chart.register({
+      id: 'markerLines',
+      afterDatasetsDraw(chart) {
+        const o = chart.options.plugins && chart.options.plugins.markerLines; if (!o || !o.dates || !o.dates.length || !o.marks || !o.marks.length || !chart.scales.x) return;
+        const x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx; ctx.save(); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+        o.marks.forEach(mk => {
+          const i = o.dates.findIndex(d => d >= mk.date); if (i < 0) return;
+          const px = x.getPixelForValue(i); if (px < a.left || px > a.right) return;
+          ctx.strokeStyle = 'rgba(56,189,248,0.75)'; ctx.fillStyle = 'rgba(125,211,252,0.95)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+          const tw = ctx.measureText(mk.label).width, tx = px + 4 + tw > a.right ? px - 4 - tw : px + 4; ctx.fillText(mk.label, tx, a.top + 11);
+        });
+        ctx.restore();
       }
     });
     // v10.1: a soft tint behind every Mounjaro cycle on long-term charts (options.plugins.cycleShade.dates lines up with the labels)
@@ -4942,7 +5072,8 @@ without prior written permission from the copyright owner.</pre>
       if (lifting === undefined) lifting = !!document.getElementById('dailyIsWorkoutDay').checked;
 
       const dateNow = document.getElementById('dailyLogDateInput').value || localDateStr();
-      effMeds().forEach(med => {
+      const allMeds = effMeds(), heldMeds = allMeds.filter(m => medPausedOn(m, dateNow));
+      allMeds.filter(m => !medPausedOn(m, dateNow)).forEach(med => {
         const item = document.createElement('label');
         item.id = `medrow_${med.id}`; item.dataset.rule = med.rule;
         item.className = "p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex justify-between items-center gap-3 text-xs cursor-pointer transition-colors";
@@ -4966,6 +5097,11 @@ without prior written permission from the copyright owner.</pre>
           container.appendChild(sore);
         }
       });
+      if (heldMeds.length) { // v10.2: paused items sit in a muted footer with their reason and resume weight; their checkbox is disabled
+        const w = document.createElement('div'); w.className = 'pt-2 mt-1 border-t border-slate-800 space-y-1.5';
+        w.innerHTML = '<div class="text-[10px] uppercase tracking-wide text-slate-500 px-1">On hold</div>' + heldMeds.map(m => `<div class="p-2.5 rounded-xl border border-slate-700/70 bg-slate-900/50 flex items-center gap-2 text-xs opacity-80"><div class="min-w-0 flex-1"><div class="font-semibold text-slate-300 flex items-center gap-2 flex-wrap">${esc(m.name)}<span class="text-[9px] font-bold tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-600/40">ON HOLD</span></div><div class="text-[10px] text-slate-500">${esc([m.pauseReason, isNum(m.resumeTargetKg) ? `resume at ${m.resumeTargetKg} kg` : ''].filter(Boolean).join(' \u2022 ') || 'No reason noted')}</div></div><button type="button" onclick="resumeMed('${m.id}')" class="text-[11px] text-cyan-400 px-2">Resume</button><button type="button" onclick="openAddMedModal('${m.id}')" aria-label="Edit ${esc(m.name)}" class="p-1.5 text-slate-500 hover:text-cyan-300"><i class="fa-solid fa-pencil"></i></button><input type="checkbox" disabled aria-label="${esc(m.name)} is on hold" class="w-5 h-5 rounded opacity-40"></div>`).join('');
+        container.appendChild(w);
+      }
       applyCreatineHighlight(lifting);
       const hid = effMeds(true).filter(m => m.hidden);
       if (hid.length) { const h = document.createElement('div'); h.className = 'text-[10px] text-slate-500 px-1'; h.innerHTML = `${hid.length} hidden: ` + hid.map(m => `<button type="button" onclick="restoreMed('${m.id}')" class="text-cyan-400 underline">${esc(m.name.slice(0, 22))}</button>`).join(', '); container.appendChild(h); }
@@ -5104,7 +5240,7 @@ without prior written permission from the copyright owner.</pre>
        so editing, hiding or deleting never changes what you ticked on past days. */
     const getMedCfg = () => LS.get('vmt_med_cfg', {}) || {};
     function normMed(m, custom) {
-      const base = { id: m.id, name: m.name, dose: m.dose || '', time: m.time ?? m.schedule ?? '', note: m.note || '', rule: m.rule || (/only/i.test(m.schedule || '') ? 'dumbbell' : 'daily'), days: m.days || [], custom, unit: m.unit || '', qty: m.qty || 1, macros: m.macros || null };
+      const base = { id: m.id, name: m.name, dose: m.dose || '', time: m.time ?? m.schedule ?? '', note: m.note || '', rule: m.rule || (/only/i.test(m.schedule || '') ? 'dumbbell' : 'daily'), days: m.days || [], custom, unit: m.unit || '', qty: m.qty || 1, macros: m.macros || null, paused: !!m.paused, pauseReason: m.pauseReason || '', resumeTargetKg: isNum(m.resumeTargetKg) ? m.resumeTargetKg : null, statusHistory: Array.isArray(m.statusHistory) ? m.statusHistory : [], resumeAlertDate: m.resumeAlertDate || null };
       const o = getMedCfg()[m.id] || {};
       const e = { ...base, ...o, custom };
       e.schedule = [e.dose, e.time].filter(Boolean).join(' \u00b7 ') || (e.rule === 'dumbbell' ? 'Dumbbell Days Only' : '');
@@ -5114,10 +5250,58 @@ without prior written permission from the copyright owner.</pre>
       const all = [...DEFAULT_MEDS.map(m => normMed(m, false)), ...getCustomMeds().map(m => normMed(m, true))];
       return withHidden ? all : all.filter(m => !m.hidden);
     }
+
+    /* ---- v10.2: pause / on hold ----
+       State lives on the item (`paused`, `pauseReason`, `resumeTargetKg`) and every change is stamped in `statusHistory`
+       as { state: start | paused | resumed, date, weightKg }. Past ticks are never touched. */
+    function medPausedOn(m, date) {
+      const h = (m.statusHistory || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (!h.length) return !!m.paused;
+      let st = null; h.forEach(e => { if (e.date <= date) st = e.state; });
+      return st === 'paused';
+    }
+    const medHeldNow = id => { const m = effMeds(true).find(x => x.id === id); return !!m && medPausedOn(m, localDateStr()); };
+    function patchMed(id, patch) {
+      if (getCustomMeds().some(m => m.id === id)) LS.set('vmt_custom_meds', getCustomMeds().map(m => (m.id === id ? { ...m, ...patch, schedule: undefined } : m)));
+      else { const c = getMedCfg(); c[id] = { ...(c[id] || {}), ...patch }; LS.set('vmt_med_cfg', c); }
+    }
+    function medTransition(m, toPaused) { // new statusHistory with one more stamp
+      const hist = (m.statusHistory || []).map(e => ({ ...e })), today = localDateStr(), w = latestWeightKg();
+      if (!hist.length) {
+        const first = (appState.dailyLogs || []).filter(r => r.meds && r.meds[m.id]).map(r => r.date).sort()[0] || today, w0 = typeof amAt === 'function' ? amAt(first, 7) : null;
+        hist.push({ state: 'start', date: first, weightKg: isNum(w0) ? w0 : null });
+      }
+      hist.push({ state: toPaused ? 'paused' : 'resumed', date: today, weightKg: isNum(w) ? Math.round(w * 10) / 10 : null });
+      return hist;
+    }
+    function medStamp(m) {
+      const h = (m.statusHistory || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      if (!h.length) return m.paused ? 'On hold' : '';
+      const nm = { start: 'Active since', paused: 'Paused', resumed: 'Resumed' }, shown = h.length > 3 ? [h[0], ...h.slice(-2)] : h;
+      return shown.map(e => `${nm[e.state] || e.state} ${shortDate(e.date)}${isNum(e.weightKg) && e.state !== 'start' ? ` at ${e.weightKg.toFixed(1)} kg` : ''}`).join(' \u00b7 ');
+    }
+    function medPauseChanged() { document.getElementById('medPauseFields').classList.toggle('hidden', !document.getElementById('medPaused').checked); }
+    function resumeMed(id) {
+      const m = effMeds(true).find(x => x.id === id); if (!m) return;
+      patchMed(id, { paused: false, pauseReason: '', resumeTargetKg: null, resumeAlertDate: null, statusHistory: medTransition(m, false) });
+      playSfx('chime'); showToast(`${m.name} resumed`);
+      loadDailyLogForSelectedDate(); renderMedSettings(); renderActiveTab();
+    }
+    function creatineResumes() {
+      const out = []; effMeds(true).filter(m => m.id === 'creatine' || /creatine/i.test(m.name)).forEach(m => (m.statusHistory || []).forEach(e => { if (e.state === 'resumed') out.push({ date: e.date, label: 'Creatine resumed' }); }));
+      return out;
+    }
+    // creatine pulls about 0.8 to 1.5 kg of water into muscle over 2 to 3 weeks; give the rebound check 1.2 kg of room for 21 days
+    const creatineGraceKg = (date = localDateStr()) => (creatineResumes().some(r => { const d = dayDiff(r.date, date); return d >= 0 && d <= 21; }) ? 1.2 : 0);
+    function medStatusLines() {
+      const out = []; effMeds(true).forEach(m => { if ((m.statusHistory || []).some(e => e.state !== 'start') || m.paused) out.push(`- ${m.name}: ${medStamp(m)}${m.paused ? ` (on hold${m.pauseReason ? ': ' + m.pauseReason : ''})` : ''}.`); });
+      return out;
+    }
     const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     function medRuleText(m) { return m.rule === 'dumbbell' ? 'Dumbbell Days only' : m.rule === 'days' ? (m.days.length ? m.days.map(d => DOW[d]).join(', ') : 'No days chosen') : 'Daily'; }
     function medDueOnDate(m, date, rec) {
       if (m.hidden) return false;
+      if (medPausedOn(m, date)) return false; // on hold: not due, so adherence is never penalised
       if (m.rule === 'dumbbell') return !!(rec && rec.isWorkoutDay);
       if (m.rule === 'days') return m.days.includes(parseLocalDate(date).getDay());
       return true;
@@ -5142,10 +5326,11 @@ without prior written permission from the copyright owner.</pre>
         document.getElementById('customMedName').value = m.name; document.getElementById('customMedDose').value = m.dose;
         document.getElementById('customMedSchedule').value = m.time; document.getElementById('customMedNote').value = m.note;
         document.getElementById('medRule').value = m.rule;
+        document.getElementById('medPaused').checked = medPausedOn(m, localDateStr()); document.getElementById('medPauseReason').value = m.pauseReason || ''; document.getElementById('medResumeKg').value = isNum(m.resumeTargetKg) ? m.resumeTargetKg : '';
         const mc = m.macros || {}, setv = (i, v) => { document.getElementById(i).value = v === undefined || v === null ? '' : v; };
         setv('medUnit', m.unit); setv('medQtyDefault', m.macros ? m.qty : ''); setv('medKcal', mc.kcal); setv('medProt', mc.protein); setv('medFat', mc.fat); setv('medSugar', mc.sugar);
       }
-      drawMedDays(m ? m.days : []); medRuleChanged();
+      drawMedDays(m ? m.days : []); medRuleChanged(); medPauseChanged();
       document.getElementById('addMedModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('customMedName').focus(), 50);
     }
@@ -5165,6 +5350,12 @@ without prior written permission from the copyright owner.</pre>
       f.unit = v('medUnit'); f.qty = qd === null ? 1 : Math.round(qd);
       f.macros = raw.some(x => x !== null) ? { kcal: raw[0] || 0, protein: raw[1] || 0, fat: raw[2] || 0, sugar: raw[3] || 0 } : null;
       const id = v('medEditId');
+      // v10.2: pause / on hold
+      const wantPause = document.getElementById('medPaused').checked, rk = v('medResumeKg'), cur = id ? effMeds(true).find(x => x.id === id) : null;
+      if (rk !== '' && !(Number(rk) >= 20 && Number(rk) <= 400)) { showToast('Resume weight should be between 20 and 400 kg', 'error'); return; }
+      f.paused = wantPause; f.pauseReason = wantPause ? v('medPauseReason') : ''; f.resumeTargetKg = wantPause && rk !== '' ? Number(rk) : null;
+      if (cur) { const was = medPausedOn(cur, localDateStr()); if (wantPause !== was) { f.statusHistory = medTransition(cur, wantPause); f.resumeAlertDate = null; } }
+      else if (wantPause) f.statusHistory = medTransition({ id: 'new', statusHistory: [] }, true);
       if (!id) { const meds = getCustomMeds(); meds.push({ id: `custom_${Date.now()}`, ...f }); LS.set('vmt_custom_meds', meds); }
       else if (getCustomMeds().some(m => m.id === id)) LS.set('vmt_custom_meds', getCustomMeds().map(m => m.id === id ? { ...m, ...f, schedule: undefined } : m));
       else { const c = getMedCfg(); c[id] = { ...(c[id] || {}), ...f }; LS.set('vmt_med_cfg', c); }
@@ -5182,7 +5373,7 @@ without prior written permission from the copyright owner.</pre>
     function restoreMed(id) { const c = getMedCfg(); if (c[id]) { delete c[id].hidden; LS.set('vmt_med_cfg', c); } loadDailyLogForSelectedDate(); renderMedSettings(); }
     function renderMedSettings() {
       const el = document.getElementById('medSettingsList'); if (!el) return;
-      el.innerHTML = effMeds(true).map(m => `<div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-800/70 border border-slate-700 ${m.hidden ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-white truncate">${esc(m.name)}</div><div class="text-[10px] text-slate-400">${esc([m.dose, m.time, medRuleText(m)].filter(Boolean).join(' \u2022 '))}${m.hidden ? ' \u2022 hidden' : ''}</div></div>${m.hidden ? `<button type="button" onclick="restoreMed('${m.id}')" class="text-[11px] text-cyan-400 px-2">Restore</button>` : `<button type="button" onclick="openAddMedModal('${m.id}')" aria-label="Edit ${esc(m.name)}" class="p-2 text-slate-400 hover:text-cyan-300"><i class="fa-solid fa-pencil"></i></button>`}</div>`).join('');
+      el.innerHTML = effMeds(true).map(m => `<div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-800/70 border border-slate-700 ${m.hidden ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-white truncate">${esc(m.name)}</div><div class="text-[10px] text-slate-400">${esc([m.dose, m.time, medRuleText(m)].filter(Boolean).join(' \u2022 '))}${m.hidden ? ' \u2022 hidden' : ''}</div>${medStamp(m) ? `<div class="text-[10px] ${m.paused ? 'text-amber-300' : 'text-slate-500'}">${esc(medStamp(m))}</div>` : ''}</div>${m.hidden ? `<button type="button" onclick="restoreMed('${m.id}')" class="text-[11px] text-cyan-400 px-2">Restore</button>` : `<button type="button" onclick="openAddMedModal('${m.id}')" aria-label="Edit ${esc(m.name)}" class="p-2 text-slate-400 hover:text-cyan-300"><i class="fa-solid fa-pencil"></i></button>`}</div>`).join('');
     }
 
     /* ---- Editable core & posture circuit (v8.1: every day keeps its own list) ----
@@ -5502,8 +5693,8 @@ without prior written permission from the copyright owner.</pre>
     const maintBand = () => (isNum(prefs.maintBand) && prefs.maintBand > 0 ? prefs.maintBand : 1.5);
     function weightBandState() {
       const tw = parseFloat(profile.targetWeight), rw = rollingWeight(); if (!(tw > 0) || !rw) return null;
-      const band = maintBand(), diff = Math.round((rw.value - tw) * 100) / 100;
-      return { median: rw.value, n: rw.n, target: tw, band, diff, state: diff > band ? 'above' : diff < -band ? 'below' : 'inside' };
+      const band = maintBand(), diff = Math.round((rw.value - tw) * 100) / 100, grace = creatineGraceKg(), eff = diff - grace;
+      return { median: rw.value, n: rw.n, target: tw, band, diff, grace, state: eff > band ? 'above' : eff < -band ? 'below' : 'inside' };
     }
     function weeklyNavelSeries() { // newest navel reading in each calendar week
       const m = new Map();
@@ -7073,6 +7264,7 @@ without prior written permission from the copyright owner.</pre>
     ];
     const IN_CM = 2.54;
     const FIT_LABEL = { fitted: 'Fitted', regular: 'Regular', relaxed: 'Relaxed' };
+    const REGION_NAME = { asian: 'Asian / MY cut', us: 'US / UK cut' };
     const FIT_TOP_SHIFT = { fitted: 0, regular: 0, relaxed: 1 };       // sizes up from the body chart
     const FIT_PANTS_EASE = { fitted: 0.5, regular: 2.5, relaxed: 5 };  // cm added to the waist measurement
     const FIT_COLLAR_EASE = { fitted: 1.5, regular: 2, relaxed: 3 };   // cm added to the neck measurement
@@ -7097,6 +7289,26 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       }
       return null;
     }
+    // ---- v10.2: multi-zone fit planner helpers ----
+    const sizeRegion = () => (prefs.sizeRegion === 'us' ? 'us' : 'asian');
+    const round1s = v => Math.round(v * 10) / 10;
+    // cm per kg from the last scans (waist, chest...); null when there is not enough spread to trust it
+    function slopePerKg(key) {
+      const pts = (appState.visbodyScans || []).filter(x => isNum(x[key]) && isNum(x.weight)).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-8).map(x => ({ x: x.weight, y: x[key] }));
+      if (pts.length < 3) return null;
+      const xs = pts.map(q => q.x); if (Math.max(...xs) - Math.min(...xs) < 2) return null;
+      const sl = linSlope(pts); return isFinite(sl) ? Math.max(0, Math.min(2.5, sl)) : null;
+    }
+    // Newest scan value, nudged by how much your 7-day median weight has moved since that scan (cm per kg from your own history)
+    function measureEst(keys) {
+      const base = measureLatest(keys); if (!base || prefs.sizeInterp === false) return base;
+      const sc = (appState.visbodyScans || []).find(x => x.date === base.date), rw = rollingWeight();
+      if (!sc || !isNum(sc.weight) || !rw || dayDiff(base.date, localDateStr()) < 3) return base;
+      const dw = rw.value - sc.weight; if (Math.abs(dw) < 0.3) return base;
+      const sl = slopePerKg(base.key); if (sl === null) return base;
+      const est = base.v + Math.max(-8, Math.min(8, sl * dw));
+      return { ...base, v: round1s(est), estimated: true, scanV: base.v, dw: round1s(dw), slope: round1s(sl) };
+    }
     // cm per week from your last few scans (null if there is not enough history)
     function weeklyTrend(key) {
       const pts = (appState.visbodyScans || []).filter(s => isNum(s[key]) && s.date)
@@ -7118,14 +7330,15 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
     function computeSizing() {
       const fit = FIT_LABEL[prefs.fit] ? prefs.fit : 'regular';
       const cal = prefs.sizeCal || null;
-      const chest = measureLatest('chest'), neck = measureLatest('neck'), hip = measureLatest('hip');
-      const waist = measureLatest(['midWaist', 'lowWaist', 'highWaist']);
+      const chest = measureEst('chest'), neck = measureLatest('neck'), hip = measureLatest('hip');
+      const waist = measureEst(['midWaist', 'lowWaist', 'highWaist']);
+      const NEAR = anchorNearCm();
       const last = SIZE_SCALE.length - 1;
       const out = { fit, cal, chest, neck, hip, waist, top: null, shirt: null, pants: null, jeans: null, notes: [], lines: [] };
 
       if (chest) {
         const i = sizeIdx('chest', chest.v);
-        const shift = cal && isNum(cal.topShift) ? cal.topShift : FIT_TOP_SHIFT[fit];
+        const shift = cal && isNum(cal.topShift) ? cal.topShift : FIT_TOP_SHIFT[fit] + (sizeRegion() === 'us' ? -1 : 0); // US/UK cuts run a size bigger than Asian cuts
         const j = clampN(i + shift, 0, last);
         const lo = sizeLo('chest', i), hi = sizeHi('chest', i);
         out.top = {
@@ -7151,20 +7364,20 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       }
       if (waist) {
         const off = cal && isNum(cal.pantsOff) ? cal.pantsOff : FIT_PANTS_EASE[fit];
-        const pw = measureLatest(RISE_KEYS[cal && cal.pantsAt] || RISE_KEYS.navel) || waist;
+        const pw = measureEst(RISE_KEYS[cal && cal.pantsAt] || RISE_KEYS.navel) || waist;
         const lab = Math.round((pw.v + off) / IN_CM);
         const thrLo = (lab - 0.5) * IN_CM - off;
         out.pants = {
-          label: lab, cm: Math.round(lab * IN_CM), next: lab - 1,
+          label: lab, cm: Math.round(lab * IN_CM), next: lab - 1, off,
           toGo: Math.round((pw.v - thrLo + 0.05) * 10) / 10, nextAt: Math.round((thrLo - 0.05) * 10) / 10,
           pct: clampN((pw.v - thrLo) / IN_CM, 0, 1), key: pw.key, srcV: pw.v, at: (cal && cal.pantsAt) || 'navel', calibrated: !!(cal && isNum(cal.pantsOff))
         };
         const joff = cal && isNum(cal.jeansOff) ? cal.jeansOff : FIT_JEANS_EASE[fit];
-        const jw = measureLatest(RISE_KEYS[cal && cal.jeansAt] || RISE_KEYS.navel) || waist;
+        const jw = measureEst(RISE_KEYS[cal && cal.jeansAt] || RISE_KEYS.navel) || waist;
         const jlab = Math.round((jw.v + joff) / IN_CM);
         const jthr = (jlab - 0.5) * IN_CM - joff;
         out.jeans = {
-          label: jlab, cm: Math.round(jlab * IN_CM), next: jlab - 1,
+          label: jlab, cm: Math.round(jlab * IN_CM), next: jlab - 1, off: joff,
           toGo: Math.round((jw.v - jthr + 0.05) * 10) / 10, nextAt: Math.round((jthr - 0.05) * 10) / 10,
           pct: clampN((jw.v - jthr) / IN_CM, 0, 1), key: jw.key, srcV: jw.v, at: (cal && cal.jeansAt) || 'navel', calibrated: !!(cal && isNum(cal.jeansOff))
         };
@@ -7178,9 +7391,9 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         if (wi > ci) out.notes.push({ icon: 'fa-shirt', cls: 'text-cyan-300', text: `Your waist sits ${wi - ci > 1 ? 'more than a size' : 'a size'} above your chest on the chart. Straight or boxy tops hang better than tapered cuts until the waist catches up.` });
       }
       const near = [];
-      if (out.top && out.top.toGo !== null && out.top.toGo <= 3) near.push(`tops (${out.top.toGo} cm)`);
-      if (out.pants && out.pants.toGo <= 3) near.push(`pants (${out.pants.toGo} cm)`);
-      if (out.jeans && out.jeans.toGo <= 3) near.push(`jeans (${out.jeans.toGo} cm)`);
+      if (out.top && out.top.toGo !== null && out.top.toGo <= NEAR) near.push(`tops (${out.top.toGo} cm)`);
+      if (out.pants && out.pants.toGo <= NEAR) near.push(`pants (${out.pants.toGo} cm)`);
+      if (out.jeans && out.jeans.toGo <= NEAR) near.push(`jeans (${out.jeans.toGo} cm)`);
       if (out.shirt && out.shirt.collar && out.shirt.toGo <= 1.5) near.push(`collars (${out.shirt.toGo} cm)`);
       if (near.length) out.notes.push({ icon: 'fa-bag-shopping', cls: 'text-emerald-300', text: `You are close to dropping a size in ${near.join(' and ')}. Hold off on big wardrobe purchases, or buy stretch or adjustable pieces.` });
       if (!cal) out.notes.push({ icon: 'fa-sliders', cls: 'text-slate-400', text: 'Predictions use average ease. Calibrate to what fits you today (below) for a much more accurate projection.' });
@@ -7193,6 +7406,97 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       out.notes.filter(n => n.icon !== 'fa-sliders').forEach(n => out.lines.push(esc(n.text)));
       return out;
     }
+
+
+    /* ==========================================================================
+       v10.2 FIT PLANNER: tops, bottoms and formal wear from your scan, plus the drop, anchors and a wardrobe timeline
+       ========================================================================== */
+    const FIT_CHEST_EASE = { fitted: 6, regular: 10, relaxed: 16 }; // garment chest above body chest, cm
+    function anchorNearCm() { const a = prefs.fitAnchors || []; return a.some(x => x.feel === 'loose') ? 5 : a.some(x => x.feel === 'snug') ? 1.5 : 3; }
+    function inseamInfo() { // from a bottom anchor like "34x30" if you saved one, else about 45% of height
+      const a = (prefs.fitAnchors || []).find(x => x.kind === 'bottom' && /(\d{2})\s*[x\u00d7]\s*(\d{2})/i.test(x.size || ''));
+      if (a) { const m = a.size.match(/(\d{2})\s*[x\u00d7]\s*(\d{2})/i); return { L: Number(m[2]), cm: Math.round(Number(m[2]) * IN_CM), fromAnchor: true }; }
+      const h = Number(profile.height); if (!(h > 0)) return null;
+      return { L: Math.round(h * 0.45 / IN_CM / 2) * 2, cm: Math.round(h * 0.45), fromAnchor: false };
+    }
+    function thighStatus(thigh, hip) {
+      if (!thigh || !hip) return null;
+      const ratio = thigh.v / hip.v, up = (weeklyTrend('leftThigh') || 0) > 0.05 && (weeklyTrend('midWaist') || 0) < 0;
+      let lvl = ratio >= 0.60 ? 2 : ratio >= 0.57 ? 1 : 0; if (up && lvl < 2) lvl++;
+      return { ratio: Math.round(ratio * 100) / 100, cut: ['Slim fit is fine', 'Regular or straight cut', 'Athletic or tapered cut'][lvl], lvl, why: up ? 'Thighs are growing while the waist drops, so choose room in the leg.' : lvl === 2 ? 'Your thighs are large for your hips: slim and skinny cuts will bind.' : lvl === 1 ? 'Average thigh to hip balance.' : 'Leaner thighs relative to hips.' };
+    }
+    function anchorNotes(z) {
+      const out = [], idxOf = l => SIZE_SCALE.findIndex(x => x.s === String(l).toUpperCase().trim());
+      (prefs.fitAnchors || []).forEach(a => {
+        const nm = esc(a.name);
+        if (a.kind === 'top' && z.top) {
+          const ai = idxOf(a.size), pi = idxOf(z.top.label);
+          if (ai < 0 || pi < 0) return;
+          if (a.feel === 'loose' && ai >= pi) out.push({ icon: 'fa-shirt', cls: 'text-emerald-300', text: `${a.name} (${a.size}) already feels loose. A ${SIZE_SCALE[Math.max(0, ai - 1)].s} should fit now, and size-down alerts come earlier.` });
+          else if (a.feel === 'snug' && ai <= pi) out.push({ icon: 'fa-shirt', cls: 'text-amber-300', text: `${a.name} (${a.size}) is snug, so hold your size for now. Size-down alerts wait until you are closer.` });
+          else if (a.feel === 'comfortable' && ai !== pi) out.push({ icon: 'fa-shirt', cls: 'text-slate-300', text: `${a.name} (${a.size}) is comfortable but the planner says ${z.top.label}. Use Calibrate below to teach it.` });
+          else if (ai === pi) out.push({ icon: 'fa-shirt', cls: 'text-slate-400', text: `${a.name} (${a.size}) matches the planner.` });
+          else out.push({ icon: 'fa-shirt', cls: 'text-slate-300', text: `${a.name} (${a.size}) is ${a.feel} while the planner says ${z.top.label}. Use Calibrate below to teach it.` });
+        } else if (a.kind === 'bottom' && z.pants) {
+          const m = String(a.size).match(/\d{2}/), aw = m ? Number(m[0]) : null; if (!aw) return;
+          if (a.feel === 'loose' && aw >= z.pants.label) out.push({ icon: 'fa-ruler-vertical', cls: 'text-emerald-300', text: `${a.name} (${a.size}) already feels loose. Try W${Math.min(aw, z.pants.label) - 1} and expect size-down alerts earlier.` });
+          else if (a.feel === 'snug' && aw <= z.pants.label) out.push({ icon: 'fa-ruler-vertical', cls: 'text-amber-300', text: `${a.name} (${a.size}) is snug, so hold your size for now.` });
+          else out.push({ icon: 'fa-ruler-vertical', cls: 'text-slate-400', text: `${a.name} (${a.size}) is ${a.feel}; the planner says W${z.pants.label}.` });
+        }
+      });
+      return out;
+    }
+    function wardrobeTimeline(z) {
+      const today = localDateStr(), rw = rollingWeight(); if (!rw || !z.waist) return null;
+      const from = addDaysStr(today, -14), pts = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight) && l.date >= from).map(l => ({ x: dayDiff(from, l.date), y: l.amWeight }));
+      let rate = null, src = '';
+      if (pts.length >= 3 && pts[pts.length - 1].x - pts[0].x >= 6) { rate = linSlope(pts) * 7; src = '14-day weight trend'; }
+      if (rate === null || rate > -0.05) { const TD = tdeeFor(today); if (TD && TD.def > 0) { rate = -(TD.def * 7) / 7700; src = 'calorie deficit'; } else rate = null; }
+      const sw = slopePerKg(z.waist.key), slopeW = sw === null ? 1.0 : sw, sc = z.chest ? slopePerKg('chest') : null, slopeC = sc === null ? 0.7 : sc;
+      const out = { rate, src, slopeW, typical: sw === null, items: [], target: null, wNow: rw.value };
+      const mk = (label, toGo, slope) => { if (!(toGo > 0) || !(slope > 0) || rate === null || rate > -0.05) return null; const kg = toGo / slope, wk = kg / -rate; return { label, kg: round1s(kg), atKg: round1s(rw.value - kg), weeks: Math.max(1, Math.round(wk)), date: addDaysStr(today, Math.round(wk * 7)) }; };
+      out.items = [z.pants ? mk(`Pants ${z.pants.next}\u2033`, z.pants.toGo, slopeW) : null, z.top && z.top.next && z.chest ? mk(`Tops ${z.top.next}`, z.top.toGo, slopeC) : null].filter(Boolean);
+      const tw = parseFloat(profile.targetWeight);
+      if (tw > 0 && tw < rw.value && z.pants) {
+        const kg = rw.value - tw, wAt = z.pants.srcV - slopeW * kg, topShift = z.top ? SIZE_SCALE.findIndex(x => x.s === z.top.label) - SIZE_SCALE.findIndex(x => x.s === z.top.bodySize) : 0;
+        const ti = z.chest ? clampN(sizeIdx('chest', z.chest.v - slopeC * kg) + topShift, 0, SIZE_SCALE.length - 1) : null;
+        out.target = { tw, kg: round1s(kg), waist: Math.round(wAt), pants: Math.round((wAt + z.pants.off) / IN_CM), top: ti === null ? null : SIZE_SCALE[ti].s, date: rate !== null && rate < -0.05 ? addDaysStr(today, Math.round(kg / -rate * 7)) : null };
+      }
+      const soon = out.items.find(i => i.weeks <= 6);
+      out.advice = !out.items.length ? { buy: true, text: rate === null ? 'No downward trend to project. Buy what you need now, and re-check as your pace shows.' : 'Your next size drop is far off at this pace. Buying now is safe.' }
+        : soon ? { buy: false, text: `${soon.label} is likely within about ${soon.weeks} week${soon.weeks === 1 ? '' : 's'}. Wait on big purchases, or choose stretch or adjustable pieces.` }
+        : { buy: true, text: `Your next size drop is about ${out.items[0].weeks} weeks away. Buying now is fine.` };
+      return out;
+    }
+    function computeFitPlan(z) {
+      const fit = z.fit, shoulder = measureLatest('shoulder'), tl = measureLatest('leftThigh'), tr = measureLatest('rightThigh');
+      const thigh = tl || tr ? { v: Math.max(tl ? tl.v : 0, tr ? tr.v : 0), date: (tl || tr).date } : null, hip = z.hip;
+      const plan = { shoulder, thigh, drop: null, tops: null, bottoms: null, formal: null, timeline: null };
+      if (z.chest && z.waist) { const d = round1s(z.chest.v - z.waist.v); plan.drop = { cm: d, band: d < 14 ? 'regular' : d <= 18 ? 'athletic' : 'vtaper' }; }
+      if (z.top && z.chest) plan.tops = { letter: z.top.label, chest: round1s(z.chest.v), garment: Math.round(z.chest.v + FIT_CHEST_EASE[fit]), shoulder: shoulder ? round1s(shoulder.v) : null, broad: !!(shoulder && shoulder.v - z.chest.v >= 8), est: !!z.chest.estimated };
+      const ins = inseamInfo();
+      if (z.pants) plan.bottoms = { W: z.pants.label, ins, letter: z.waist ? SIZE_SCALE[sizeIdx('waist', z.waist.v)].s : null, thigh: thighStatus(thigh, hip), est: !!z.waist.estimated };
+      if (z.shirt && z.shirt.collar) {
+        const dr = plan.drop ? plan.drop.cm : null;
+        plan.formal = { collarCm: z.shirt.collar, collarIn: z.shirt.inches, chest: z.chest ? round1s(z.chest.v) : null, waist: z.waist ? round1s(z.waist.v) : null, outseam: ins ? ins.cm + 27 : null,
+          suppress: dr === null ? null : dr >= 14 ? `Off the rack will billow at the waist. Size by chest and ask a tailor to take in about ${Math.round(dr - 10)} cm.` : dr < 8 ? 'Waist and chest are close, so no waist suppression is needed. Size by the larger of the two.' : 'Standard off-the-rack drape works. No waist suppression needed.' };
+      }
+      plan.timeline = wardrobeTimeline(z);
+      plan.notes = anchorNotes(z);
+      return plan;
+    }
+    function setSizeRegion(r) { playSfx('click'); prefs.sizeRegion = r === 'us' ? 'us' : 'asian'; LS.set('vmt_prefs', prefs); renderSizePredictor(); }
+    function toggleSizeInterp() { playSfx('click'); prefs.sizeInterp = prefs.sizeInterp === false; LS.set('vmt_prefs', prefs); renderSizePredictor(); }
+    function saveFitAnchor() {
+      const g = id => document.getElementById(id).value.trim(), kind = g('anchorKind'), name = g('anchorName'), size = g('anchorSize'), feel = g('anchorFeel');
+      if (!name || !size) { showToast('Add the garment name and its size', 'warn'); return; }
+      const list = (prefs.fitAnchors || []).filter(a => a.kind !== kind); // one anchor per kind, two in total
+      list.push({ kind, name: name.slice(0, 40), size: size.slice(0, 12), feel, date: localDateStr() });
+      prefs.fitAnchors = list; LS.set('vmt_prefs', prefs); playSfx('chime');
+      ['anchorName', 'anchorSize'].forEach(id => { document.getElementById(id).value = ''; });
+      renderSizePredictor(); showToast('Anchor garment saved');
+    }
+    function removeFitAnchor(kind) { prefs.fitAnchors = (prefs.fitAnchors || []).filter(a => a.kind !== kind); LS.set('vmt_prefs', prefs); renderSizePredictor(); }
 
     function renderSizePredictor() {
       const cards = document.getElementById('sizeCards');
@@ -7216,56 +7520,73 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const dates = [z.chest, z.waist, z.neck, z.hip].filter(Boolean).map(m => m.date).sort();
       document.getElementById('sizeScanDate').innerText = dates.length ? `Latest data: ${dates[dates.length - 1]}` : '';
 
-      const chip = (label, m) => `<div class="p-1.5 bg-slate-800 rounded-lg border border-slate-700"><div class="text-[10px] text-slate-400">${label}</div><div class="text-xs font-bold ${m ? 'text-white' : 'text-slate-600'}">${m ? `${Math.round(m.v * 10) / 10}` : '\u2013'}</div></div>`;
-      document.getElementById('sizeMeasures').innerHTML = chip('Chest cm', z.chest) + chip('Neck cm', z.neck) + chip('Waist cm', z.waist) + chip('Hip cm', z.hip);
+      const fp = computeFitPlan(z);
+      const chip = (label, m) => `<div class="p-1.5 bg-slate-800 rounded-lg border border-slate-700"><div class="text-[10px] text-slate-400">${label}</div><div class="text-xs font-bold ${m ? 'text-white' : 'text-slate-600'}">${m ? `${Math.round(m.v * 10) / 10}${m.estimated ? '<span class="text-sky-300 font-semibold"> est.</span>' : ''}` : '\u2013'}</div></div>`;
+      document.getElementById('sizeMeasures').innerHTML = chip('Neck cm', z.neck) + chip('Shoulder cm', fp.shoulder) + chip('Chest cm', z.chest) + chip('Waist cm', z.waist) + chip('Hip cm', z.hip) + chip('Thigh cm', fp.thigh);
+      const regB = document.getElementById('sizeRegion-asian'), regU = document.getElementById('sizeRegion-us');
+      if (regB && regU) { const r = sizeRegion(); regB.className = `flex-1 py-1.5 rounded-md ${r === 'asian' ? 'bg-slate-800 text-cyan-400' : 'text-slate-400'}`; regU.className = `flex-1 py-1.5 rounded-md ${r === 'us' ? 'bg-slate-800 text-cyan-400' : 'text-slate-400'}`; }
+      const ib = document.getElementById('sizeInterpBtn'); if (ib) { const on = prefs.sizeInterp !== false; ib.className = `px-3 py-1 rounded-full text-[10px] font-bold border ${on ? 'bg-cyan-500/15 text-cyan-300 border-cyan-600/50' : 'bg-slate-800 text-slate-400 border-slate-700'}`; ib.textContent = on ? 'On' : 'Off'; }
+      const al = document.getElementById('anchorList'); if (al) al.innerHTML = (prefs.fitAnchors || []).map(a => `<div class="flex items-center gap-2 p-2 rounded-lg bg-slate-800/70 border border-slate-700 text-[11px]"><i class="fa-solid ${a.kind === 'top' ? 'fa-shirt' : 'fa-ruler-vertical'} text-amber-400"></i><span class="min-w-0 flex-1 text-slate-200 truncate">${esc(a.kind === 'top' ? 'Top' : 'Bottom')}: ${esc(a.name)} ${esc(a.size)} \u00b7 ${esc(a.feel)}</span><button type="button" onclick="removeFitAnchor('${a.kind}')" aria-label="Remove anchor" class="text-slate-500 hover:text-rose-400 px-1"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
 
+      const dropEl = document.getElementById('sizeDrop');
+      if (dropEl) {
+        if (fp.drop) {
+          const B = { regular: ['Standard / Regular fit', 'text-slate-200', 'border-slate-600 bg-slate-800/60', 'Chest and waist are close, so regular cuts sit well.'], athletic: ['Athletic / Modern tailored fit', 'text-emerald-300', 'border-emerald-700/60 bg-emerald-950/30', 'Your chest-to-waist drop suits athletic or modern tailored cuts.'], vtaper: ['V-taper', 'text-amber-300', 'border-amber-700/60 bg-amber-950/30', 'Sizing down for the waist will bind across the chest or lats. Pick by chest and take in the waist, or use stretch fabrics.'] }[fp.drop.band];
+          dropEl.innerHTML = `<div class="p-3 rounded-xl border ${B[2]} space-y-0.5"><div class="flex items-center justify-between gap-2"><span class="text-[11px] text-slate-400">Athletic drop (chest minus waist)</span><span class="text-sm font-bold text-white">${fp.drop.cm} cm</span></div><div class="text-xs font-bold ${B[1]}">${B[0]}</div><div class="text-[11px] text-slate-400 leading-snug">${B[3]}</div></div>`;
+        } else dropEl.innerHTML = '';
+      }
       if (!z.chest && !z.waist && !z.neck) {
-        cards.innerHTML = `<p class="text-[11px] text-slate-400">Add a Visbody scan with chest, waist and neck measurements and your Asian sizes, size milestones and ETA appear here.</p>`;
-        document.getElementById('sizeNotes').innerHTML = '';
+        cards.innerHTML = `<p class="text-[11px] text-slate-400">Add a Visbody scan with chest, waist and neck measurements and your sizes, size milestones and ETA appear here.</p>`;
+        document.getElementById('sizeNotes').innerHTML = ''; const tlEl0 = document.getElementById('sizeTimeline'); if (tlEl0) tlEl0.innerHTML = '';
         return;
       }
-
       const band = pct => pct === null || pct === undefined ? '' : `<div class="relative h-1.5 rounded-full bg-slate-700 overflow-hidden"><div class="absolute inset-y-0 left-0 rounded-full bg-cyan-500/70" style="width:${Math.round(pct * 100)}%"></div></div>
         <div class="flex justify-between text-[9px] text-slate-500"><span>drops a size</span><span>edge of this size</span></div>`;
-      const card = (icon, color, title, big, sub, next, pct) => `<div class="p-3 bg-slate-800/70 rounded-xl border border-slate-700 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid ${icon} ${color}"></i>${title}</span>
-            <span class="text-lg font-bold text-white leading-none">${big}</span>
-          </div>
-          ${sub ? `<div class="text-[11px] text-slate-400">${sub}</div>` : ''}
-          ${band(pct)}
-          ${next ? `<div class="text-[11px] text-emerald-300 leading-snug">${next}</div>` : ''}
-        </div>`;
-
+      const zone = (icon, color, title, big, rows, pct, next) => `<div class="p-3 bg-slate-800/70 rounded-xl border border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] text-slate-400 flex items-center gap-1.5"><i class="fa-solid ${icon} ${color}"></i>${title}</span><span class="text-lg font-bold text-white leading-none">${big}</span></div>
+          ${rows.filter(Boolean).map(r => `<div class="text-[11px] text-slate-400 leading-snug">${r}</div>`).join('')}
+          ${band(pct)}${next ? `<div class="text-[11px] text-emerald-300 leading-snug">${next}</div>` : ''}</div>`;
       let html = '';
-      if (z.top) {
-        const t = z.top;
-        html += card('fa-shirt', 'text-cyan-400', 'T-shirts', esc(t.label),
-          `Body chart size ${esc(t.bodySize)}${z.cal && isNum(z.cal.topShift) ? ' \u00b7 calibrated to you' : ` \u00b7 ${FIT_LABEL[z.fit].toLowerCase()} fit`}${t.border ? ' \u00b7 borderline, size up for room' : ''}`,
-          t.next ? `Next: ${esc(t.next)} at chest \u2264 ${t.nextAt} cm \u00b7 ${t.toGo} cm to go${paceNote(t.toGo, 'chest')}` : 'Smallest size on the chart.', t.pct);
-      } else html += card('fa-shirt', 'text-cyan-400', 'T-shirts', '\u2013', 'Add a chest measurement to a scan.', '', null);
-
-      if (z.shirt) {
-        const s = z.shirt;
-        html += card('fa-user-tie', 'text-indigo-300', 'Shirts', `${s.alpha ? esc(s.alpha) : ''}${s.alpha && s.collar ? ' / ' : ''}${s.collar ? s.collar : ''}`,
-          s.collar ? `Collar ${s.collar} cm (${s.inches}\u2033) from your neck ${Math.round(z.neck.v * 10) / 10} cm` : 'Add a neck measurement for the collar size.',
-          s.collar ? `Next collar: ${s.collar - 1} at neck \u2264 ${s.nextAt} cm \u00b7 ${s.toGo} cm to go${paceNote(s.toGo, 'neck')}` : '', null);
+      if (z.top && fp.tops) {
+        const t = z.top, tp = fp.tops;
+        html += zone('fa-shirt', 'text-cyan-400', 'Tops & outerwear', esc(t.label),
+          [`Body chest ${tp.chest} cm${tp.est ? ' (est.)' : ''} \u00b7 garment chest about ${tp.garment} cm${tp.shoulder ? ` \u00b7 shoulder ${tp.shoulder} cm` : ''}`,
+           `${z.cal && isNum(z.cal.topShift) ? 'Calibrated to you' : `${FIT_LABEL[z.fit]} fit, ${REGION_NAME[sizeRegion()]}`}${t.border ? ' \u00b7 borderline, size up for room' : ''}`,
+           tp.broad ? 'Shoulders are broad for your chest: for jackets and blazers size by the shoulders and take in the body.' : ''],
+          t.pct, t.next ? `Next: ${esc(t.next)} at chest \u2264 ${t.nextAt} cm \u00b7 ${t.toGo} cm to go${paceNote(t.toGo, 'chest')}` : 'Smallest size on the chart.');
+      } else html += zone('fa-shirt', 'text-cyan-400', 'Tops & outerwear', '\u2013', ['Add a chest measurement to a scan.'], null, '');
+      if (z.pants && fp.bottoms) {
+        const p = z.pants, b = fp.bottoms, th = b.thigh;
+        html += zone('fa-ruler-vertical', 'text-amber-400', 'Bottoms: trousers, chinos & shorts', `W${p.label}${b.ins ? ` \u00d7 L${b.ins.L}` : ''}`,
+          [`${b.letter ? esc(b.letter) + ' \u00b7 ' : ''}about ${p.cm} cm waist \u00b7 ${p.calibrated ? 'calibrated to your pants' : `${FIT_LABEL[z.fit].toLowerCase()} ease`} \u00b7 from ${RISE_NAME[p.at]} ${round1s(p.srcV)} cm${b.est ? ' (est.)' : ''}`,
+           b.ins ? `Length L${b.ins.L} (${b.ins.fromAnchor ? 'from your anchor garment' : 'estimated from height'}). Hem to your own inseam.` : '',
+           z.jeans ? `Jeans: W${z.jeans.label} \u00b7 next W${z.jeans.next} at ${RISE_NAME[z.jeans.at]} \u2264 ${z.jeans.nextAt} cm` : '',
+           th ? `<span class="${th.lvl === 2 ? 'text-amber-300' : 'text-slate-300'} font-semibold">Thigh clearance: ${esc(th.cut)}</span> (thigh \u00f7 hip ${th.ratio}). ${esc(th.why)}` : 'Add thigh and hip measurements for thigh clearance.'],
+          p.pct, `Next: W${p.next} at ${RISE_NAME[p.at]} \u2264 ${p.nextAt} cm \u00b7 ${p.toGo} cm to go${paceNote(p.toGo, p.key)}`);
+      } else html += zone('fa-ruler-vertical', 'text-amber-400', 'Bottoms: trousers, chinos & shorts', '\u2013', ['Add a waist measurement to a scan.'], null, '');
+      if (fp.formal) {
+        const f = fp.formal;
+        html += zone('fa-user-tie', 'text-indigo-300', 'Formal & tailored (Baju Melayu, dress shirts, blazers)', `Collar ${f.collarCm}`,
+          [`Collar ${f.collarCm} cm (${f.collarIn}\u2033) \u00b7 chest ${f.chest !== null ? f.chest + ' cm' : '\u2013'} \u00b7 waist ${f.waist !== null ? f.waist + ' cm' : '\u2013'} \u00b7 outseam about ${f.outseam !== null ? f.outseam + ' cm' : '\u2013'}`,
+           f.suppress ? `<span class="${fp.drop && fp.drop.band !== 'regular' ? 'text-amber-300' : 'text-slate-300'}">${esc(f.suppress)}</span>` : ''],
+          null, z.shirt.collar ? `Next collar: ${z.shirt.collar - 1} at neck \u2264 ${z.shirt.nextAt} cm \u00b7 ${z.shirt.toGo} cm to go${paceNote(z.shirt.toGo, 'neck')}` : '');
       }
-      if (z.pants) {
-        const p = z.pants;
-        html += card('fa-ruler-vertical', 'text-amber-400', 'Pants / Chinos', `${p.label}\u2033`,
-          `About ${p.cm} cm \u00b7 ${p.calibrated ? 'calibrated to your pants' : `${FIT_LABEL[z.fit].toLowerCase()} ease`} \u00b7 from ${RISE_NAME[p.at]} ${Math.round(p.srcV * 10) / 10} cm`,
-          `Next: ${p.next}\u2033 at ${RISE_NAME[p.at]} \u2264 ${p.nextAt} cm \u00b7 ${p.toGo} cm to go${paceNote(p.toGo, p.key)}`, p.pct);
-      } else html += card('fa-ruler-vertical', 'text-amber-400', 'Pants / Chinos', '\u2013', 'Add a waist measurement to a scan.', '', null);
-      if (z.jeans) {
-        const j = z.jeans;
-        html += card('fa-ruler-combined', 'text-sky-400', 'Jeans', `${j.label}\u2033`,
-          `About ${j.cm} cm \u00b7 ${j.calibrated ? 'calibrated to your jeans' : `${FIT_LABEL[z.fit].toLowerCase()} ease`} \u00b7 from ${RISE_NAME[j.at]} ${Math.round(j.srcV * 10) / 10} cm`,
-          `Next: ${j.next}\u2033 at ${RISE_NAME[j.at]} \u2264 ${j.nextAt} cm \u00b7 ${j.toGo} cm to go${paceNote(j.toGo, j.key)}`, j.pct);
-      } else html += card('fa-ruler-combined', 'text-sky-400', 'Jeans', '\u2013', 'Add a waist measurement to a scan.', '', null);
       cards.innerHTML = html;
 
-      document.getElementById('sizeNotes').innerHTML = z.notes.map(n => `<div class="flex gap-2 text-[11px] text-slate-300 leading-snug"><i class="fa-solid ${n.icon} ${n.cls} mt-0.5 flex-none"></i><span>${esc(n.text)}</span></div>`).join('');
+      const tlEl = document.getElementById('sizeTimeline');
+      if (tlEl) {
+        const T = fp.timeline;
+        if (!T) tlEl.innerHTML = '';
+        else {
+          const rows = T.items.map(i => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-slate-200">${esc(i.label)}</span><span class="text-slate-400 text-right">about ${i.weeks} wk \u00b7 ${shortDate(i.date)} \u00b7 near ${i.atKg} kg</span></div>`).join('');
+          const tg = T.target ? `<div class="text-[11px] text-slate-300 leading-snug pt-1 border-t border-slate-700">At ${T.target.tw} kg${T.target.date ? ` (about ${shortDate(T.target.date)})` : ''}: waist near ${T.target.waist} cm, pants about W${T.target.pants}${T.target.top ? `, tops about ${esc(T.target.top)}` : ''}.</div>` : '';
+          tlEl.innerHTML = `<div class="p-3 rounded-xl border border-slate-700 bg-slate-800/70 space-y-1.5"><div class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-route text-emerald-400"></i> Wardrobe timeline</div>
+            <div class="text-[10px] text-slate-500">${T.rate !== null ? `Pace ${Math.abs(T.rate).toFixed(2)} kg a week (${T.src}).` : 'No weight-loss pace yet.'} Waist moves about ${T.slopeW.toFixed(1)} cm per kg${T.typical ? ' (typical, until more scans)' : ' (from your scans)'}.</div>
+            ${rows}${tg}
+            <div class="p-2 rounded-lg text-[11px] font-semibold ${T.advice.buy ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-700/50' : 'bg-amber-500/10 text-amber-300 border border-amber-700/50'}">${T.advice.buy ? 'Buy now' : 'Wait'}: ${esc(T.advice.text)}</div></div>`;
+        }
+      }
+      document.getElementById('sizeNotes').innerHTML = z.notes.concat(fp.notes).map(n => `<div class="flex gap-2 text-[11px] text-slate-300 leading-snug"><i class="fa-solid ${n.icon} ${n.cls} mt-0.5 flex-none"></i><span>${esc(n.text)}</span></div>`).join('');
     }
 
     function updateSizingPredictor() { renderSizePredictor(); }
@@ -7286,14 +7607,14 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       for (const [label, inches, keyIn, keyOff, keyAt, selId] of [['pants', pantsIn, 'pantsIn', 'pantsOff', 'pantsAt', 'sizeCalPantsAt'], ['jeans', jeansIn, 'jeansIn', 'jeansOff', 'jeansAt', 'sizeCalJeansAt']]) {
         if (!(inches > 0)) continue;
         const at = document.getElementById(selId).value || 'navel';
-        const w = measureLatest(RISE_KEYS[at]);
+        const w = measureEst(RISE_KEYS[at]);
         if (!w) { showToast(`Add a scan with a ${RISE_NAME[at]} measurement first.`, 'warn'); return; }
         const off = inches * IN_CM - w.v;
         if (inches < 24 || inches > 60 || off < -40 || off > 20) { showToast(`A ${inches}\u2033 pair of ${label} is too far from your ${RISE_NAME[at]} (${Math.round(w.v)} cm). Check the size.`, 'warn'); return; }
         next[keyIn] = inches; next[keyOff] = off; next[keyAt] = at;
       }
       if (topSize) {
-        const chest = measureLatest('chest');
+        const chest = measureEst('chest');
         if (!chest) { showToast('Add a scan with a chest measurement first.', 'warn'); return; }
         const ti = SIZE_SCALE.findIndex(s => s.s === topSize);
         next.topSize = topSize; next.topShift = ti - sizeIdx('chest', chest.v);
@@ -7418,7 +7739,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       el.innerHTML = cell('Journey', wk ? `Week ${wk}` : dash, first ? `since ${shortDate(first, true)}` : 'add a start date')
         + cell('Weight now', isNum(cw) ? `${r1p(cw)} kg` : dash, `start ${sw > 0 ? r1p(sw) : dash} \u00b7 target ${tw > 0 ? r1p(tw) : dash}`)
         + cell('Lost so far', sw > 0 && isNum(cw) ? `${r1p(sw - cw)} kg` : dash, sw > 0 && isNum(cw) && sw > cw ? `${r1p((sw - cw) / sw * 100)}% of start` : '')
-        + cell('BMI', h > 0 && isNum(cw) ? (cw / ((h / 100) ** 2)).toFixed(1) : dash, h > 0 ? `height ${h} cm` : 'add your height')
+        + cell('BMI', h > 0 && isNum(cw) ? (cw / ((h / 100) ** 2)).toFixed(1) : dash, h > 0 && isNum(cw) ? `${bmiCat(cw / ((h / 100) ** 2))} \u00b7 height ${h} cm` : (h > 0 ? `height ${h} cm` : 'add your height'))
         + cell('Waist / height', h > 0 && isNum(waist) ? (waist / h).toFixed(2) : dash, 'under 0.5 is a common reference')
         + cell('Next visit', appt !== null && appt >= 0 ? (appt === 0 ? 'Today' : `${appt} d`) : dash, profile.nextAppt && appt >= 0 ? `${shortDate(profile.nextAppt)}${profile.nextApptTime ? ' ' + profile.nextApptTime : ''}` : 'set an appointment')
         + cell('Goal mode', GOAL_MODE_LABEL[goalMode()], profileAge() ? `${profile.sex || 'sex not set'}, age ${profileAge()}` : 'add sex and birth year')
@@ -7443,7 +7764,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       set('profStartDate', profile.startDate); set('profTargetDate', profile.targetDate); set('profTargetWaist', profile.targetWaist); set('profTargetBf', profile.targetBf);
       set('profNextAppt', profile.nextAppt); set('profApptNote', profile.apptNote); set('profPlanDate', profile.plannedDoseDate); set('profPlanDose', profile.plannedDose);
       set('profWeighDay', isFinite(Number(profile.weighDay)) ? Number(profile.weighDay) : 2); set('profNotes', profile.doctorNotes);
-      set('profSex', profile.sex); set('profBirthYear', profile.birthYear); set('profNextApptTime', profile.nextApptTime); set('profPrepList', profile.prepList);
+      set('profBmiStd', profile.bmiStd === 'who' ? 'who' : 'asian'); set('profSex', profile.sex); set('profBirthYear', profile.birthYear); set('profNextApptTime', profile.nextApptTime); set('profPrepList', profile.prepList);
       pickGoalMode(goalMode(), true); { const a = profileAge(); document.getElementById('profAgeNote').textContent = a ? `Age ${a}` : 'Age is worked out for you.'; }
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -7464,7 +7785,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const prevMode = profile.goalMode;
       profile = { ...profile, ...next, name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'), nextAppt: val('profNextAppt'), apptNote: val('profApptNote').trim(),
         plannedDoseDate: val('profPlanDate'), plannedDose: val('profPlanDose'), weighDay: parseInt(val('profWeighDay'), 10), doctorNotes: val('profNotes').trim(),
-        sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', nextApptTime: val('profNextApptTime'), prepList: val('profPrepList').trim() };
+        sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', nextApptTime: val('profNextApptTime'), prepList: val('profPrepList').trim(), bmiStd: val('profBmiStd') === 'who' ? 'who' : 'asian' };
       if (profile.goalMode !== (prevMode)) { delete prefs.protHide; LS.set('vmt_prefs', prefs); }
       LS.set('vmt_profile', profile);
       playSfx('chime'); closeProfileEdit(); applyProfileAndPrefs(); renderActiveTab(); showToast('Profile saved');
