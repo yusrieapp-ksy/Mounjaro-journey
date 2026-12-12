@@ -420,6 +420,7 @@ without prior written permission from the copyright owner.
         </button>
 
         <div id="phaseStrip" class="hidden"></div>
+        <div id="fitBadge" class="hidden"></div>
 
         <!-- v10: one-tap quick log -->
         <div class="grid grid-cols-2 gap-2">
@@ -508,10 +509,11 @@ without prior written permission from the copyright owner.
             </h2>
             <span id="goalPercent" class="text-xs font-semibold text-cyan-400">0%</span>
           </div>
-          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="goalBarWrap" class="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div id="goalBar" class="h-full rounded-full bg-accent" style="width:0%"></div>
           </div>
           <p id="goalText" class="text-[11px] text-slate-400"></p>
+          <div id="goalStages" class="hidden space-y-3"></div>
         </div>
 
         <!-- Goal projection -->
@@ -982,13 +984,17 @@ without prior written permission from the copyright owner.
 
           <!-- Steps & Distance Input -->
           <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label for="dailyStepsKm" class="text-[11px] text-slate-400 block mb-1">Steps and km in one box</label>
+              <input type="text" inputmode="decimal" id="dailyStepsKm" autocomplete="off" placeholder="8450 6.2" onchange="applyStepsKm()" aria-label="Steps then kilometres" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+            </div>
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">Daily Steps</label>
-              <input type="number" inputmode="numeric" id="dailySteps" onchange="saveDailyLogState()" placeholder="e.g. 8500" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+              <input type="number" inputmode="numeric" id="dailySteps" onchange="saveDailyLogState();syncStepsKmBox()" placeholder="e.g. 8500" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
             </div>
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">Distance (km)</label>
-              <input type="number" inputmode="decimal" step="0.1" id="dailyDistance" onchange="saveDailyLogState()" placeholder="e.g. 5.8" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+              <input type="number" inputmode="decimal" step="0.1" id="dailyDistance" onchange="saveDailyLogState();syncStepsKmBox()" placeholder="e.g. 5.8" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
             </div>
           </div>
 
@@ -1143,6 +1149,10 @@ without prior written permission from the copyright owner.
                 <div class="space-y-1">
                   <div class="flex gap-2"><input type="text" id="foodQuickPaste" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Quick paste: 420 32 14 2" aria-label="Quick paste calories, protein, fat and added sugar" oninput="parseQuickPaste()" onpaste="setTimeout(parseQuickPaste,0)" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodEntry();}" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><button type="button" onclick="clearQuickPaste()" aria-label="Clear quick paste" class="flex-none px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark text-xs"></i></button></div>
                   <div id="quickPasteHint" class="text-[10px] text-slate-500">kcal &middot; protein g &middot; fat g &middot; added sugar g</div>
+                  <details id="last5Wrap" class="hidden">
+                    <summary class="cursor-pointer select-none text-[11px] text-slate-400">Last 5 logged</summary>
+                    <div id="foodLast5" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+                  </details>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <input type="number" inputmode="numeric" min="0" id="foodItemCal" placeholder="kcal" aria-label="Calories to add" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodEntry();}" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
@@ -1530,7 +1540,7 @@ without prior written permission from the copyright owner.
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Storage</div><div id="dsStoragePill" class="mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-600 text-slate-300 bg-slate-800">Checking</div></div>
             <div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Data size</div><div id="dsSize" class="text-sm font-bold text-white mt-0.5">&ndash;</div></div>
-            <div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Last backup</div><div id="dsLast" class="text-[11px] font-bold text-white leading-tight mt-0.5">&ndash;</div></div>
+            <div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">Last backup</div><div id="dsLast" class="text-[11px] font-bold text-white leading-tight mt-0.5">&ndash;</div><button type="button" onclick="exportJsonBackup()" class="mt-1 text-[10px] text-cyan-400 underline">Back up now</button></div>
           </div>
           <p id="dsNote" class="text-[10px] text-slate-500"></p>
           <button type="button" onclick="exportJsonBackup()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold py-2.5 rounded-xl shadow-lg shadow-cyan-600/30"><i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>Backup Now</button>
@@ -1853,6 +1863,7 @@ without prior written permission from the copyright owner.</pre>
       <div class="text-[11px] font-semibold text-slate-300 pt-1">Weight goal</div>
       <div class="grid grid-cols-2 gap-2"><div><label for="profStartWeight" class="text-[11px] text-slate-400 block mb-1">Start weight (kg)</label><input type="number" step="0.1" inputmode="decimal" id="profStartWeight" placeholder="e.g. 100" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Progress and 5 kg milestones.</p></div><div><label for="profTargetWeight" class="text-[11px] text-slate-400 block mb-1">Target weight (kg)</label><input type="number" step="0.1" inputmode="decimal" id="profTargetWeight" placeholder="e.g. 85" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Goal projection.</p></div><div><label for="profStartDate" class="text-[11px] text-slate-400 block mb-1">Program start date</label><input type="date"  id="profStartDate" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Counts "Week N".</p></div><div><label for="profTargetDate" class="text-[11px] text-slate-400 block mb-1">Target date</label><input type="date"  id="profTargetDate" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Shows the weekly pace you need.</p></div></div>
       <div class="text-[11px] font-semibold text-slate-300 pt-1">Body goals</div>
+      <div class="grid grid-cols-2 gap-2"><div class="col-span-2"><label for="profGateKg" class="text-[11px] text-slate-400 block mb-1">Stage 1 gate weight (kg, blank turns off)</label><input type="number" step="0.1" inputmode="decimal" id="profGateKg" placeholder="e.g. 80.0 (creatine resume gate)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div></div>
       <div class="grid grid-cols-2 gap-2"><div><label for="profTargetWaist" class="text-[11px] text-slate-400 block mb-1">Target waist (cm, navel)</label><input type="number" step="0.1" inputmode="decimal" id="profTargetWaist" placeholder="e.g. 100" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Projected from your scans.</p></div><div><label for="profTargetBf" class="text-[11px] text-slate-400 block mb-1">Target body fat (%)</label><input type="number" step="0.1" inputmode="decimal" id="profTargetBf" placeholder="e.g. 25" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Projected from your scans.</p></div></div>
       <div class="text-[11px] font-semibold text-slate-300 pt-1">Clinic</div>
       <div class="grid grid-cols-2 gap-2"><div><label for="profNextAppt" class="text-[11px] text-slate-400 block mb-1">Next appointment</label><input type="date"  id="profNextAppt" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Countdown on the Dashboard.</p></div><div><label for="profApptNote" class="text-[11px] text-slate-400 block mb-1">Appointment note</label><input type="text" maxlength="60" id="profApptNote" placeholder="e.g. Dose review" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div><div><label for="profPlanDate" class="text-[11px] text-slate-400 block mb-1">Planned dose change on</label><input type="date"  id="profPlanDate" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Used in the level curve.</p></div><div><label for="profPlanDose" class="text-[11px] text-slate-400 block mb-1">Planned new dose</label><select id="profPlanDose" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="">None</option><option value="2.5">2.5 mg</option><option value="5">5 mg</option><option value="7.5">7.5 mg</option><option value="10">10 mg</option><option value="12.5">12.5 mg</option><option value="15">15 mg</option></select></div></div>
@@ -2018,6 +2029,7 @@ without prior written permission from the copyright owner.</pre>
     <div class="min-w-0">
       <div class="text-sm font-bold text-cyan-400">MORPHX update ready</div>
       <div class="text-[11px] text-slate-300 leading-snug">A newer version is ready. Your data stays on this phone.</div>
+      <button type="button" id="updBackupLink" onclick="exportJsonBackup()" class="hidden text-[11px] text-amber-300 underline mt-0.5 text-left"></button>
     </div>
     <div class="flex items-center gap-2 flex-none">
       <button type="button" onclick="dismissUpdateBanner()" class="text-[11px] text-slate-400 px-2 py-2">Later</button>
@@ -2209,12 +2221,13 @@ without prior written permission from the copyright owner.</pre>
     /* ---- Profile & preferences (previously lost on every reload) ---- */
     const DEFAULT_PROFILE = { name: '', height: '', startWeight: '', targetWeight: '', startDate: '', targetDate: '', targetWaist: '', targetBf: '', nextAppt: '', apptNote: '', plannedDoseDate: '', plannedDose: '', doctorNotes: '', weighDay: 2, sex: '', birthYear: '', goalMode: 'cut', nextApptTime: '', prepList: '' };
     let profile = { ...DEFAULT_PROFILE };
-    let prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true };
+    let prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 25, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true };
 
     function loadProfileAndPrefs() {
       profile = { ...DEFAULT_PROFILE, ...(LS.get('vmt_profile', {}) || {}) };
-      prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 20, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true, ...(LS.get('vmt_prefs', {}) || {}) };
+      prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 25, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true, ...(LS.get('vmt_prefs', {}) || {}) };
       delete prefs.hair; delete prefs.beard; // removed with the haircut guide
+      if (!prefs.v103) { if (prefs.sugarMax === 20 && !(prefs.targetsAt && prefs.targetsAt.sugarMax)) prefs.sugarMax = 25; prefs.v103 = true; LS.set('vmt_prefs', prefs); } // v10.3: added-sugar ceiling now starts at 25 g unless you chose your own
       if (!prefs.brandV10) { prefs.accent = 'accent-crimson'; prefs.brandV10 = true; LS.set('vmt_prefs', prefs); } // v10: MORPHX red accent for everyone once
       delete prefs.visTrend; delete prefs.pinMode; delete prefs.foodInj; delete prefs.projBand; // v9.3: the dashboard graph choice is no longer remembered between launches
     }
@@ -2367,7 +2380,11 @@ without prior written permission from the copyright owner.</pre>
     /* v10.2.1: a new version waits in the background and the Upgrade banner asks before switching, so nothing reloads mid-entry.
        Your data is in IndexedDB / localStorage and is never touched by an update. */
     let swReg = null, swWaiting = null, swUpgrading = false;
-    function showUpdateBanner(worker) { swWaiting = worker; const b = document.getElementById('updateBanner'); if (b) b.classList.remove('hidden'); }
+    function showUpdateBanner(worker) {
+      swWaiting = worker; const b = document.getElementById('updateBanner'); if (b) b.classList.remove('hidden');
+      const l = document.getElementById('updBackupLink'), ms = backupAgeMs(); // offer a backup first when the last one is old
+      if (l) { const stale = ms === null || ms > 7 * 86400000; l.classList.toggle('hidden', !stale); l.textContent = ms === null ? 'No backup yet. Back up first' : `Last backup ${Math.floor(ms / 86400000)} days ago. Back up first`; }
+    }
     function dismissUpdateBanner() { playSfx('click'); const b = document.getElementById('updateBanner'); if (b) b.classList.add('hidden'); }
     function applyUpdate() {
       const w = swWaiting || (swReg && swReg.waiting); playSfx('chime');
@@ -2448,6 +2465,33 @@ without prior written permission from the copyright owner.</pre>
       else setKpiDelta('kpiVisceralDelta', 'flat', 'fa-minus', 'Unchanged');
     }
 
+    /* v10.3: two stages. Stage 1 runs from your start weight to a gate (the creatine resume weight if you set one, else the gate in Profile and goals).
+       Stage 2 runs from the gate to your target. ETAs come from your 14-day pace, or your calorie deficit when the trend is flat. */
+    function goalGate(start, target) {
+      const cm = effMeds(true).find(m => m.id === 'creatine' || /creatine/i.test(m.name)), fromC = !!(cm && cm.paused && isNum(cm.resumeTargetKg));
+      const g = fromC ? cm.resumeTargetKg : (profile.gateKg === undefined ? 80 : Number(profile.gateKg));
+      return g > target && g < start ? { kg: g, fromCreatine: fromC } : null;
+    }
+    function weightRate14() {
+      const today = localDateStr(), from = addDaysStr(today, -14), pts = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight) && l.date >= from).map(l => ({ x: dayDiff(from, l.date), y: l.amWeight }));
+      let rate = null, src = '';
+      if (pts.length >= 3 && pts[pts.length - 1].x - pts[0].x >= 6) { rate = linSlope(pts) * 7; src = '14-day trend'; }
+      if (rate === null || rate > -0.05) { const TD = tdeeFor(today); if (TD && TD.def > 0) { rate = -(TD.def * 7) / 7700; src = 'calorie deficit'; } else rate = null; }
+      return { rate, src };
+    }
+    function renderGoalStages(start, target, now) {
+      const host = document.getElementById('goalStages'), g = goalGate(start, target); if (!host || !g) return false;
+      const today = localDateStr(), { rate, src } = weightRate14(), moving = rate !== null && rate < -0.05;
+      const eta = rem => (rem <= 0 ? 'Reached' : moving ? `${Math.max(1, Math.round(rem / -rate))} wk \u00b7 about ${shortDate(addDaysStr(today, Math.round(rem / -rate * 7)))}` : 'needs a loss trend');
+      const clampP = v => Math.max(0, Math.min(100, v));
+      const stage = (n, title, from, to, color, remToTarget) => { const pct = clampP((from - now) / (from - to) * 100), rem = Math.max(0, now - to);
+        return `<div class="space-y-1"><div class="flex items-baseline justify-between gap-2"><span class="text-[11px] font-semibold text-slate-200">Stage ${n}: ${title}</span><span class="text-[11px] font-semibold ${rem <= 0 ? 'text-emerald-400' : 'text-slate-300'}">${Math.round(pct)}%</span></div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${color}" style="width:${pct}%"></div></div>
+          <div class="text-[11px] text-slate-400">${from.toFixed(1)} to ${to.toFixed(1)} kg \u00b7 ${rem > 0 ? `${rem.toFixed(1)} kg to go` : 'done'} \u00b7 ${eta(remToTarget !== undefined ? remToTarget : rem)}</div></div>`; };
+      host.innerHTML = stage(1, g.fromCreatine ? 'creatine resume gate' : 'gate', start, g.kg, 'bg-accent') + stage(2, 'final target', g.kg, target, 'bg-emerald-500', Math.max(0, now - target))
+        + `<div class="text-[10px] text-slate-500">${moving ? `Pace ${Math.abs(rate).toFixed(2)} kg a week (${src}).` : 'No loss pace yet.'} Stage 2 time counts from today to your final target.</div>`;
+      host.classList.remove('hidden'); return true;
+    }
     function renderGoalProgress(latestAm) {
       const card = document.getElementById('goalCard');
       if (!card) return;
@@ -2456,6 +2500,9 @@ without prior written permission from the copyright owner.</pre>
       if (!(start > 0) || !(target > 0) || start === target || !latestAm) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       const now = latestAm.amWeight, up = target > start; // v10: works for a gaining goal too
+      const staged = !up && renderGoalStages(start, target, now);
+      ['goalBarWrap', 'goalText'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.toggle('hidden', staged); });
+      { const gs = document.getElementById('goalStages'); if (gs && !staged) { gs.classList.add('hidden'); gs.innerHTML = ''; } }
       const pct = Math.max(0, Math.min(100, (up ? (now - start) / (target - start) : (start - now) / (start - target)) * 100));
       document.getElementById('goalBar').style.width = `${pct}%`;
       document.getElementById('goalPercent').innerText = `${Math.round(pct)}%`;
@@ -2501,7 +2548,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.2.1';
+    const APP_VERSION = '10.3.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -2588,7 +2635,7 @@ without prior written permission from the copyright owner.</pre>
       pill.textContent = storageProtected ? 'iOS Storage Protected' : 'Standard';
       pill.className = 'mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ' + (storageProtected ? 'border-emerald-700/60 text-emerald-300 bg-emerald-950/50' : 'border-slate-600 text-slate-300 bg-slate-800');
       const ms = backupAgeMs();
-      $id('dsLast').textContent = prefs.lastBackupAt ? fmtWhen(prefs.lastBackupAt) : (prefs.lastBackup ? shortDate(prefs.lastBackup, true) : 'Never');
+      { const dd = ms === null ? null : Math.floor(ms / 86400000); $id('dsLast').textContent = dd === null ? 'Never' : dd <= 0 ? 'Today' : dd === 1 ? '1 day ago' : `${dd} days ago`; $id('dsLast').title = prefs.lastBackupAt ? fmtWhen(prefs.lastBackupAt) : (prefs.lastBackup || ''); }
       $id('dsLast').style.color = ms === null ? '#fb7185' : ms > 7 * 86400000 ? '#fbbf24' : '';
       try { const p = await buildBackupPayload(); $id('dsSize').textContent = fmtBytes(JSON.stringify(p).length); } catch (e) { /* ignore */ }
       let usage = '';
@@ -3511,6 +3558,14 @@ without prior written permission from the copyright owner.</pre>
     }
 
     /* ---- context-aware coaching ---- */
+    function movementDrop(today) {
+      const days = (a, b) => { const r = []; for (let i = a; i <= b; i++) { const rec = dailyRec(addDaysStr(today, -i)); if (rec) r.push(rec); } return r; };
+      const rec = days(1, 7), base = days(8, 21);
+      const avg = (arr, k) => { const v = arr.map(r => r[k]).filter(x => isNum(x) && x > 0); return v.length ? { a: v.reduce((x, y) => x + y, 0) / v.length, n: v.length } : null; };
+      const drops = [];
+      [['steps'], ['distance']].forEach(([k]) => { const a = avg(rec, k), b = avg(base, k); if (a && b && a.n >= 4 && b.n >= 7 && b.a > 0) drops.push(Math.round((1 - a.a / b.a) * 100)); });
+      return drops.length ? { pct: Math.round(drops.reduce((x, y) => x + y, 0) / drops.length) } : null;
+    }
     async function coachItems() {
       const now = new Date(), hr = now.getHours(), today = localDateStr();
       let foods = []; try { foods = await dbGetAll('foodLogs'); } catch (e) { /* ignore */ }
@@ -3538,6 +3593,15 @@ without prior written permission from the copyright owner.</pre>
           if (!m.resumeAlertDate || dayDiff(m.resumeAlertDate, today) <= 6) add(1, 'fa-play', '#34d399', `${m.name}: your latest morning weight ${lw.toFixed(1)} kg is at or under the resume weight of ${m.resumeTargetKg} kg. Time to resume it?`, 'med:' + m.id);
         });
       }
+      let movementShown = false, driftShown = false;
+      { // v10.3: 7-day movement vs the 14 days before it, during a fat-loss block
+        const md = movementDrop(today), TDm = tdeeFor(today);
+        if (md && TDm && TDm.def > 0 && md.pct >= 15) { add(3, 'fa-shoe-prints', '#38bdf8', `7-day movement down ${md.pct}%: add a short walk to keep your deficit on pace.`, 'tab-dailylog'); movementShown = true; }
+      }
+      { // v10.3: Visbody scan older than 30 days: a 2-minute tape keeps your numbers fresh
+        const scs = [...(appState.visbodyScans || [])].sort((a, b) => a.date.localeCompare(b.date)), ls = scs[scs.length - 1];
+        if (ls && dayDiff(ls.date, today) > 30) { const te0 = tapeEntries(), lt0 = te0[te0.length - 1]; if (!lt0 || dayDiff(lt0.date, today) >= 7) { add(2, 'fa-ruler', '#ff5d6c', `Last Visbody scan was ${dayDiff(ls.date, today)} days ago. Take a 2-minute tape: navel waist, neck and hip.`, 'tape'); driftShown = true; } }
+      }
       const phNow = getPhaseState(today).phase;
       if (['coverage', 'offramp', 'maintenance'].includes(phNow)) { // v10.1 rebound guardrails
         const rb = reboundAlert();
@@ -3545,8 +3609,8 @@ without prior written permission from the copyright owner.</pre>
         const pt = proteinTarget();
         if (hr >= 14 && (f.protein || 0) < pt * 0.5) add(2, 'fa-drumstick-bite', '#fbbf24', `Protein first: ${Math.round(f.protein || 0)} of ${pt} g so far. Hunger is returning, so anchor each meal on protein.`, 'tab-food');
         const st = [1, 2, 3].map(i => dailyRec(addDaysStr(today, -i))).map(r => (r && isNum(r.steps) ? r.steps : null)).filter(isNum);
-        if (st.length >= 2) { const avg = Math.round(st.reduce((a, b) => a + b, 0) / st.length); if (avg < stepGoal() * 0.75) add(3, 'fa-shoe-prints', '#38bdf8', `Steps averaged ${avg.toLocaleString()} over the last ${st.length} days (goal ${stepGoal().toLocaleString()}). Keep a step floor.`, 'tab-dailylog'); }
-        if (phNow === 'maintenance') { const te = tapeEntries(), lt = te[te.length - 1]; if (!lt || dayDiff(lt.date, today) >= 8) add(3, 'fa-ruler', '#ff5d6c', 'Weekly tape is due: navel and narrowest waist, hip and neck.', 'tape'); }
+        if (st.length >= 2 && !movementShown) { const avg = Math.round(st.reduce((a, b) => a + b, 0) / st.length); if (avg < stepGoal() * 0.75) add(3, 'fa-shoe-prints', '#38bdf8', `Steps averaged ${avg.toLocaleString()} over the last ${st.length} days (goal ${stepGoal().toLocaleString()}). Keep a step floor.`, 'tab-dailylog'); }
+        if (phNow === 'maintenance' && !driftShown) { const te = tapeEntries(), lt = te[te.length - 1]; if (!lt || dayDiff(lt.date, today) >= 8) add(3, 'fa-ruler', '#ff5d6c', 'Weekly tape is due: navel and narrowest waist, hip and neck.', 'tape'); }
       }
       return items.sort((a, b) => a.p - b.p).slice(0, 3);
     }
@@ -3760,7 +3824,7 @@ without prior written permission from the copyright owner.</pre>
        6. DASHBOARD TAB & CHART.JS ENGINE
        ========================================================================== */
     function renderDashboard() {
-      applyNavSlot(); renderPhaseStrip();
+      applyNavSlot(); renderPhaseStrip(); renderFitBadge();
       const scans = appState.visbodyScans;
       const amLogs = appState.amScaleLogs;
       const latestScan = scans.length ? scans[scans.length - 1] : null;
@@ -5047,6 +5111,7 @@ without prior written permission from the copyright owner.</pre>
       document.getElementById('dailyIsWorkoutDay').checked = !!rec.isWorkoutDay;
       document.getElementById('dailySteps').value = rec.steps ?? '';
       document.getElementById('dailyDistance').value = rec.distance ?? '';
+      syncStepsKmBox();
       const tpR = rec.tape || {};
       [['navel', 'dailyTapeNavel'], ['narrow', 'dailyTapeNarrow'], ['hip', 'dailyTapeHip'], ['neck', 'dailyTapeNeck'], ['load', 'dailyLiftLoad']].forEach(([k, id]) => { document.getElementById(id).value = tpR[k] ?? ''; });
       const td = document.getElementById('tapeDetails'); if (td && Object.keys(tpR).length) td.open = true;
@@ -5279,6 +5344,20 @@ without prior written permission from the copyright owner.</pre>
       if (!h.length) return m.paused ? 'On hold' : '';
       const nm = { start: 'Active since', paused: 'Paused', resumed: 'Resumed' }, shown = h.length > 3 ? [h[0], ...h.slice(-2)] : h;
       return shown.map(e => `${nm[e.state] || e.state} ${shortDate(e.date)}${isNum(e.weightKg) && e.state !== 'start' ? ` at ${e.weightKg.toFixed(1)} kg` : ''}`).join(' \u00b7 ');
+    }
+    // v10.3: type steps then km ("8450 6.2", "8,450 6,2") and both fields fill in
+    function parseStepsKm(str) {
+      const toks = String(str || '').trim().match(/\d[\d.,]*/g); if (!toks) return null;
+      const steps = parseFloat(toks[0].replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.')), km = toks[1] !== undefined ? parseFloat(toks[1].replace(',', '.')) : null;
+      return { steps: isFinite(steps) ? Math.round(steps) : null, km: km !== null && isFinite(km) ? km : null };
+    }
+    function syncStepsKmBox() { const b = document.getElementById('dailyStepsKm'); if (!b) return; b.value = [document.getElementById('dailySteps').value, document.getElementById('dailyDistance').value].filter(v => v !== '').join(' '); }
+    async function applyStepsKm() {
+      const box = document.getElementById('dailyStepsKm'); if (!box.value.trim()) return;
+      const r = parseStepsKm(box.value);
+      if (!r || r.steps === null || r.steps < 0 || r.steps > 100000 || (r.km !== null && (r.km < 0 || r.km > 200))) { showToast('Type steps then km, like 8450 6.2', 'warn'); syncStepsKmBox(); return; }
+      document.getElementById('dailySteps').value = r.steps; if (r.km !== null) document.getElementById('dailyDistance').value = r.km;
+      await saveDailyLogState(); syncStepsKmBox();
     }
     function medPauseChanged() { document.getElementById('medPauseFields').classList.toggle('hidden', !document.getElementById('medPaused').checked); }
     function resumeMed(id) {
@@ -5726,7 +5805,7 @@ without prior written permission from the copyright owner.</pre>
       const b = getEffectiveBMR();
       return b ? { value: b.value, source: b.source === 'scan' ? 'scan BMR' : b.source === 'katch' ? 'Katch-McArdle BMR' : 'estimated BMR' } : null;
     }
-    const sugarMax = () => (isNum(prefs.sugarMax) && prefs.sugarMax > 0 ? prefs.sugarMax : 20);
+    const sugarMax = () => (isNum(prefs.sugarMax) && prefs.sugarMax > 0 ? prefs.sugarMax : 25);
     const fixedActivity = () => (isNum(prefs.activity) && prefs.activity >= 1.2 ? prefs.activity : 1.55);
     const deficitKcal = () => (isNum(prefs.deficit) && prefs.deficit >= 0 ? prefs.deficit : 500);
     // The Food tab shows the day you picked; every other tab uses today.
@@ -6320,7 +6399,24 @@ without prior written permission from the copyright owner.</pre>
     }
 
     // One-tap chips for the things you add most often (built from your own labelled entries)
+    // v10.3: your own last 5 different number sets (kcal, protein, fat, sugar), tap to fill the quick-paste box
+    let last5List = [];
+    async function renderLast5() {
+      const wrap = document.getElementById('last5Wrap'), host = document.getElementById('foodLast5'); if (!wrap || !host) return;
+      let logs = []; try { logs = await dbGetAll('foodLogs'); } catch (e) { return; }
+      const all = []; logs.forEach(l => (l.entries || []).forEach(e => { if (!e.src && isNum(e.calories)) all.push({ d: l.date, t: e.t || 0, e }); }));
+      all.sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t);
+      const seen = new Set(); last5List = [];
+      for (const x of all) { const k = [x.e.calories, x.e.protein, x.e.fat, x.e.sugar].join('|'); if (seen.has(k)) continue; seen.add(k); last5List.push(x.e); if (last5List.length >= 5) break; }
+      wrap.classList.toggle('hidden', !last5List.length);
+      host.innerHTML = last5List.map((e, i) => `<button type="button" onclick="useLast5(${i})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-200">${fmtFood(e.calories)} kcal \u00b7 ${isNum(e.protein) ? fmtFood(e.protein) : '0'}P \u00b7 ${isNum(e.fat) ? fmtFood(e.fat) : '0'}F \u00b7 ${isNum(e.sugar) ? fmtFood(e.sugar) : '0'}S</button>`).join('');
+    }
+    function useLast5(i) {
+      const e = last5List[i]; if (!e) return; playSfx('click');
+      const inp = document.getElementById('foodQuickPaste'); inp.value = [e.calories, e.protein ?? 0, e.fat ?? 0, e.sugar ?? 0].join(' '); parseQuickPaste(); inp.focus();
+    }
     async function renderFoodRecent() {
+      renderLast5();
       const host = document.getElementById('foodRecent');
       if (!host) return;
       let logs = [];
@@ -6991,7 +7087,7 @@ without prior written permission from the copyright owner.</pre>
     /* ==========================================================================
        11b. WEEKLY SCORECARD (v7.3): score, per-target progress, and next-step suggestions
        ========================================================================== */
-    const SCORE_TARGETS = { water: 2500, sugar: 20, steps: 8000, circuitDays: 3 };
+    const SCORE_TARGETS = { water: 2500, sugar: 25, steps: 8000, circuitDays: 3 };
     let scoreWeekOffset = 0; // 0 = this week, -1 = last week, ...
 
     function shiftScoreWeek(delta) {
@@ -7485,6 +7581,17 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       plan.notes = anchorNotes(z);
       return plan;
     }
+    // v10.3: compact badge when the (interpolated) waist or chest is within 0.5 cm of the next size down
+    function renderFitBadge() {
+      const el = document.getElementById('fitBadge'); if (!el) return;
+      let z = null; try { z = computeSizing(); } catch (e) { z = null; }
+      const hits = [];
+      if (z && z.pants && isNum(z.pants.toGo) && z.pants.toGo <= 0.5) hits.push(`pants W${z.pants.next} (${z.pants.toGo} cm)${z.waist && z.waist.estimated ? ' est.' : ''}`);
+      if (z && z.top && z.top.next && isNum(z.top.toGo) && z.top.toGo <= 0.5) hits.push(`tops ${z.top.next} (${z.top.toGo} cm)${z.chest && z.chest.estimated ? ' est.' : ''}`);
+      if (!hits.length) { el.className = 'hidden'; el.innerHTML = ''; return; }
+      el.className = '';
+      el.innerHTML = `<button type="button" onclick="toggleSizeDrawer(true)" class="w-full glass-card p-3 rounded-2xl border border-amber-700/50 flex items-center gap-3 text-left"><span class="w-8 h-8 rounded-xl flex-none flex items-center justify-center bg-amber-500/15 text-amber-300"><i class="fa-solid fa-shirt"></i></span><span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-white">About to drop a size</span><span class="block text-[11px] text-slate-400">${hits.join(' \u00b7 ')}</span></span><i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i></button>`;
+    }
     function setSizeRegion(r) { playSfx('click'); prefs.sizeRegion = r === 'us' ? 'us' : 'asian'; LS.set('vmt_prefs', prefs); renderSizePredictor(); }
     function toggleSizeInterp() { playSfx('click'); prefs.sizeInterp = prefs.sizeInterp === false; LS.set('vmt_prefs', prefs); renderSizePredictor(); }
     function saveFitAnchor() {
@@ -7760,7 +7867,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
     function openProfileEdit() {
       toggleSettingsDrawer(false);
       const set = (id, v) => { document.getElementById(id).value = v === undefined || v === null ? '' : v; };
-      set('profName', profile.name); set('profHeight', profile.height); set('profStartWeight', profile.startWeight); set('profTargetWeight', profile.targetWeight);
+      set('profName', profile.name); set('profHeight', profile.height); set('profStartWeight', profile.startWeight); set('profTargetWeight', profile.targetWeight); set('profGateKg', profile.gateKg === undefined ? 80 : (profile.gateKg || ''));
       set('profStartDate', profile.startDate); set('profTargetDate', profile.targetDate); set('profTargetWaist', profile.targetWaist); set('profTargetBf', profile.targetBf);
       set('profNextAppt', profile.nextAppt); set('profApptNote', profile.apptNote); set('profPlanDate', profile.plannedDoseDate); set('profPlanDose', profile.plannedDose);
       set('profWeighDay', isFinite(Number(profile.weighDay)) ? Number(profile.weighDay) : 2); set('profNotes', profile.doctorNotes);
@@ -7783,7 +7890,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const by = val('profBirthYear'); if (by !== '' && !(parseInt(by, 10) >= 1920 && parseInt(by, 10) <= new Date().getFullYear() - 10)) { showToast('Birth year should be between 1920 and ' + (new Date().getFullYear() - 10) + '.', 'warn'); return; }
       if (!!val('profPlanDate') !== !!val('profPlanDose')) { showToast('Set both the planned dose and the date, or neither.', 'warn'); return; }
       const prevMode = profile.goalMode;
-      profile = { ...profile, ...next, name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'), nextAppt: val('profNextAppt'), apptNote: val('profApptNote').trim(),
+      profile = { ...profile, ...next, gateKg: val('profGateKg') === '' ? 0 : (parseFloat(val('profGateKg')) > 0 ? parseFloat(val('profGateKg')) : 0), name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'), nextAppt: val('profNextAppt'), apptNote: val('profApptNote').trim(),
         plannedDoseDate: val('profPlanDate'), plannedDose: val('profPlanDose'), weighDay: parseInt(val('profWeighDay'), 10), doctorNotes: val('profNotes').trim(),
         sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', nextApptTime: val('profNextApptTime'), prepList: val('profPrepList').trim(), bmiStd: val('profBmiStd') === 'who' ? 'who' : 'asian' };
       if (profile.goalMode !== (prevMode)) { delete prefs.protHide; LS.set('vmt_prefs', prefs); }
@@ -7982,7 +8089,8 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const sc = [...appState.visbodyScans].sort((a, b) => a.date.localeCompare(b.date)), last = sc[sc.length - 1];
       if (!last) { el.textContent = 'No scans yet.'; return; }
       const d = daysSince(`${last.date}T00:00:00`);
-      el.textContent = `Last scan: ${shortDate(last.date, true)} \u00b7 ${d === 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`}`;
+      el.textContent = `Last scan: ${shortDate(last.date, true)} \u00b7 ${d === 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`}${d > 30 ? ' \u00b7 time for a tape check' : ''}`;
+      el.style.color = d > 30 ? '#fbbf24' : '';
     }
     function renderBodyAnalytics() {
       const q = id => document.getElementById(id); if (!q('rePace')) return;

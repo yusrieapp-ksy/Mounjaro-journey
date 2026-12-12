@@ -5,6 +5,17 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.3.0
+
+- **Last 5 logged.** A collapsed list under the Food quick-paste box shows your last 5 different number sets (kcal, protein, fat, added sugar). Tap one to fill the box. It only uses what you have logged yourself. The quick-paste box itself already reads `400 37.2 9.7 2`.
+- **Added sugar ceiling 25 g.** The default is now 25 g a day (Settings, Targets still lets you change it). If you had never changed it from the old 20 g, it moves to 25 g once.
+- **Steps and km in one box** on the Daily tab: type `8450 6.2` (or `8,450 6,2`) and both fields fill in. The step calorie maths is unchanged.
+- **7-day movement alert.** During a fat-loss block, if your 7-day average steps and km are 15% or more below the 14 days before, the coach says so and suggests a short walk. It needs at least 4 logged days this week and 7 in the baseline.
+- **Two-stage weight bar.** The Dashboard progress bar is now Stage 1 (start weight to the gate) and Stage 2 (gate to target), each with its own percentage and an ETA from your 14-day pace. The gate is the resume weight of a paused creatine item if you set one, otherwise the Stage 1 gate in Profile and goals (default 80 kg, blank turns it off).
+- **Fit Planner 0.5 cm badge.** A compact "About to drop a size" badge appears on the Dashboard when the estimated waist or chest is within 0.5 cm of the next size down. Tap it to open the Fit Planner. The earlier 3 cm alert stays.
+- **30-day scan prompt.** When the latest Visbody scan is over 30 days old (and no tape in the last 7 days), the coach asks for a 2-minute tape (navel waist, neck, hip). The scan age line also turns amber.
+- **Backup badge.** Settings, Data safety shows **Last backup: X days ago** (amber after 7 days) with a **Back up now** button. The Upgrade banner also offers "Back up first" when your last backup is over 7 days old.
+
 ## What's new in v10.2.1: update prompt
 
 - **Upgrade banner.** When you push a new version to GitHub Pages, the app downloads it in the background and shows a **MORPHX update ready** banner with **Upgrade** and **Later**. Nothing reloads while you are typing, and your data is untouched.
