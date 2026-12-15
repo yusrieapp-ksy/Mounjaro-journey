@@ -5,6 +5,34 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.4.1: weigh-in day
+
+- **Weigh-in day selector.** Settings, Profile and goals now has a 7-pill **Weekly fasted weigh-in day** (Sun to Sat, default Tuesday). It drives the weigh-in prompts, the check-in card, the week-strip star and the scorecard, so a moved appointment needs no code change. (The setting is stored as the existing `weighDay` in your profile.)
+- **Fasted AM flag per entry.** Next to the morning weight box (Protocol tab Fast Log and the Dashboard **+ Weight** form) there is a **Fasted AM** pill. It defaults to on when the date is your weigh-in day and off otherwise. Switch it on for a one-off checkup on another day, and it shows "(one-off)". Each weight is saved with `isFastedWeighIn`.
+- **History is protected.** Weights saved before this version have no flag, so they count as fasted when they fall on your weigh-in day. Before you change the weigh-in day, the app stamps those older weights with their own flag, so changing the day never relabels your history.
+- **Fix a past entry.** In the AM weight history table, tap the small **Fasted** or **Other** tag next to a weight to flip it.
+- **Graphs.** On the Dashboard weight trend and the Body Comp weight chart, fasted weigh-ins are solid accent dots and other morning weights are hollow grey dots, with a small legend under the Dashboard chart.
+- **Fewer repeat nags.** If a fasted weigh-in is already logged this week (for example a Friday checkup), the Tuesday prompt no longer shows.
+
+## What's new in v10.4.0: day types
+
+- **Five day types** replace the Dumbbell Day tick on the Daily tab: **Rest, Half (50%), Daily, Dumbbell, Maint.** Each date remembers its own type. Older days map on their own: a Dumbbell Day becomes Dumbbell and everything else becomes Daily.
+  - **Rest:** budget is BMR x 1.15 plus the burn from your steps, protein 1.5 g/kg. The circuit is replaced by "Rest & Recovery Day: no core circuit scheduled", so nothing looks missed.
+  - **Half:** the rest budget plus 100 kcal, protein 1.6 g/kg. The circuit shows at half reps with a 0.5x badge (12 rows become 6, 150 ab roller becomes 75, and so on; the push press shows "half sets / volume"). Ticking every item counts as a full day.
+  - **Daily:** the standard steps-tier budget, protein 1.7 g/kg, full circuit.
+  - **Dumbbell:** the standard budget plus the lifting bump, protein 1.9 g/kg, full circuit plus a "Dumbbell & RDL lifting session" tick.
+  - **Maint.:** the standard budget with no deficit, protein 1.7 g/kg. The circuit is optional and not scored.
+- **Protein follows day type** (Settings, Preferences, on by default). It never goes below your own or your doctor's number: the target for a day is the higher of the two. Turn it off to keep one fixed number.
+- **Circuit.** The default circuit is now the 8-move Target Core & Posture Circuit, including **12 Barbell Rows (21kg)**. If you already had a saved circuit it is kept, and the barbell rows are added to the top once. Each routine keeps a rep count so half days scale automatically.
+- **2,000-step baseline.** A day with no steps logged is budgeted at 2,000 steps (about 1.5 km), and the Daily tab says so ("Est. 2,000 steps (baseline)"). When you enter the real number it replaces the baseline, it is never added to it. This replaces the old "usual steps" guess.
+- **Ankle weights.** A **+1 kg ankle weights** tick adds 13% to the walking burn without changing your step count.
+- **Per-day graphs.** The Food tab calorie chart and the weekly strip compare each day with that day's own target. Within 10% is green, under is amber, over is red. Days that are not a standard day carry a small badge: R rest, half, D dumbbell, M maintenance, so a 2,300 kcal maintenance day shows green with an M. The protein chart and score follow each day's protein target too, and rest and maintenance days never count against the weekly circuit goal.
+- **Paste Health** (Daily tab, next to steps). Copy "steps km" (for example `6157 5.4`) and tap it: today's entry updates and a toast confirms "Synced 6157 steps, 5.4 km". It accepts spaces or a comma between the numbers.
+
+### Why Paste Health, and why no direct Health link
+- A Home Screen web app on iOS cannot read Apple Health in the background, so the 2,000-step baseline carries the day and you reconcile once at night.
+- A Shortcut that opens MORPHX by link would open it in a Safari tab, which keeps its own separate storage from the Home Screen app, so your data would split. Paste Health avoids that: the Shortcut only copies text, and the paste happens inside the Home Screen app. A short setup guide is under "One-tap Health sync" on the Daily tab. iOS asks once to allow paste.
+
 ## What's new in v10.3.0
 
 - **Last 5 logged.** A collapsed list under the Food quick-paste box shows your last 5 different number sets (kcal, protein, fat, added sugar). Tap one to fill the box. It only uses what you have logged yourself. The quick-paste box itself already reads `400 37.2 9.7 2`.

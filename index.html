@@ -575,6 +575,7 @@ without prior written permission from the copyright owner.
           <div class="h-64 w-full relative">
             <canvas id="chartWeightTrend"></canvas>
           </div>
+          <div id="amLegend" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-400"></div>
         </div>
 
         <!-- Tuesday AM Fasted Scale History List -->
@@ -792,11 +793,12 @@ without prior written permission from the copyright owner.
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">Log Date</label>
-              <input type="date" id="fastAmScaleDate" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+              <input type="date" id="fastAmScaleDate" onchange="fastedDateChanged()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
             </div>
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">AM Fasted Weight (kg)</label>
               <input type="number" inputmode="decimal" step="0.1" id="fastAmScaleWeight" placeholder="e.g. 70.5" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full">
+              <button type="button" id="fastedPill" onclick="toggleFastedPill('fast')" aria-pressed="true" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold bg-slate-800 text-slate-400 border-slate-700">Fasted AM</button>
             </div>
             <div class="flex items-end">
               <button onclick="saveAmFastedScaleEntry()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-lg shadow-cyan-600/30">
@@ -969,17 +971,19 @@ without prior written permission from the copyright owner.
 
         <!-- Workout & Kettlebell Circuit -->
         <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-4">
-          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+          <div class="border-b border-slate-800 pb-3 space-y-2.5">
             <div>
-              <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-person-running text-emerald-400"></i> Daily Core: Kettlebell Circuit
-              </h3>
-              <p class="text-xs text-slate-400">Your baseline every day. Tick Dumbbell Day only for extra dumbbell sessions.</p>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-person-running text-emerald-400"></i> Day type and circuit</h3>
+              <p id="dayModeHint" class="text-xs text-slate-400 mt-0.5"></p>
             </div>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <span class="text-xs font-semibold text-slate-300">Dumbbell Day</span>
-              <input type="checkbox" id="dailyIsWorkoutDay" onchange="onLiftToggle()" class="w-4 h-4 rounded text-cyan-600 focus:ring-0 bg-slate-800 border-slate-700">
-            </label>
+            <input type="checkbox" id="dailyIsWorkoutDay" class="hidden" tabindex="-1" aria-hidden="true">
+            <div id="dayModePills" role="group" aria-label="Day type" class="grid grid-cols-5 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 font-semibold">
+              <button type="button" data-dm="rest" onclick="setDayMode('rest')" class="py-2 px-1 rounded-md text-[10.5px] text-slate-400">Rest</button>
+              <button type="button" data-dm="half_core" onclick="setDayMode('half_core')" class="py-2 px-1 rounded-md text-[10.5px] text-slate-400">Half (50%)</button>
+              <button type="button" data-dm="daily_core" onclick="setDayMode('daily_core')" class="py-2 px-1 rounded-md text-[10.5px] text-slate-400">Daily</button>
+              <button type="button" data-dm="dumbbell" onclick="setDayMode('dumbbell')" class="py-2 px-1 rounded-md text-[10.5px] text-slate-400">Dumbbell</button>
+              <button type="button" data-dm="maintenance" onclick="setDayMode('maintenance')" class="py-2 px-1 rounded-md text-[10.5px] text-slate-400">Maint.</button>
+            </div>
           </div>
 
           <!-- Steps & Distance Input -->
@@ -998,6 +1002,22 @@ without prior written permission from the copyright owner.
             </div>
           </div>
 
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-300"><input type="checkbox" id="dailyAnkle" onchange="saveDailyLogState();updateStepsTag()" class="w-4 h-4 rounded text-cyan-600 focus:ring-0 bg-slate-800 border-slate-700">+1 kg ankle weights (+13% walk burn)</label>
+            <button type="button" onclick="pasteHealth()" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-cyan-400"><i class="fa-solid fa-paste"></i> Paste Health</button>
+          </div>
+          <div id="stepsTag" class="text-[10px] text-slate-500"></div>
+          <details class="rounded-xl border border-slate-700 bg-slate-900/40">
+            <summary class="cursor-pointer select-none px-3 py-2 text-[11px] font-semibold text-slate-300">One-tap Health sync (Shortcut setup)</summary>
+            <ol class="px-4 pb-3 pt-1 space-y-1 list-decimal text-[11px] text-slate-400">
+              <li>Open the Shortcuts app and make a new shortcut called MORPHX Steps.</li>
+              <li>Add <b>Find Health Samples</b>: Type Steps, Start Date is today. Then <b>Calculate Statistics</b>: Sum.</li>
+              <li>Add a second <b>Find Health Samples</b>: Type Walking + Running Distance, Start Date is today, then <b>Calculate Statistics</b>: Sum. If Health shows miles, use <b>Convert Quantity</b> to kilometres.</li>
+              <li>Add <b>Text</b> with the two results separated by a space, like 6157 5.4. Add <b>Copy to Clipboard</b>.</li>
+              <li>Add the shortcut to your Home Screen. Run it, open MORPHX, and tap <b>Paste Health</b>. iOS asks once to allow paste.</li>
+            </ol>
+            <p class="px-3 pb-3 text-[10px] text-slate-500">Do not use a link that opens MORPHX in Safari. A Safari tab keeps separate data from your Home Screen app, so the numbers would land in the wrong place.</p>
+          </details>
           <button type="button" onclick="editStepGoal()" class="text-[11px] text-cyan-400 underline">Steps goal <span id="stepGoalVal">8,000</span> · edit</button>
 
           <!-- v10.1: weekly tape and lift load -->
@@ -1015,10 +1035,11 @@ without prior written permission from the copyright owner.
             </div>
           </details>
 
+          <div id="restNote" class="hidden p-3 rounded-xl border border-slate-700 bg-slate-800/60 text-xs text-slate-300 text-center"><i class="fa-solid fa-bed text-sky-300 mr-1.5"></i>Rest &amp; Recovery Day: no core circuit scheduled</div>
           <!-- Exercise Checklist -->
-          <div class="space-y-2">
+          <div id="circuitBlock" class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-xs font-semibold text-slate-300">Target Core & Posture Circuit <span id="exerciseDayBadge" class="hidden ml-1 text-[10px] font-medium text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded-full border border-amber-800/60">this day only</span></h4>
+              <h4 class="text-xs font-semibold text-slate-300">Target Core & Posture Circuit <span id="exerciseModeBadge" class="hidden ml-1 text-[10px] font-semibold text-cyan-300 bg-slate-800 px-1.5 py-0.5 rounded-full"></span><span id="exerciseDayBadge" class="hidden ml-1 text-[10px] font-medium text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded-full border border-amber-800/60">this day only</span></h4>
               <div class="flex items-center gap-4 text-xs font-medium">
                 <button type="button" id="exerciseEditBtn" onclick="toggleExerciseEdit()" class="py-1 text-slate-300 hover:text-white">Edit</button>
                 <button type="button" onclick="openExerciseModal()" class="py-1 text-cyan-400 hover:text-cyan-300">+ Add routine</button>
@@ -1486,12 +1507,22 @@ without prior written permission from the copyright owner.
           </div>
           <div id="profileSummary" class="grid grid-cols-2 gap-2 text-center"></div>
           <p id="profileNote" class="text-[11px] text-slate-400"></p>
+          <div class="space-y-1.5 pt-1">
+            <div class="text-[11px] font-semibold text-slate-300">Weekly fasted weigh-in day</div>
+            <div id="weighDayPills" role="group" aria-label="Weigh-in day" class="grid grid-cols-7 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 font-semibold"></div>
+            <div class="text-[10px] text-slate-500">Drives the weigh-in prompts, the check-in card and the star in the week strip. Your past weigh-ins keep their own flag, so changing the day never relabels history.</div>
+          </div>
         </div>
 
         <!-- Theme & Audio Controls -->
         <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
           <h3 class="text-xs font-bold text-white">Preferences</h3>
           
+          <div class="flex justify-between items-center gap-3">
+            <span class="text-xs text-slate-300">Protein follows day type<span class="block text-[10px] text-slate-500">Rest 1.5, Half 1.6, Daily 1.7, Dumbbell 1.9 g per kg. Never below your doctor's number.</span></span>
+            <input type="checkbox" id="settingProteinMode" checked onchange="savePreferences()" class="w-4 h-4 rounded text-cyan-600 focus:ring-0 bg-slate-800 border-slate-700 flex-none">
+          </div>
+
           <div class="flex justify-between items-center">
             <span class="text-xs text-slate-300">Sound effects</span>
             <input type="checkbox" id="settingSfxToggle" checked onchange="savePreferences()" class="w-4 h-4 rounded text-cyan-600 focus:ring-0 bg-slate-800 border-slate-700">
@@ -1644,9 +1675,10 @@ without prior written permission from the copyright owner.</pre>
       <div class="glass-card w-full max-w-sm p-5 rounded-3xl border border-slate-800 space-y-3" role="dialog" aria-label="Log AM fasted weight">
         <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-weight-scale text-cyan-400"></i> Log AM fasted weight</h3>
         <div class="grid grid-cols-2 gap-3">
-          <div><label for="qwDate" class="text-[11px] text-slate-400 block mb-1">Date</label><input type="date" id="qwDate" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+          <div><label for="qwDate" class="text-[11px] text-slate-400 block mb-1">Date</label><input type="date" id="qwDate" onchange="fastedDateChanged()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
           <div><label for="qwWeight" class="text-[11px] text-slate-400 block mb-1">Weight (kg)</label><input type="number" id="qwWeight" inputmode="decimal" step="0.1" placeholder="e.g. 70.5" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
         </div>
+        <button type="button" id="qwFastedPill" onclick="toggleFastedPill('qw')" aria-pressed="true" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold bg-slate-800 text-slate-400 border-slate-700">Fasted AM</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="closeQuickWeight()" class="bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold py-2.5 rounded-xl">Cancel</button>
           <button type="button" onclick="saveQuickWeight()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold py-2.5 rounded-xl">Save</button>
@@ -2227,6 +2259,7 @@ without prior written permission from the copyright owner.</pre>
       profile = { ...DEFAULT_PROFILE, ...(LS.get('vmt_profile', {}) || {}) };
       prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 25, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true, ...(LS.get('vmt_prefs', {}) || {}) };
       delete prefs.hair; delete prefs.beard; // removed with the haircut guide
+      if (!prefs.v104) { migrateExercises(); prefs.v104 = true; LS.set('vmt_prefs', prefs); } // v10.4: barbell rows and rep counts for half days
       if (!prefs.v103) { if (prefs.sugarMax === 20 && !(prefs.targetsAt && prefs.targetsAt.sugarMax)) prefs.sugarMax = 25; prefs.v103 = true; LS.set('vmt_prefs', prefs); } // v10.3: added-sugar ceiling now starts at 25 g unless you chose your own
       if (!prefs.brandV10) { prefs.accent = 'accent-crimson'; prefs.brandV10 = true; LS.set('vmt_prefs', prefs); } // v10: MORPHX red accent for everyone once
       delete prefs.visTrend; delete prefs.pinMode; delete prefs.foodInj; delete prefs.projBand; // v9.3: the dashboard graph choice is no longer remembered between launches
@@ -2239,6 +2272,7 @@ without prior written permission from the copyright owner.</pre>
       if (sfx) sfx.checked = !!prefs.sfx;
       const sfxAl = document.getElementById('settingSfxAlerts');
       if (sfxAl) sfxAl.checked = prefs.sfxAlerts !== false;
+      const pmEl = document.getElementById('settingProteinMode'); if (pmEl) pmEl.checked = prefs.proteinByMode !== false;
       const sfxVol = document.getElementById('settingSfxVol');
       if (sfxVol) sfxVol.value = prefs.sfxVol || 1;
       applyAccent(prefs.accent);
@@ -2289,6 +2323,7 @@ without prior written permission from the copyright owner.</pre>
       if (sfx) prefs.sfx = sfx.checked;
       const al = document.getElementById('settingSfxAlerts');
       if (al) prefs.sfxAlerts = al.checked;
+      const pm = document.getElementById('settingProteinMode'); if (pm) prefs.proteinByMode = pm.checked;
       const vl = document.getElementById('settingSfxVol');
       if (vl) prefs.sfxVol = parseFloat(vl.value) || 1;
       LS.set('vmt_prefs', prefs);
@@ -2548,7 +2583,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.3.0';
+    const APP_VERSION = '10.4.1';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -3075,7 +3110,7 @@ without prior written permission from the copyright owner.</pre>
       const bg = { morning: 'linear-gradient(160deg,#6a101c 0%,#b3182b 38%,#0b0b10 100%)', afternoon: 'linear-gradient(160deg,#4a0e18 0%,#8c1423 36%,#0b0b10 100%)', evening: 'linear-gradient(160deg,#1f1f2b 0%,#4a0e18 36%,#0b0b10 100%)' }[part];
       const icon = { morning: 'fa-sun', afternoon: 'fa-cloud-sun', evening: 'fa-moon' }[part];
       const name = (profile.name || 'Yusrie').trim(), streak = await computeStreak(), inj = injectionStatus(), bh = backupHealth();
-      const wd = Number(profile.weighDay), weighDay = isFinite(wd) ? wd : 2, weighToday = now.getDay() === weighDay && !appState.amScaleLogs.some(l => l.date === today);
+      const wd = Number(profile.weighDay), weighDay = isFinite(wd) ? wd : 2, weighToday = now.getDay() === weighDay && !appState.amScaleLogs.some(l => l.date === today) && !fastedLoggedThisWeek(today);
       const apptD = profile.nextAppt ? daysUntil(profile.nextAppt) : null, apptSoon = apptD !== null && apptD >= 0 && apptD <= 1;
       let focus;
       if (weighToday) focus = { i: 'fa-weight-scale', t: `${weighDayName()} weigh-in`, s: apptSoon ? 'Log your AM weight. Your scan is coming up, so check the prep list.' : 'Log your fasted AM weight before breakfast.', c: '#ff5d6c' };
@@ -3138,6 +3173,44 @@ without prior written permission from the copyright owner.</pre>
        Everything here is plain rules over your own logs. No network, no new storage.
        ========================================================================== */
     const weighDayIdx = () => { const w = Number(profile.weighDay); return isFinite(w) && w >= 0 && w <= 6 ? w : 2; };
+    /* v10.4.1: the weigh-in day is a setting (profile.weighDay, 0 = Sunday, default Tuesday), and each morning weight carries its own
+       isFastedWeighIn flag so a one-off appointment on another day can still be an official fasted weigh-in. */
+    const dowOfDate = d => parseLocalDate(d).getDay();
+    const isScheduledWeighDay = date => dowOfDate(date) === weighDayIdx();
+    // entries from before v10.4.1 have no flag: they count as fasted when they fall on the weigh-in day
+    const isFastedLog = l => (typeof l.isFastedWeighIn === 'boolean' ? l.isFastedWeighIn : isScheduledWeighDay(l.date));
+    const fastedLoggedThisWeek = date => { const mon = mondayOf(date), end = addDaysStr(mon, 6); return (appState.amScaleLogs || []).some(l => l.date >= mon && l.date <= end && isFastedLog(l)); };
+    let fastedManual = null; // null = follow the weigh-in day, true / false = your choice for the entry you are about to save
+    const fastedFor = date => (fastedManual !== null ? fastedManual : isScheduledWeighDay(date));
+    function renderFastedPills() {
+      const dFast = (document.getElementById('fastAmScaleDate') || {}).value || localDateStr(), dQw = (document.getElementById('qwDate') || {}).value || dFast;
+      [['fastedPill', dFast], ['qwFastedPill', dQw]].forEach(([id, dt]) => {
+        const b = document.getElementById(id); if (!b) return; const on = fastedFor(dt);
+        b.setAttribute('aria-pressed', on);
+        b.className = `mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${on ? 'bg-cyan-500/15 text-cyan-300 border-cyan-600/60' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
+        b.innerHTML = `<i class="fa-solid ${on ? 'fa-circle-check' : 'fa-circle'}"></i> Fasted AM${on && !isScheduledWeighDay(dt) && fastedManual === true ? ' (one-off)' : ''}`;
+      });
+    }
+    function toggleFastedPill(which) {
+      const d = which === 'qw' ? document.getElementById('qwDate').value : document.getElementById('fastAmScaleDate').value;
+      playSfx('click'); fastedManual = !fastedFor(d || localDateStr()); renderFastedPills();
+    }
+    function fastedDateChanged() { fastedManual = null; renderFastedPills(); }
+    async function stampLegacyFasted(oldDay) { // changing the weigh-in day must not re-label your history
+      const todo = (appState.amScaleLogs || []).filter(l => typeof l.isFastedWeighIn !== 'boolean'); if (!todo.length) return;
+      try { const tx = db.transaction('amScaleLogs', 'readwrite'), st = tx.objectStore('amScaleLogs'); todo.forEach(l => st.put({ ...l, isFastedWeighIn: dowOfDate(l.date) === oldDay })); await txDone(tx); await loadAllData(); }
+      catch (e) { /* history keeps following the day setting */ }
+    }
+    function renderWeighDayPills() {
+      const el = document.getElementById('weighDayPills'); if (!el) return; const cur = weighDayIdx();
+      el.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n, i) => `<button type="button" onclick="setWeighDay(${i})" aria-pressed="${i === cur}" class="py-2 rounded-md text-[11px] ${i === cur ? 'bg-slate-800 text-cyan-400' : 'text-slate-400'}">${n}</button>`).join('');
+    }
+    async function setWeighDay(i) {
+      const old = weighDayIdx(); if (i === old) return; playSfx('click');
+      await stampLegacyFasted(old);
+      profile = { ...profile, weighDay: i }; LS.set('vmt_profile', profile);
+      applyProfileAndPrefs(); renderActiveTab(); showToast(`Weigh-in day is now ${weighDayName()}`);
+    }
     const WATER_LO = 1600, WATER_HI = 3500;
     const clock12 = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
     const sgn1 = v => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(Math.round(v * 10) / 10)}`;
@@ -3307,7 +3380,7 @@ without prior written permission from the copyright owner.</pre>
       const am = [...(appState.amScaleLogs || [])].filter(l => isNum(l.amWeight)).sort((a, b) => a.date.localeCompare(b.date)), tw = parseFloat(profile.targetWeight), bd = maintBand(), multiW = new Set(am.map(x => x.date.slice(0, 4))).size > 1;
       const med = d => { const r = rollingWeight(d); return r && r.n ? r.value : null; };
       createOrUpdateChart('chartBcWeight', { type: 'line', data: { labels: am.map(x => shortDate(x.date, multiW)), datasets: [
-        { label: 'AM Scale (kg)', data: am.map(x => x.amWeight), borderColor: 'rgba(148,163,184,0.7)', pointRadius: 2, tension: 0.2, spanGaps: true },
+        { label: 'AM Scale (kg)', data: am.map(x => x.amWeight), borderColor: 'rgba(148,163,184,0.7)', pointRadius: am.map(x => (isFastedLog(x) ? 4 : 2)), pointBackgroundColor: am.map(x => (isFastedLog(x) ? '#ef2b3c' : 'rgba(15,23,42,0.9)')), pointBorderColor: am.map(x => (isFastedLog(x) ? '#ffffff' : 'rgba(148,163,184,0.9)')), tension: 0.2, spanGaps: true },
         { label: '7-day median (kg)', data: am.map(x => med(x.date)), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true },
         ...(tw > 0 ? [{ label: 'Target', data: am.map(() => tw), borderColor: '#38bdf8', borderWidth: 1.5, pointRadius: 0, noPill: true }, { label: 'Upper band', data: am.map(() => tw + bd), borderColor: 'rgba(251,113,133,0.7)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }, { label: 'Lower band', data: am.map(() => tw - bd), borderColor: 'rgba(251,191,36,0.6)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, noPill: true }] : [])
       ] }, options: chartOpts({ plugins: { cycleShade: { dates: am.map(x => x.date) }, markerLines: { dates: am.map(x => x.date), marks: creatineResumes() } } }, am.length) });
@@ -3499,7 +3572,7 @@ without prior written permission from the copyright owner.</pre>
         const left = target - ate, pct = target ? Math.min(100, ate / target * 100) : 0, over = left < 0, per = remain ? Math.round(Math.max(0, left) / remain) : 0;
         return `<div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1.5"><div class="flex items-baseline justify-between"><span class="text-[11px] font-semibold text-slate-300">${label}</span><span class="text-[10px] text-slate-500">${Math.round(ate).toLocaleString()} of ${Math.round(target).toLocaleString()} ${unit}</span></div><div class="h-2 rounded-full bg-slate-900 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${over && ceiling ? '#f43f5e' : color}"></div></div><div class="flex justify-between text-[11px]"><span class="font-bold ${over && ceiling ? 'text-rose-400' : over ? 'text-emerald-400' : 'text-white'}">${over ? (ceiling ? `${Math.round(-left).toLocaleString()} ${unit} over` : 'Target met') : `${Math.round(left).toLocaleString()} ${unit} left`}</span><span class="text-slate-400">${!over && remain ? `about ${per.toLocaleString()} ${unit} a day` : ''}</span></div></div>`;
       };
-      const strip = rows.map(x => `<div class="p-1.5 rounded-lg border text-center ${x.today ? 'border-accent' : 'border-slate-700'} bg-slate-800/60"><div class="text-[10px] text-slate-400">${new Date(x.d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' })}</div><div class="my-0.5"><i class="fa-solid ${x.dumbbell ? 'fa-dumbbell text-emerald-400' : 'fa-circle text-slate-600'}" style="font-size:${x.dumbbell ? 11 : 6}px"></i></div><div class="text-[10px] font-semibold text-slate-200 tabular-nums">${x.L.calMax ? (x.L.calMax / 1000).toFixed(1) + 'k' : '\u2013'}</div></div>`).join('');
+      const strip = rows.map(x => `<div class="p-1.5 rounded-lg border text-center ${x.today ? 'border-accent' : 'border-slate-700'} bg-slate-800/60"><div class="text-[10px] text-slate-400">${new Date(x.d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' })}${modeBadgeOf(x.d) ? ` <b class="text-cyan-300">${modeBadgeOf(x.d)}</b>` : ''}</div><div class="my-0.5"><i class="fa-solid ${x.dumbbell ? 'fa-dumbbell text-emerald-400' : 'fa-circle text-slate-600'}" style="font-size:${x.dumbbell ? 11 : 6}px"></i></div><div class="text-[10px] font-semibold text-slate-200 tabular-nums">${x.L.calMax ? (x.L.calMax / 1000).toFixed(1) + 'k' : '\u2013'}</div></div>`).join('');
       const fl = calorieFloorInfo(), perCal = remain ? (tCal - eaten('calories')) / remain : 0;
       el.innerHTML = `<h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-wallet text-emerald-400"></i> Week budget (Mon to Sun)</h3>
         <div class="grid grid-cols-7 gap-1">${strip}</div><div class="text-[10px] text-slate-500 flex items-center gap-1.5"><i class="fa-solid fa-dumbbell text-emerald-400" style="font-size:10px"></i> dumbbell day (higher calorie target) \u00b7 dot = core-only \u00b7 numbers are each day's kcal target</div>
@@ -3572,7 +3645,7 @@ without prior written permission from the copyright owner.</pre>
       const f = foods.find(l => l.date === today) || {}, rec = dailyRec(today), meds = (rec && rec.meds) || {}, L = limitsNow(today);
       const isWeigh = now.getDay() === weighDayIdx(), hasAm = appState.amScaleLogs.some(l => l.date === today), scan = appState.visbodyScans.find(s => s.date === today);
       const items = [], add = (p, i, c, t, go) => items.push({ p, i, c, t, go });
-      if (isWeigh && !hasAm && hr < 14) add(1, 'fa-weight-scale', '#ff5d6c', `${weighDayName()} check-in: log your fasted weight before breakfast.`, 'tab-dashboard');
+      if (isWeigh && !hasAm && hr < 14 && !fastedLoggedThisWeek(today)) add(1, 'fa-weight-scale', '#ff5d6c', `${weighDayName()} check-in: log your fasted weight before breakfast.`, 'tab-dashboard');
       if (isWeigh && !scan && hr >= 12 && hr < 20) add(1, 'fa-clipboard-check', '#ff5d6c', `Scan around 7:00 PM: last meal by ${clock12('16:30')}, last big drink by ${clock12('17:30')}.`, 'tab-visbody');
       if (isWeigh && scan && hasAm) { const g = Math.round((scan.weight - appState.amScaleLogs.find(l => l.date === today).amWeight) * 10) / 10; add(2, 'fa-scale-balanced', '#34d399', `Scan done. Evening weight is ${sgn1(g)} kg from your fasted weight.`, 'tab-dashboard'); }
       const inj = injectionStatus(); if (inj && inj.hot) add(1, 'fa-syringe', inj.c, `${inj.text}. Log it on the Protocol tab once done.`, 'tab-mounjaro');
@@ -3856,6 +3929,12 @@ without prior written permission from the copyright owner.</pre>
       updateSizingPredictor(latestScan);
     }
 
+    async function toggleAmFasted(date) {
+      const rec = appState.amScaleLogs.find(l => l.date === date); if (!rec) return; playSfx('click');
+      try { const tx = db.transaction('amScaleLogs', 'readwrite'); tx.objectStore('amScaleLogs').put({ ...rec, isFastedWeighIn: !isFastedLog(rec) }); await txDone(tx); }
+      catch (e) { showToast("Couldn't update that entry", 'error'); return; }
+      await loadAllData(); renderDashboard();
+    }
     function renderAmScaleTable() {
       const tbody = document.getElementById('amScaleTableBody');
       tbody.innerHTML = '';
@@ -3879,7 +3958,7 @@ without prior written permission from the copyright owner.</pre>
         tr.className = "hover:bg-slate-800/40 border-b border-slate-800";
         tr.innerHTML = `
           <td class="p-2.5 font-medium text-white">${esc(log.date)}</td>
-          <td class="p-2.5 font-bold text-cyan-400">${log.amWeight.toFixed(1)} kg</td>
+          <td class="p-2.5 font-bold text-cyan-400">${log.amWeight.toFixed(1)} kg<button type="button" data-date="${esc(log.date)}" onclick="toggleAmFasted(this.dataset.date)" aria-label="${isFastedLog(log) ? 'Fasted weigh-in. Tap to mark as other morning weight' : 'Other morning weight. Tap to mark as fasted weigh-in'}" class="ml-1.5 align-middle text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${isFastedLog(log) ? 'bg-cyan-500/15 text-cyan-300 border-cyan-600/50' : 'bg-slate-800 text-slate-500 border-slate-700'}">${isFastedLog(log) ? 'Fasted' : 'Other'}</button></td>
           <td class="p-2.5 text-slate-300">${visW !== null ? visW.toFixed(1) + ' kg' : '—'}</td>
           <td class="p-2.5 text-slate-400">${off !== null ? (off >= 0 ? '+' : '') + off.toFixed(1) + ' kg' : '—'}</td>
           <td class="p-2.5 text-right font-semibold ${wowClass}">${wowText}</td>
@@ -3902,14 +3981,16 @@ without prior written permission from the copyright owner.</pre>
       const visByDate = new Map(scans.map(s => [s.date, s.weight]));
 
       // Chart 1: Weight trend. Every date from either source appears; gaps are left empty, never invented.
-      const amSorted = [...amLogs].sort((a, b) => a.date.localeCompare(b.date)), trendByDate = new Map();
+      const amSorted = [...amLogs].sort((a, b) => a.date.localeCompare(b.date)), trendByDate = new Map(), amFastByDate = new Map(amLogs.map(a => [a.date, isFastedLog(a)]));
+      { const lg = document.getElementById('amLegend'); if (lg) { lg.classList.toggle('hidden', !amLogs.length); lg.innerHTML = '<span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-accent border border-white"></span>Fasted AM weigh-in</span><span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-400"></span>Other morning weight</span>'; } }
       amSorted.forEach((a, i) => { const w = amSorted.slice(Math.max(0, i - 2), i + 1).map(x => x.amWeight); if (w.length >= 2) trendByDate.set(a.date, Math.round(w.reduce((x, y) => x + y, 0) / w.length * 10) / 10); });
       createOrUpdateChart('chartWeightTrend', {
         type: 'line',
         data: {
           labels: allDates.map(labelFor),
           datasets: [
-            { label: 'AM Scale (kg)', data: allDates.map(d => amByDate.has(d) ? amByDate.get(d) : null), borderColor: '#ef2b3c', backgroundColor: 'rgba(239, 43, 60, 0.1)', fill: true, tension: 0.3, spanGaps: true },
+            { label: 'AM Scale (kg)', data: allDates.map(d => amByDate.has(d) ? amByDate.get(d) : null), borderColor: '#ef2b3c', backgroundColor: 'rgba(239, 43, 60, 0.1)', fill: true, tension: 0.3, spanGaps: true,
+              pointRadius: allDates.map(d => (amFastByDate.get(d) ? 5 : 3)), pointBackgroundColor: allDates.map(d => (amFastByDate.get(d) ? '#ef2b3c' : 'rgba(15,23,42,0.9)')), pointBorderColor: allDates.map(d => (amFastByDate.get(d) ? '#ffffff' : 'rgba(148,163,184,0.9)')), pointBorderWidth: allDates.map(d => (amFastByDate.get(d) ? 1.5 : 1.25)) },
             { label: 'Clinic (kg)', data: allDates.map(d => visByDate.has(d) ? visByDate.get(d) : null), borderColor: '#64748b', borderDash: [4, 4], tension: 0.3, spanGaps: true },
             { label: 'AM trend (avg of last 3)', data: allDates.map(d => trendByDate.has(d) ? trendByDate.get(d) : null), borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0, tension: 0.3, spanGaps: true }
           ]
@@ -4840,7 +4921,7 @@ without prior written permission from the copyright owner.</pre>
 
     function renderMounjaroView() {
       // Pre-set fast AM scale date to today
-      document.getElementById('fastAmScaleDate').value = localDateStr();
+      document.getElementById('fastAmScaleDate').value = localDateStr(); fastedManual = null; renderFastedPills();
       if (!appState.currentMjEditId) document.getElementById('mjDateTime').value = localDateTimeStr();
       // Suggest the opposite side from the last shot unless a site was picked by hand or a shot is being edited.
       if (!appState.currentMjEditId && !appState.siteTouched) appState.selectedMjSite = suggestedMjSite();
@@ -5045,7 +5126,7 @@ without prior written permission from the copyright owner.</pre>
       }
 
       // Only what you typed is stored. The clinic offset is worked out later from real scans on the same date.
-      const entry = { date, amWeight: weight };
+      const entry = { date, amWeight: weight, isFastedWeighIn: fastedFor(date) };
       const prevLog = [...appState.amScaleLogs].filter(l => isNum(l.amWeight) && l.date < date).sort((x, y) => x.date.localeCompare(y.date)).pop();
       const drop = prevLog ? prevLog.amWeight - weight : 0, tgt = Number(profile.targetWeight);
       try {
@@ -5056,11 +5137,11 @@ without prior written permission from the copyright owner.</pre>
 
       const hitTarget = tgt > 0 && weight <= tgt;
       playSfx(hitTarget ? 'goal' : drop > 0.04 ? 'win' : 'chime');
-      document.getElementById('fastAmScaleWeight').value = '';
+      document.getElementById('fastAmScaleWeight').value = ''; fastedManual = null; renderFastedPills();
       await loadAllData();
       renderDashboard();
       showToast(hitTarget ? `Target reached: ${weight} kg. Amazing work!` : drop > 0.04 ? `Saved ${weight} kg. Down ${drop.toFixed(1)} kg, well done!` : `Saved AM fasted scale: ${weight} kg`);
-      if (parseLocalDate(date).getDay() === (isFinite(Number(profile.weighDay)) ? Number(profile.weighDay) : 2)) setTimeout(() => offerBackup('Weekly weigh-in saved'), 700);
+      if (entry.isFastedWeighIn) setTimeout(() => offerBackup('Weekly weigh-in saved'), 700);
     }
 
     /* ==========================================================================
@@ -5073,13 +5154,36 @@ without prior written permission from the copyright owner.</pre>
     ];
 
     const DEFAULT_EXERCISES = [
-      { id: "abroll", name: "150 Ab Roller Reps", target: "Core Stability & Lower Back" },
-      { id: "aroundworld", name: "100 Around-the-World KB Reps (8 kg)", target: "Shoulder Mobility & Core" },
-      { id: "sideswing", name: "50 Side Swings (8 kg)", target: "Obliques & Pelvis Balance" },
-      { id: "thrust", name: "40 Hybrid Hinge Thrusts (8 kg)", target: "Glute Activation & Alignment" }
+      { id: "rows", name: "12 Barbell Rows (21kg)", target: "Upper Back, Lats & Posture Balance", baseReps: 12 },
+      { id: "abroll", name: "150 Ab Roller Reps", target: "Core Stability & Lower Back", baseReps: 150 },
+      { id: "trident", name: "50 Iron Trident KB Reps (10kg)", target: "Obliques & Deep Core Stabilisers", baseReps: 50 },
+      { id: "sideswing", name: "50 Side Swings (10kg)", target: "Obliques & Pelvis Balance", baseReps: 50 },
+      { id: "thrust", name: "70 Hybrid Hinge Thrusts (10kg)", target: "Glute Activation & Alignment", baseReps: 70 },
+      { id: "pushpress", name: "Kettlebell Push Press (10kg)", target: "Chest & Arms", baseReps: null },
+      { id: "kbmarch", name: "Kettlebell March 40 reps (10kg)", target: "Deep Core Stabilizers, Hip Flexors, & Glutes", baseReps: 40 },
+      { id: "kboblique", name: "Kettlebell Oblique 30 reps (10kg)", target: "Lateral Core & Spine Stability", baseReps: 30 }
     ];
+    // reps to scale on a half day: the saved number, or the first number in the name outside any brackets
+    function exBaseReps(ex) {
+      if (isNum(ex.baseReps) && ex.baseReps > 0) return ex.baseReps; if (ex.baseReps === null) return null;
+      const m = String(ex.name || '').replace(/\([^)]*\)/g, '').match(/\b(\d{1,4})\b/); return m ? Number(m[1]) : null;
+    }
+    function exScaled(ex, f) {
+      if (f === 1) return { name: ex.name, target: ex.target || '' };
+      const b = exBaseReps(ex);
+      if (b === null) return { name: ex.name, target: [ex.target || '', 'half sets / volume'].filter(Boolean).join(' \u00b7 ') };
+      return { name: String(ex.name).replace(new RegExp('\\b' + b + '\\b'), String(Math.max(1, Math.round(b * f)))), target: ex.target || '' };
+    }
+    // v10.4: a saved custom circuit keeps your routines; it only gains rep counts for scaling and the new barbell rows
+    function migrateExercises() {
+      const saved = LS.get('vmt_exercises', null); if (!Array.isArray(saved)) return;
+      const list = saved.map(e => ({ ...e, ...(e.baseReps === undefined ? { baseReps: exBaseReps(e) } : {}) }));
+      if (!list.some(e => /barbell row/i.test(e.name || ''))) list.unshift({ id: 'rows', name: '12 Barbell Rows (21kg)', target: 'Upper Back, Lats & Posture Balance', baseReps: 12 });
+      LS.set('vmt_exercises', list);
+    }
 
     let dailyLoadSeq = 0;
+    let dayModeSel = 'daily_core'; // v10.4: rest | half_core | daily_core | dumbbell | maintenance
     let dayMedQty = {}; // v9.4: units taken on the selected day, only where it differs from the default
 
     function getCustomMeds() { return LS.get('vmt_custom_meds', []) || []; }
@@ -5105,10 +5209,10 @@ without prior written permission from the copyright owner.</pre>
 
       daySore = isNum(rec.sore) ? rec.sore : null;
       dayMedQty = rec.medQty && typeof rec.medQty === 'object' ? { ...rec.medQty } : {};
-      renderMedsChecklist(rec.meds || {}, !!rec.isWorkoutDay);
+      dayModeSel = dayModeOf(rec); renderMedsChecklist(rec.meds || {}, dayModeSel === 'dumbbell');
       dayCircuit = Array.isArray(rec.circuit) ? rec.circuit.map(e => ({ ...e })) : null;
       renderExerciseChecklist(rec.exercises || {});
-      document.getElementById('dailyIsWorkoutDay').checked = !!rec.isWorkoutDay;
+      document.getElementById('dailyAnkle').checked = !!rec.ankleWeightsUsed; renderDayModeUI();
       document.getElementById('dailySteps').value = rec.steps ?? '';
       document.getElementById('dailyDistance').value = rec.distance ?? '';
       syncStepsKmBox();
@@ -5181,6 +5285,44 @@ without prior written permission from the copyright owner.</pre>
         row.className = `p-3 rounded-xl border flex justify-between items-center gap-3 text-xs cursor-pointer transition-colors ${due ? 'bg-emerald-950/40 border-emerald-600/60 ring-1 ring-emerald-500/30' : 'bg-slate-800/80 border-slate-700 opacity-70'}`;
         if (badge) badge.innerHTML = due ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-600/40 rounded-full px-2 py-0.5"><i class="fa-solid fa-bolt"></i> Due today</span>' : `<span class="text-[10px] text-slate-500">${m.rule === 'dumbbell' ? 'Core-only day: not due' : 'Not due today'}</span>`;
       });
+    }
+    function renderDayModeUI() {
+      document.querySelectorAll('#dayModePills [data-dm]').forEach(b => {
+        const on = b.dataset.dm === dayModeSel;
+        b.className = `py-2 px-1 rounded-md text-[10.5px] leading-tight ${on ? 'bg-slate-800 text-cyan-400' : 'text-slate-400'}`; b.setAttribute('aria-pressed', on);
+      });
+      const hint = document.getElementById('dayModeHint'); if (hint) hint.textContent = DAY_MODES[dayModeSel].hint;
+      const rest = dayModeSel === 'rest', cb = document.getElementById('circuitBlock'), rn = document.getElementById('restNote');
+      if (cb) cb.classList.toggle('hidden', rest); if (rn) rn.classList.toggle('hidden', !rest);
+      const bd = document.getElementById('exerciseModeBadge');
+      if (bd) { const t = dayModeSel === 'half_core' ? '0.5x' : dayModeSel === 'maintenance' ? 'optional, not scored' : dayModeSel === 'dumbbell' ? '+ lifting' : ''; bd.textContent = t; bd.classList.toggle('hidden', !t); }
+      document.getElementById('dailyIsWorkoutDay').checked = dayModeSel === 'dumbbell';
+      updateStepsTag();
+    }
+    function setDayMode(m) {
+      if (!DAY_MODES[m] || m === dayModeSel) return;
+      const ticks = currentExerciseTicks(); dayModeSel = m; playSfx(m === 'dumbbell' ? 'add' : 'click');
+      applyCreatineHighlight(m === 'dumbbell'); renderDayModeUI(); renderExerciseChecklist(ticks); saveDailyLogState();
+    }
+    function updateStepsTag() {
+      const el = document.getElementById('stepsTag'); if (!el) return;
+      const n = Number(document.getElementById('dailySteps').value), ankle = document.getElementById('dailyAnkle') && document.getElementById('dailyAnkle').checked;
+      el.textContent = (n > 0 ? `Actual ${n.toLocaleString()} steps (replaces the 2,000 baseline)` : `Est. ${DEFAULT_STEP_BASELINE.toLocaleString()} steps (baseline), about 1.5 km`) + (ankle ? ' \u00b7 ankle weights +13%' : '');
+      el.className = `text-[10px] ${n > 0 ? 'text-emerald-400' : 'text-slate-500'}`;
+    }
+    // v10.4: one tap from the clipboard. A Shortcut copies "steps km" from Apple Health; this reads it inside the app, so nothing opens in Safari.
+    function normalizeHealthText(t) { t = String(t || '').trim(); if (/^\d+,\d+(\.\d+)?$/.test(t) && !/^\d{1,3},\d{3}$/.test(t)) t = t.replace(',', ' '); return t; }
+    async function pasteHealth() {
+      playSfx('click'); let txt = '';
+      try { txt = await navigator.clipboard.readText(); }
+      catch (e) { showToast('Tap Allow Paste when iOS asks, or paste into the Steps and km box', 'warn'); const b = document.getElementById('dailyStepsKm'); if (b) b.focus(); return; }
+      const r = parseStepsKm(normalizeHealthText(txt));
+      if (!r || r.steps === null || r.steps < 0 || r.steps > 100000 || (r.km !== null && (r.km < 0 || r.km > 200))) { showToast('Clipboard needs steps then km, like 6157 5.4', 'warn'); return; }
+      const today = localDateStr(), di = document.getElementById('dailyLogDateInput');
+      if (di.value !== today) { di.value = today; await loadDailyLogForSelectedDate(); }
+      document.getElementById('dailySteps').value = r.steps; if (r.km !== null) document.getElementById('dailyDistance').value = r.km;
+      await saveDailyLogState(); syncStepsKmBox(); updateStepsTag();
+      showToast(`Synced ${r.steps.toLocaleString()} steps \u00b7 ${r.km !== null ? r.km : '\u2013'} km`);
     }
     function onLiftToggle() {
       const on = document.getElementById('dailyIsWorkoutDay').checked;
@@ -5351,7 +5493,7 @@ without prior written permission from the copyright owner.</pre>
       const steps = parseFloat(toks[0].replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.')), km = toks[1] !== undefined ? parseFloat(toks[1].replace(',', '.')) : null;
       return { steps: isFinite(steps) ? Math.round(steps) : null, km: km !== null && isFinite(km) ? km : null };
     }
-    function syncStepsKmBox() { const b = document.getElementById('dailyStepsKm'); if (!b) return; b.value = [document.getElementById('dailySteps').value, document.getElementById('dailyDistance').value].filter(v => v !== '').join(' '); }
+    function syncStepsKmBox() { updateStepsTag(); const b = document.getElementById('dailyStepsKm'); if (!b) return; b.value = [document.getElementById('dailySteps').value, document.getElementById('dailyDistance').value].filter(v => v !== '').join(' '); }
     async function applyStepsKm() {
       const box = document.getElementById('dailyStepsKm'); if (!box.value.trim()) return;
       const r = parseStepsKm(box.value);
@@ -5488,7 +5630,9 @@ without prior written permission from the copyright owner.</pre>
     function renderExerciseChecklist(state = {}) {
       const container = document.getElementById('exerciseChecklist');
       container.innerHTML = '';
-      const list = getExercises();
+      const half = dayModeSel === 'half_core' && !exerciseEditMode ? 0.5 : 1;
+      let list = getExercises();
+      if (dayModeSel === 'dumbbell' && !exerciseEditMode) list = list.concat([{ id: 'dbrdl', name: 'Dumbbell & RDL lifting session', target: 'Romanian deadlifts and your dumbbell sets', virtual: true }]);
       const editBtn = document.getElementById('exerciseEditBtn');
       if (editBtn) editBtn.innerText = exerciseEditMode ? 'Done' : 'Edit';
       const bar = document.getElementById('exerciseEditBar');
@@ -5507,10 +5651,10 @@ without prior written permission from the copyright owner.</pre>
         // The tick box stays in the page (hidden while editing) so ticks are never lost when the list is redrawn.
         item.innerHTML = `
           <div class="min-w-0">
-            <div class="font-bold text-white">${esc(ex.name)}</div>
-            <div class="text-[11px] text-slate-400">${esc(ex.target || '')}</div>
+            <div class="font-bold text-white">${esc(exScaled(ex, half).name)}</div>
+            <div class="text-[11px] text-slate-400">${esc(exScaled(ex, half).target)}</div>
           </div>
-          ${exerciseEditMode ? `<div class="flex items-center gap-1 flex-none">
+          ${exerciseEditMode && !ex.virtual ? `<div class="flex items-center gap-1 flex-none">
             <button type="button" data-id="${esc(ex.id)}" onclick="openExerciseModal(this.dataset.id)" aria-label="Edit ${esc(ex.name)}" class="p-2 text-cyan-400"><i class="fa-solid fa-pen"></i></button>
             <button type="button" data-id="${esc(ex.id)}" onclick="deleteExercise(this.dataset.id)" aria-label="Remove ${esc(ex.name)}" class="p-2 text-rose-400"><i class="fa-solid fa-trash"></i></button>
           </div>` : ''}
@@ -5608,7 +5752,7 @@ without prior written permission from the copyright owner.</pre>
       try {
         const rec = {
           date,
-          isWorkoutDay: document.getElementById('dailyIsWorkoutDay').checked,
+          dayMode: dayModeSel, isWorkoutDay: dayModeSel === 'dumbbell', ankleWeightsUsed: !!document.getElementById('dailyAnkle').checked,
           steps: stepsRaw === '' ? null : Number(stepsRaw),
           distance: distRaw === '' ? null : Number(distRaw),
           meds: keepMeds,
@@ -5822,14 +5966,41 @@ without prior written permission from the copyright owner.</pre>
       return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
     }
     // Rest day 1.25 up to 1.45 on a high-step day, plus 0.10 on a lifting day (so 1.55 at most). Today never drops below your usual steps.
+    /* ==========================================================================
+       v10.4: FIVE DAY TYPES, 2,000-STEP BASELINE, ANKLE WEIGHTS, PER-DAY TARGETS
+       Rest: BMR x 1.15 + step burn. Half: rest + 100. Daily: the standard steps-tier budget. Dumbbell: standard + lifting bump.
+       Maintenance: the standard budget with no deficit. Unlogged steps count as 2,000 until you enter the real number (it replaces the baseline).
+       ========================================================================== */
+    const DEFAULT_STEP_BASELINE = 2000; // about 1.5 km
+    const DAY_MODES = {
+      rest: { label: 'Rest', badge: 'R', prot: 1.5, hint: 'Lower budget, 1.5 g/kg protein. The circuit is hidden so nothing looks missed.' },
+      half_core: { label: 'Half (50%)', badge: '\u00bd', prot: 1.6, hint: 'Rest budget plus 100 kcal, 1.6 g/kg protein. Circuit at half reps.' },
+      daily_core: { label: 'Daily', badge: '', prot: 1.7, hint: 'Standard budget, 1.7 g/kg protein, full circuit.' },
+      dumbbell: { label: 'Dumbbell', badge: 'D', prot: 1.9, hint: 'Boosted budget, 1.9 g/kg protein, full circuit plus your lifting session.' },
+      maintenance: { label: 'Maint.', badge: 'M', prot: 1.7, hint: 'Eat at maintenance (no deficit). Circuit is optional and not scored.' }
+    };
+    function dayModeOf(recOrDate) {
+      const r = typeof recOrDate === 'string' ? dailyRec(recOrDate) : recOrDate;
+      if (r && DAY_MODES[r.dayMode]) return r.dayMode;
+      return r && r.isWorkoutDay ? 'dumbbell' : 'daily_core'; // records from before v10.4
+    }
+    const modeBadgeOf = date => DAY_MODES[dayModeOf(date)].badge;
+    function getEffectiveSteps(rec) { const s = rec && isNum(rec.steps) && rec.steps > 0 ? rec.steps : null; return s !== null ? { steps: s, est: false } : { steps: DEFAULT_STEP_BASELINE, est: true }; }
+    // walking burn from steps: about 0.0005 kcal per kg per step, +13% with 1 kg ankle weights
+    const stepCalories = (steps, kg, ankle) => Math.round(steps * kg * 0.0005 * (ankle ? 1.13 : 1));
+    function proteinTargetFor(date, baseOverride) {
+      const base = isNum(baseOverride) && baseOverride > 0 ? baseOverride : proteinTarget();
+      if (prefs.proteinByMode === false) return base;
+      const rw = rollingWeight(date), w = rw && isNum(rw.value) ? rw.value : latestWeightKg(); if (!isNum(w)) return base;
+      return Math.max(base, Math.round(DAY_MODES[dayModeOf(date)].prot * w)); // never below your doctor's number
+    }
+    const calTargetFor = date => { const c = calMaxInfo(date); return c && isNum(c.value) ? c.value : null; };
     function activityMultiplier(date) {
-      const r = dailyRec(date), lifting = !!(r && r.isWorkoutDay);
+      const r = dailyRec(date), lifting = !!(r && (r.dayMode ? r.dayMode === 'dumbbell' : r.isWorkoutDay));
       if (prefs.activityMode === 'fixed') return { mult: fixedActivity(), fixed: true, lifting, steps: null };
-      const own = r && isNum(r.steps) && r.steps > 0 ? r.steps : null, typ = typicalSteps(date);
-      let steps = date >= localDateStr() ? (Math.max(own || 0, typ || 0) || null) : (own !== null ? own : typ);
-      const hi = stepGoal(), mid = Math.round(hi * 0.625);
-      const tier = steps === null ? 1 : steps >= hi ? 2 : steps >= mid ? 1 : 0;
-      return { mult: Math.round(([1.25, 1.35, 1.45][tier] + (lifting ? 0.10 : 0)) * 100) / 100, fixed: false, lifting, steps, tier, ownSteps: own !== null };
+      const eff = getEffectiveSteps(r), ankle = !!(r && r.ankleWeightsUsed); // ankle weights add 13% to the walking burn (see tdeeFor); the raw step count is never changed
+      const hi = stepGoal(), mid = Math.round(hi * 0.625), tier = eff.steps >= hi ? 2 : eff.steps >= mid ? 1 : 0;
+      return { mult: Math.round(([1.25, 1.35, 1.45][tier] + (lifting ? 0.10 : 0)) * 100) / 100, fixed: false, lifting, steps: eff.steps, tier, ownSteps: !eff.est, est: eff.est, ankle };
     }
     function activityFactor() {
       if (prefs.activityMode === 'fixed') return fixedActivity();
@@ -5839,17 +6010,25 @@ without prior written permission from the copyright owner.</pre>
     // Maintenance (TDEE) and the daily target for one date, by goal mode. BMR (or your own floor) is the minimum.
     function tdeeFor(date = limDate()) {
       const b = getEffectiveBMR(); if (!b) return null;
-      const am = activityMultiplier(date), mode = goalMode(), fl = calorieFloorInfo(), ph = getPhaseState(date);
-      const def = mode === 'cut' ? deficitKcal() : mode === 'recomp' ? 250 : mode === 'bulk' ? -250 : 0; // negative = a controlled surplus
+      const am = activityMultiplier(date), mode = goalMode(), fl = calorieFloorInfo(), ph = getPhaseState(date), dm = dayModeOf(date);
+      let def = mode === 'cut' ? deficitKcal() : mode === 'recomp' ? 250 : mode === 'bulk' ? -250 : 0; // negative = a controlled surplus
+      if (dm === 'maintenance') def = 0;
       // v10.1: a 5% adaptation buffer on days 8 to 35 after the final shot
       const buffer = ['offramp', 'maintenance'].includes(ph.phase) && ph.days >= 8 && ph.days <= 35 ? 0.95 : 1;
-      const raw = b.value * am.mult * buffer, maint = Math.round(raw / 10) * 10, floorV = (fl ? fl.value : b.value) + 100;
+      let raw = b.value * am.mult * buffer, stepCal = null, ankleKcal = 0;
+      if (!am.fixed && am.ankle && dm !== 'rest' && dm !== 'half_core') { const rw0 = rollingWeight(date), kg0 = rw0 && isNum(rw0.value) ? rw0.value : (latestWeightKg() || 80); ankleKcal = Math.round(stepCalories(am.steps, kg0, false) * 0.13); raw += ankleKcal * buffer; }
+      if (!am.fixed && (dm === 'rest' || dm === 'half_core')) { // v10.4: BMR x 1.15 + walking burn (+100 on a half day)
+        const rw = rollingWeight(date), kg = rw && isNum(rw.value) ? rw.value : (latestWeightKg() || 80);
+        stepCal = stepCalories(am.steps, kg, am.ankle);
+        raw = (b.value * 1.15 + stepCal + (dm === 'half_core' ? 100 : 0)) * buffer;
+      }
+      const maint = Math.round(raw / 10) * 10, floorV = (fl ? fl.value : b.value) + 100;
       let target = Math.max(floorV, Math.round((raw - def) / 10) * 10), ramp = null;
       if (ph.phase === 'offramp' && (mode === 'cut' || mode === 'recomp')) { // off-ramp for any goal with a deficit: about +125 kcal a week toward maintenance
         ramp = { week: ph.week, step: 125, from: target };
         target = Math.max(floorV, Math.min(maint, target + 125 * ph.week));
       }
-      return { bmr: b, am, mode, def, maint, target, floor: fl ? fl.value : b.value, ramp, phase: ph };
+      return { bmr: b, am, mode, dm, def, maint, target, stepCal, ankleKcal, floor: fl ? fl.value : b.value, ramp, phase: ph };
     }
         // act and def given: the classic "BMR x activity - deficit" used by the editor. Omitted: today's adaptive target.
     function suggestedCalMax(act, def, date) {
@@ -5866,9 +6045,15 @@ without prior written permission from the copyright owner.</pre>
       if (isNum(prefs.fatMax) && prefs.fatMax > 0) return { value: prefs.fatMax, source: 'set by you' };
       const c = calMaxInfo(date); return c ? { value: Math.round(c.value * 0.30 / 9), source: 'suggested' } : null;
     }
+    function tdeeNote(TD) {
+      const dmL = DAY_MODES[TD.dm].label, st = TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.est ? 'baseline ' : ''}steps${TD.am.ankle ? ' with ankle weights' : ''}` : 'usual steps';
+      const goal = `${GOAL_MODE_LABEL[TD.mode]}${TD.def ? (TD.def > 0 ? `, minus ${TD.def}` : `, plus ${-TD.def}`) : ''}`;
+      if (TD.stepCal !== null) return `${dmL} day: BMR ${TD.bmr.value.toLocaleString()} (${bmrSrc(TD.bmr.source)}) \u00d7 1.15 + ${TD.stepCal} kcal from ${st}${TD.dm === 'half_core' ? ' + 100' : ''} = ${TD.maint.toLocaleString()} kcal \u00b7 ${goal}`;
+      return `${dmL} day: BMR ${TD.bmr.value.toLocaleString()} (${bmrSrc(TD.bmr.source)}) \u00d7 ${TD.am.mult}${TD.ankleKcal ? ` + ${TD.ankleKcal} kcal ankle weights` : ''}${TD.am.fixed ? '' : ` with ${st}`} = ${TD.maint.toLocaleString()} kcal \u00b7 ${goal}`;
+    }
     function limitsNow(date = limDate()) {
       const f = calorieFloorInfo(), c = calMaxInfo(date), fm = fatMaxInfo(date);
-      return { calMin: f ? f.value : null, calMax: c ? c.value : null, protein: proteinTarget(), fat: fm ? fm.value : null, sugar: sugarMax() };
+      return { calMin: f ? f.value : null, calMax: c ? c.value : null, protein: proteinTargetFor(date), fat: fm ? fm.value : null, sugar: sugarMax() };
     }
     // Recomp: 1.6 to 2.0 g/kg is offered as a suggestion only. Your doctor's number stays until you choose to change it.
     function renderProteinSuggest() {
@@ -5967,7 +6152,7 @@ without prior written permission from the copyright owner.</pre>
       const lg = document.getElementById('calLegend');
       if (lg) lg.innerHTML = (floorV || tgtV) ? [['Under BMR', 0], ['Target zone', 1], ['Above target', 2], ['Over maintenance', 3]].map(([l, i]) => `<span class="inline-flex items-center gap-1 ${zone === i ? 'text-white font-semibold' : 'text-slate-500'}"><span class="w-2 h-2 rounded-full" style="background:${ZC[i]}"></span>${l}</span>`).join('') : '';
       const ti = document.getElementById('foodTdeeInfo');
-      if (ti) ti.textContent = TD ? `Maintenance ${TD.maint.toLocaleString()} kcal = BMR ${TD.bmr.value.toLocaleString()} (${bmrSrc(TD.bmr.source)}) \u00d7 ${TD.am.mult}${TD.am.fixed ? '' : ` for a ${TD.am.lifting ? 'dumbbell' : 'core-only'} day with ${TD.am.steps ? `${TD.am.steps.toLocaleString()} ${TD.am.ownSteps ? '' : 'usual '}steps` : 'usual steps'}`} \u00b7 ${GOAL_MODE_LABEL[TD.mode]}${TD.def ? (TD.def > 0 ? `, minus ${TD.def}` : `, plus ${-TD.def}`) : ''}` : '';
+      if (ti) ti.textContent = TD ? tdeeNote(TD) : '';
       const lim = (vId, bId, sId, lId, v, max, color) => {
         const has = isNum(v), o = has && !!max && v > max;
         set(vId, fmtFood(v), V + (o ? 'text-rose-400' : 'text-white'));
@@ -6498,7 +6683,7 @@ without prior written permission from the copyright owner.</pre>
     /* ---- v10: Dashboard quick log (weight and water) ---- */
     function openQuickWeight() {
       playSfx('click');
-      document.getElementById('qwDate').value = localDateStr(); document.getElementById('qwWeight').value = '';
+      document.getElementById('qwDate').value = localDateStr(); document.getElementById('qwWeight').value = ''; fastedManual = null; renderFastedPills();
       document.getElementById('quickWeightModal').classList.remove('hidden');
       setTimeout(() => { const w = document.getElementById('qwWeight'); if (w) w.focus(); }, 60);
     }
@@ -6587,15 +6772,17 @@ without prior written permission from the copyright owner.</pre>
         const date = addDaysStr(monday, i);
         const rec = byDate.get(date);
         const logged = !!rec && (rec.calories != null || rec.protein != null || rec.fat != null || rec.sugar != null || rec.water > 0);
+        const ct = calTargetFor(date), cv = rec && isNum(rec.calories) ? rec.calories : null, mb = modeBadgeOf(date);
+        const tone = logged && ct && cv !== null ? (Math.abs(cv / ct - 1) <= 0.10 ? 'text-emerald-400' : cv / ct > 1.10 ? 'text-rose-400' : 'text-amber-400') : 'text-emerald-400';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.onclick = () => openFoodDay(date);
         btn.setAttribute('aria-label', `${label.replace(' ★', '')} ${date}${logged ? ', logged' : ', nothing logged'}`);
         btn.className = `p-2 bg-slate-800/80 rounded-xl border text-xs ${date === today ? 'border-accent' : 'border-slate-700'}`;
         btn.innerHTML = `
-          <div class="text-[10px] text-slate-400">${label}</div>
+          <div class="text-[10px] text-slate-400">${label}${mb ? ` <span class="font-bold text-cyan-300">${mb}</span>` : ''}</div>
           <div class="text-[10px] text-slate-500">${date.slice(8)}</div>
-          <div class="font-bold text-xs mt-1 ${logged ? 'text-emerald-400' : 'text-slate-600'}">${logged ? '✓' : '–'}</div>
+          <div class="font-bold text-xs mt-1 ${logged ? tone : 'text-slate-600'}">${logged ? '✓' : '–'}</div>
         `;
         container.appendChild(btn);
       });
@@ -6641,7 +6828,8 @@ without prior written permission from the copyright owner.</pre>
       // each day is judged against the protein target it was logged with (days saved before v8.1 use today's)
       FOOD_METRICS.protein.target = proteinTarget();
       FOOD_METRICS.sugar.target = sugarMax(); FOOD_METRICS.water.target = waterTarget();
-      const protTarget = d => { const t = byDate.get(d)?.proteinTarget; return isNum(t) && t > 0 ? t : proteinTarget(); };
+      const protTarget = d => proteinTargetFor(d, byDate.get(d)?.proteinTarget); // base from the day it was logged, raised for that day's type
+      const calT = d => calTargetFor(d);
 
       // Tiles: average per logged day for every metric; the active one is highlighted.
       const keyOf = { sugar: 'sugar', calories: 'calories', protein: 'protein', fat: 'fat', water: 'water' };
@@ -6651,6 +6839,7 @@ without prior written permission from the copyright owner.</pre>
         let sub = vals.length ? `${vals.length} day${vals.length === 1 ? '' : 's'} logged` : 'No data';
         if (vals.length && id === 'sugar') sub = `${vals.filter(v => v > m.target).length} of ${vals.length} over cap`;
         if (vals.length && id === 'water') sub = `${vals.filter(v => v >= m.target).length} of ${vals.length} on target`;
+        if (vals.length && id === 'calories') sub = `${days.filter(d => { const v = valueOf(d, 'calories'), t = calT(d); return v !== null && t && Math.abs(v / t - 1) <= 0.10; }).length} of ${vals.length} within 10% of target`;
         if (vals.length && id === 'protein') sub = `${days.filter(d => { const v = valueOf(d, 'protein'); return v !== null && v >= protTarget(d); }).length} of ${vals.length} on target`;
         const active = foodSummary.metric === id;
         const shown = avg === null ? '—' : (id === 'sugar' || id === 'fat' || id === 'protein' ? avg.toFixed(1) : Math.round(avg).toLocaleString());
@@ -6671,6 +6860,7 @@ without prior written permission from the copyright owner.</pre>
 
       const barColor = (v, d) => {
         if (v === null) return m.color;
+        if (foodSummary.metric === 'calories') { const t = calT(d); if (!t) return m.color; const r = v / t; return Math.abs(r - 1) <= 0.10 ? '#10b981' : r > 1.10 ? '#f43f5e' : '#f59e0b'; }
         if (foodSummary.metric === 'protein') return v >= protTarget(d) ? '#10b981' : '#fb7185';
         if (foodSummary.metric === 'sugar') return v > m.target ? '#f43f5e' : '#f59e0b';
         if (foodSummary.metric === 'water') return v >= m.target ? '#10b981' : '#38bdf8';
@@ -6680,7 +6870,10 @@ without prior written permission from the copyright owner.</pre>
 
       const datasets = [{ type: 'bar', label: m.label, data, backgroundColor: data.map((v, i) => barColor(v, days[i])), borderRadius: 4, maxBarThickness: 28 }];
       let caption = '';
-      if (m.target != null) {
+      if (foodSummary.metric === 'calories' && days.some(d => calT(d))) {
+        datasets.push({ type: 'line', label: 'Target', data: days.map(calT), borderColor: '#94a3b8', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5, stepped: true });
+        caption = "Dashed line is each day's own calorie target. Green bars landed within 10% of it, amber were under, red over. Badges: R rest, \u00bd half, D dumbbell, M maintenance.";
+      } else if (m.target != null) {
         datasets.push({ type: 'line', label: 'Target', data: foodSummary.metric === 'protein' ? days.map(protTarget) : Array(n).fill(m.target), borderColor: m.targetColor, borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5, stepped: foodSummary.metric === 'protein' ? 'middle' : false });
         caption = foodSummary.metric === 'sugar'
           ? `Dashed line is your ${fmtFood(m.target)} g daily limit. Red bars went over it.`
@@ -6729,7 +6922,20 @@ without prior written permission from the copyright owner.</pre>
           plugins: { legend: { display: false } },
           scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: n <= 7 ? 7 : 6 } } }
         }, 0),
-        plugins: [injPlugin]
+        plugins: [injPlugin, {
+          id: 'modeBadges', // v10.4: a small letter above bars on days that are not a standard day
+          afterDatasetsDraw(chart) {
+            if (!['calories', 'protein'].includes(foodSummary.metric)) return;
+            const meta = chart.getDatasetMeta(0), ctx = chart.ctx, a = chart.chartArea; ctx.save(); ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            meta.data.forEach((bar, i) => {
+              const b = modeBadgeOf(days[i]); if (!b || data[i] === null) return;
+              const y = Math.max(a.top + 8, bar.y - 9);
+              ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.arc(bar.x, y, 7, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(148,163,184,0.7)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#e2e8f0'; ctx.fillText(b, bar.x, y + 0.5);
+            });
+            ctx.restore();
+          }
+        }]
       });
     }
 
@@ -7144,7 +7350,7 @@ without prior written permission from the copyright owner.</pre>
         });
       }
       {
-        const tgt = d => { const t = food.get(d)?.proteinTarget; return isNum(t) && t > 0 ? t : proteinTarget(); };
+        const tgt = d => proteinTargetFor(d, food.get(d)?.proteinTarget);
         const has = d => isNum(food.get(d)?.protein);
         const pass = d => has(d) && food.get(d).protein >= tgt(d);
         // like water, today only counts once the target is already met
@@ -7175,7 +7381,8 @@ without prior written permission from the copyright owner.</pre>
         const exFor = d => daily.get(d)?.circuit || exercises; // each day is judged against its own routines
         const full = elapsed.filter(d => { const l = exFor(d); return l.length > 0 && l.every(e => doneMap(d)[e.id]); }).length;
         const partial = elapsed.filter(d => { const l = exFor(d); const k = l.filter(e => doneMap(d)[e.id]).length; return k > 0 && k < l.length; }).length;
-        const needed = weekDone ? SCORE_TARGETS.circuitDays : Math.max(1, Math.ceil(SCORE_TARGETS.circuitDays * pastDays / 7));
+        const needed0 = weekDone ? SCORE_TARGETS.circuitDays : Math.max(1, Math.ceil(SCORE_TARGETS.circuitDays * pastDays / 7));
+        const avail = elapsed.filter(d => !['rest', 'maintenance'].includes(dayModeOf(d))).length, needed = Math.max(1, Math.min(needed0, avail || 1)); // rest and maintenance days are never held against you
         items.push({
           id: 'circuit', label: 'Core & posture circuit', icon: 'fa-person-running', color: 'text-indigo-400', weight: 20,
           ratio: Math.min(1, (full + 0.5 * partial) / needed), value: `${full} full day${full === 1 ? '' : 's'}`,
@@ -7853,6 +8060,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         + cell('BMR', (() => { const b = getEffectiveBMR(); return b ? `${b.value.toLocaleString()} kcal` : dash; })(), (() => { const b = getEffectiveBMR(); return b ? (b.source === 'scan' ? (b.stale ? 'from an older scan' : 'from your latest scan') : b.source === 'katch' ? 'Katch-McArdle, from your 7-day median weight and body fat %' : 'estimated (Mifflin-St Jeor)') : 'add a scan, or sex and birth year'; })());
       const note = document.getElementById('profileNote');
       if (note) note.textContent = `${profile.name ? profile.name + ' \u00b7 ' : ''}AM weigh-in day: ${weighDayName()}`;
+      renderWeighDayPills();
     }
     const GOAL_HINTS = { cut: 'Maintenance minus your daily deficit, never below your BMR floor.', recomp: 'A smaller deficit (about 250 kcal) and a protein suggestion of 1.6 to 2.0 g/kg. Ask your doctor before changing your protein target.', maintenance: 'Eat at your daily maintenance (BMR x activity).', bulk: 'Maintenance plus about 250 kcal a day, a controlled surplus (roughly +200 to +300). Protein suggestion of 1.6 to 2.0 g/kg. Aim for about 0.25 to 0.5% of bodyweight gained per week. Weight and muscle gains show in green.' };
     function pickGoalMode(m, quiet) {
@@ -7876,7 +8084,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       document.getElementById('profileModal').classList.remove('hidden');
     }
     function closeProfileEdit() { document.getElementById('profileModal').classList.add('hidden'); }
-    function saveProfileEdit(ev) {
+    async function saveProfileEdit(ev) {
       ev.preventDefault();
       const bad = msg => { showToast(msg, 'warn'); return null; };
       const num = (id, lo, hi, label) => { const raw = document.getElementById(id).value; if (raw === '') return ''; const v = parseFloat(raw); return isFinite(v) && v >= lo && v <= hi ? v : bad(`${label} should be between ${lo} and ${hi}.`); };
@@ -7890,6 +8098,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const by = val('profBirthYear'); if (by !== '' && !(parseInt(by, 10) >= 1920 && parseInt(by, 10) <= new Date().getFullYear() - 10)) { showToast('Birth year should be between 1920 and ' + (new Date().getFullYear() - 10) + '.', 'warn'); return; }
       if (!!val('profPlanDate') !== !!val('profPlanDose')) { showToast('Set both the planned dose and the date, or neither.', 'warn'); return; }
       const prevMode = profile.goalMode;
+      { const nd = parseInt(val('profWeighDay'), 10); if (isFinite(nd) && nd !== weighDayIdx()) await stampLegacyFasted(weighDayIdx()); }
       profile = { ...profile, ...next, gateKg: val('profGateKg') === '' ? 0 : (parseFloat(val('profGateKg')) > 0 ? parseFloat(val('profGateKg')) : 0), name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'), nextAppt: val('profNextAppt'), apptNote: val('profApptNote').trim(),
         plannedDoseDate: val('profPlanDate'), plannedDose: val('profPlanDose'), weighDay: parseInt(val('profWeighDay'), 10), doctorNotes: val('profNotes').trim(),
         sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', nextApptTime: val('profNextApptTime'), prepList: val('profPrepList').trim(), bmiStd: val('profBmiStd') === 'who' ? 'who' : 'asian' };
