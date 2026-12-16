@@ -5,6 +5,18 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.5.0: audit fixes
+
+- **Every day type has an editable circuit.** The hidden "Dumbbell & RDL" row is gone. Dumbbell days now show real routines (a starter **Dumbbell RDL** row, 3 sets, 10-12 reps) beside your core routines, and every row can be edited. Turn on **Edit** on the Daily tab and each row has move up, move down, edit (pencil) and delete (bin). **+ Add routine** works the same on a Dumbbell day. Routines now carry **sets, reps and weight** fields as well as name and target.
+- **Separate defaults.** **Use as default for Dumbbell days** (shown while the Dumbbell type is selected) saves a Dumbbell template only. Daily, Half and Maint. share the Daily template (Half runs it at half reps) and Rest has no circuit, so none of them are changed. Past days you already logged keep their own routines. Edits you make on one date are saved to that date straight away.
+- **No weekday names on the home scale.** The Weight Trend subtitle, the weight history header, the Fast Log header and the weekly check-in card no longer say "Tuesday". Your weigh-in day setting still schedules the weekly prompts.
+- **Fasted AM is on for every date.** Changing the date in the weight form (Dashboard or Protocol tab) always starts with the pill on. Tap it off for a non-fasted reading. Saved entries keep their own flag, and older entries with no flag count as fasted.
+- **Steps and distance.**
+  - **Daily tab:** a live progress bar under the steps box, for example "6,157 / 8,000 steps (77%) - 5.40 km", with an estimate of kcal burned from steps (ankle weights included) and the calorie target for that day. The bar turns green at your goal.
+  - **Dashboard:** a **Steps & Distance Trend** card with 7D, 14D, 30D and All. Bars are steps (green when you hit your goal), a dashed line is your goal, and the line on the right-hand axis is km. Tap a point to see the date, steps with % of goal, and km.
+  - **Today at a Glance:** a new steps and distance row with a mini bar. Tap it to jump to the steps section on the Daily tab.
+  - The target, chart and tile update as soon as you save steps. Your calorie budget already uses the steps for each date.
+
 ## What's new in v10.4.1: weigh-in day
 
 - **Weigh-in day selector.** Settings, Profile and goals now has a 7-pill **Weekly fasted weigh-in day** (Sun to Sat, default Tuesday). It drives the weigh-in prompts, the check-in card, the week-strip star and the scorecard, so a moved appointment needs no code change. (The setting is stored as the existing `weighDay` in your profile.)

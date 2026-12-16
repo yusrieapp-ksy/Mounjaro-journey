@@ -10,7 +10,7 @@
  * User data lives in IndexedDB / localStorage, never in these caches, so updating the app can't touch it.
  * Bump VERSION when you change this file or the pre-cache lists.
  */
-const VERSION = 'v10.4.1';
+const VERSION = 'v10.5.0';
 const SHELL_CACHE = `vmt-shell-${VERSION}`;
 const RUNTIME_CACHE = 'vmt-runtime';
 
