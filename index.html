@@ -259,7 +259,7 @@ without prior written permission from the copyright owner.
     html.light .bg-slate-700, html.light .bg-slate-700\/80, html.light .hover\:bg-slate-700:hover { background-color: #e2e8f0; }
     html.light .bg-slate-600 { background-color: #cbd5e1; }
     html.light .bg-slate-950 > .bg-slate-800 { background-color: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14); }
-    html.light #settingsDrawer, html.light #onboardingModal, html.light #addMedModal, html.light #exerciseModal, html.light #targetModal, html.light #foodEditModal, html.light #sizeDrawer, html.light #comboModal, html.light #profileModal { background-color: rgba(15, 23, 42, 0.45); }
+    html.light #settingsDrawer, html.light #onboardingModal, html.light #addMedModal, html.light #exerciseModal, html.light #targetModal, html.light #foodEditModal, html.light #sizeDrawer, html.light #comboModal, html.light #profileModal, html.light #clinicModal { background-color: rgba(15, 23, 42, 0.45); }
     html.light .drawer-panel { background-color: #f8fafc; }
     html.light .border-slate-700, html.light .border-slate-700\/80 { border-color: #cbd5e1; }
     html.light .border-slate-800, html.light .border-slate-800\/80, html.light .divide-slate-800 > * { border-color: #e2e8f0; }
@@ -892,6 +892,16 @@ without prior written permission from the copyright owner.
               Save Injection Shot Entry
             </button>
           </form>
+        </div>
+
+        <!-- v10.6: Clinic & Follow-Up (moved here from Settings, Profile & goals) -->
+        <div id="mjClinicCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div id="mjClinicPrompt" class="hidden"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-calendar-check text-cyan-400"></i> Clinic &amp; Follow-Up</h3>
+            <button type="button" onclick="openClinicSheet()" class="text-xs font-semibold text-cyan-300 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 touch-target">Edit</button>
+          </div>
+          <div id="mjClinicBody" role="button" tabindex="0" onclick="openClinicSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClinicSheet();}" class="space-y-1.5 cursor-pointer"></div>
         </div>
 
         <!-- Active Pharmacokinetic Estimated Level Chart -->
@@ -1886,6 +1896,34 @@ without prior written permission from the copyright owner.</pre>
     </form>
   </div>
 
+  <div id="clinicModal" class="sheet-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-end justify-center" onclick="if(event.target===this)closeClinicSheet()">
+    <form onsubmit="saveClinicSheet(event)" class="glass-card p-5 border border-slate-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Clinic &amp; Follow-Up</h2>
+        <button type="button" onclick="closeClinicSheet()" aria-label="Close" class="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800"><i class="fa-solid fa-xmark text-sm"></i></button>
+      </div>
+      <div class="text-[11px] font-semibold text-slate-300">Appointment</div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label for="clinNextAppt" class="text-[11px] text-slate-400 block mb-1">Next appointment</label><input type="date" id="clinNextAppt" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+        <div><label for="clinNextApptTime" class="text-[11px] text-slate-400 block mb-1">Appointment time</label><input type="time" id="clinNextApptTime" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+      </div>
+      <div><label for="clinApptNote" class="text-[11px] text-slate-400 block mb-1">Appointment note</label><input type="text" maxlength="60" id="clinApptNote" placeholder="e.g. Dose review" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+      <div class="flex items-center justify-between gap-2"><p class="text-[10px] text-slate-500">Drives the Dashboard countdown and the pre-scan checklist.</p><button type="button" onclick="clearClinicAppt()" class="text-[11px] text-rose-400 flex-none">Clear</button></div>
+      <div id="clinPlanWrap" class="space-y-2">
+        <div class="text-[11px] font-semibold text-slate-300 pt-1">Titration / dose plan</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label for="clinPlanDate" class="text-[11px] text-slate-400 block mb-1">Planned dose change on</label><input type="date" id="clinPlanDate" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+          <div><label for="clinPlanDose" class="text-[11px] text-slate-400 block mb-1">Planned new dose</label><select id="clinPlanDose" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="">None</option><option value="2.5">2.5 mg</option><option value="5">5 mg</option><option value="7.5">7.5 mg</option><option value="10">10 mg</option><option value="12.5">12.5 mg</option><option value="15">15 mg</option></select></div>
+        </div>
+        <div class="flex items-center justify-between gap-2"><p class="text-[10px] text-slate-500">Used in the level curve. Set both, or neither.</p><button type="button" onclick="clearClinicPlan()" class="text-[11px] text-rose-400 flex-none">Clear plan</button></div>
+      </div>
+      <div class="text-[11px] font-semibold text-slate-300 pt-1">Notes for your doctor</div>
+      <textarea id="clinNotes" rows="3" maxlength="400" placeholder="Questions, symptoms, things to raise" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></textarea>
+      <p class="text-[10px] text-slate-500">Included in the doctor summary.</p>
+      <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-3 rounded-xl shadow-lg shadow-cyan-600/30">Save</button>
+    </form>
+  </div>
+
   <div id="profileModal" class="sheet-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-end justify-center">
     <form onsubmit="saveProfileEdit(event)" class="glass-card p-5 border border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
@@ -1924,16 +1962,12 @@ without prior written permission from the copyright owner.</pre>
       <div class="grid grid-cols-2 gap-2"><div class="col-span-2"><label for="profGateKg" class="text-[11px] text-slate-400 block mb-1">Stage 1 gate weight (kg, blank turns off)</label><input type="number" step="0.1" inputmode="decimal" id="profGateKg" placeholder="e.g. 80.0 (creatine resume gate)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div></div>
       <div class="grid grid-cols-2 gap-2"><div><label for="profTargetWaist" class="text-[11px] text-slate-400 block mb-1">Target waist (cm, navel)</label><input type="number" step="0.1" inputmode="decimal" id="profTargetWaist" placeholder="e.g. 100" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Projected from your scans.</p></div><div><label for="profTargetBf" class="text-[11px] text-slate-400 block mb-1">Target body fat (%)</label><input type="number" step="0.1" inputmode="decimal" id="profTargetBf" placeholder="e.g. 25" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Projected from your scans.</p></div></div>
       <div class="text-[11px] font-semibold text-slate-300 pt-1">Clinic</div>
-      <div class="grid grid-cols-2 gap-2"><div><label for="profNextAppt" class="text-[11px] text-slate-400 block mb-1">Next appointment</label><input type="date"  id="profNextAppt" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Countdown on the Dashboard.</p></div><div><label for="profApptNote" class="text-[11px] text-slate-400 block mb-1">Appointment note</label><input type="text" maxlength="60" id="profApptNote" placeholder="e.g. Dose review" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div><div><label for="profPlanDate" class="text-[11px] text-slate-400 block mb-1">Planned dose change on</label><input type="date"  id="profPlanDate" placeholder="" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Used in the level curve.</p></div><div><label for="profPlanDose" class="text-[11px] text-slate-400 block mb-1">Planned new dose</label><select id="profPlanDose" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="">None</option><option value="2.5">2.5 mg</option><option value="5">5 mg</option><option value="7.5">7.5 mg</option><option value="10">10 mg</option><option value="12.5">12.5 mg</option><option value="15">15 mg</option></select></div></div>
+      <button type="button" onclick="openClinicFromSettings()" class="w-full flex items-center justify-between gap-2 text-left bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-cyan-300"><span>Manage appointments, dose plan &amp; doctor notes in Protocol</span><i class="fa-solid fa-arrow-right text-[10px]"></i></button>
       <div class="grid grid-cols-1 gap-2">
-        <div><label for="profNextApptTime" class="text-[11px] text-slate-400 block mb-1">Appointment time</label><input type="time" id="profNextApptTime" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><p class="text-[10px] text-slate-500 mt-1">Times your last meal and water in the pre-scan checklist.</p></div>
         <div><label for="profPrepList" class="text-[11px] text-slate-400 block mb-1">Pre-scan checklist</label><textarea id="profPrepList" rows="3" maxlength="400" placeholder="One item per line. Leave blank for the default list." class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></textarea><p class="text-[10px] text-slate-500 mt-1">Appears on the Dashboard in the 24 hours before your appointment.</p></div>
       </div>
       <div class="text-[11px] font-semibold text-slate-300 pt-1">Habits</div>
       <div><label for="profWeighDay" class="text-[11px] text-slate-400 block mb-1">AM weigh-in day</label><select id="profWeighDay" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select><p class="text-[10px] text-slate-500 mt-1">Labels, reminders in the weekly scorecard and the next weigh-in date.</p></div>
-      <div class="text-[11px] font-semibold text-slate-300 pt-1">Notes for your doctor</div>
-      <textarea id="profNotes" rows="3" maxlength="400" placeholder="Questions, symptoms, things to raise" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></textarea>
-      <p class="text-[10px] text-slate-500">Included in the doctor summary.</p>
       <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-3 rounded-xl shadow-lg shadow-cyan-600/30">Save profile</button>
     </form>
   </div>
@@ -2326,8 +2360,6 @@ without prior written permission from the copyright owner.</pre>
         const b = document.getElementById(`themeBtn-${m}`);
         if (b) b.className = `flex-1 py-1.5 rounded-md ${prefs.theme === m ? 'bg-slate-800 text-cyan-400' : 'text-slate-400'}`;
       });
-      const icon = document.getElementById('themeQuickIcon');
-      if (icon) icon.className = `fa-solid ${light ? 'fa-moon' : 'fa-sun'} text-base`;
     }
     function setTheme(mode) {
       playSfx('click');
@@ -2608,7 +2640,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.5.0';
+    const APP_VERSION = '10.6.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -3859,6 +3891,7 @@ without prior written permission from the copyright owner.</pre>
        ========================================================================== */
     // Put a tab back the way it opens fresh: first sub-page, edit modes off, panels closed.
     function resetTabView(tabId) {
+      if (tabId === 'tab-mounjaro') mjPostShotPrompt = false;
       if (tabId === 'tab-visbody' && document.getElementById('visPage-1')) { setVisbodyView('report', true); switchVisbodySubTab(1, true); }
       if (tabId === 'tab-food') { switchFoodSubTab('intake', true); switchFoodMode('add', true); }
       if (tabId === 'tab-dailylog' && exerciseEditMode) { exerciseEditMode = false; renderExerciseChecklist(currentExerciseTicks()); }
@@ -4948,6 +4981,7 @@ without prior written permission from the copyright owner.</pre>
       renderMjHistoryList();
       renderMjActiveLevelChart();
       renderMjArchiveMode();
+      renderClinicCard();
     }
 
     function mjLastUsed(siteId) {
@@ -4997,6 +5031,7 @@ without prior written permission from the copyright owner.</pre>
       const appetite = parseInt(document.getElementById('mjAppetite').value);
       const notes = document.getElementById('mjNotes').value;
 
+      const wasEdit = !!appState.currentMjEditId;
       const shot = {
         id: appState.currentMjEditId || `mj_${Date.now()}`,
         dateTime,
@@ -5019,6 +5054,7 @@ without prior written permission from the copyright owner.</pre>
       await loadAllData();
       if (doseChanged) setTimeout(() => offerBackup('Dose change logged'), 700);
       resetMjForm();
+      if (!wasEdit) mjPostShotPrompt = true; // shows the "Update next appointment" prompt when the visit is past or within 3 days
       renderMounjaroView();
     }
 
@@ -8147,14 +8183,68 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       });
       document.getElementById('goalModeHint').textContent = GOAL_HINTS[m] || '';
     }
+    /* ---- v10.6: Clinic & Follow-Up lives in the Protocol tab ---- */
+    let mjPostShotPrompt = false;
+    const CLIN_FMT = d => `${shortDate(d)} ${String(d).slice(0, 4)}`;
+    const CLIN_TIME_OK = t => /^\d{2}:\d{2}$/.test(t || '');
+    function clinRel(d) { return d === 0 ? 'today' : d === 1 ? 'tomorrow' : d > 1 ? `in ${d} days` : d === -1 ? 'yesterday' : `${-d} days ago`; }
+    function renderClinicCard() {
+      const body = $id('mjClinicBody'); if (!body) return;
+      const p = profile || {}, rows = [];
+      if (p.nextAppt) {
+        const d = daysUntil(p.nextAppt), past = d < 0, soon = d >= 0 && d <= 1;
+        const badge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${past ? 'border-amber-800/60 text-amber-400 bg-amber-950/60' : soon ? 'border-cyan-800/60 text-cyan-300 bg-cyan-950/60' : 'border-slate-700 text-slate-300'}">${esc(clinRel(d))}</span>`;
+        rows.push(`<div class="flex items-center justify-between gap-2"><span class="text-xs text-white font-semibold">${esc(CLIN_FMT(p.nextAppt))}${CLIN_TIME_OK(p.nextApptTime) ? ' \u00b7 ' + esc(p.nextApptTime) : ''}</span>${badge}</div>`);
+        if (p.apptNote) rows.push(`<div class="text-[11px] text-slate-400">${esc(p.apptNote)}</div>`);
+      }
+      if (p.plannedDoseDate) rows.push(`<div class="text-[11px] text-slate-300"><i class="fa-solid fa-arrow-trend-up text-emerald-400 mr-1.5"></i>Planned: ${p.plannedDose ? esc(p.plannedDose) + ' mg' : 'dose not set'} on ${esc(CLIN_FMT(p.plannedDoseDate))}</div>`);
+      const notes = (p.doctorNotes || '').split('\n').map(x => x.trim()).filter(Boolean);
+      if (notes.length) rows.push(`<div class="text-[11px] text-slate-300 truncate"><i class="fa-solid fa-note-sticky text-cyan-400 mr-1.5"></i>Notes for doctor: ${notes.length} line${notes.length > 1 ? 's' : ''} <span class="text-slate-500">\u00b7 ${esc(notes[0])}</span></div>`);
+      body.innerHTML = rows.length ? rows.join('') : '<div class="text-[11px] text-slate-400">No appointment set. Tap to add your next visit, a dose plan or notes for your doctor.</div>';
+      const pr = $id('mjClinicPrompt'); if (!pr) return;
+      const d = p.nextAppt ? daysUntil(p.nextAppt) : null;
+      const show = mjPostShotPrompt && d !== null && d <= 3;
+      pr.classList.toggle('hidden', !show);
+      pr.innerHTML = show ? `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-cyan-800/60 bg-cyan-950/30"><button type="button" onclick="openClinicSheet()" class="flex-1 text-left text-xs font-semibold text-cyan-300"><i class="fa-solid fa-calendar-plus mr-2"></i>Update next appointment</button><button type="button" onclick="dismissClinicPrompt()" aria-label="Dismiss" class="p-1.5 text-slate-400"><i class="fa-solid fa-xmark text-xs"></i></button></div>` : '';
+    }
+    function dismissClinicPrompt() { mjPostShotPrompt = false; renderClinicCard(); }
+    function openClinicSheet() {
+      playSfx('click');
+      const set = (id, v) => { $id(id).value = v === undefined || v === null ? '' : v; };
+      set('clinNextAppt', profile.nextAppt); set('clinNextApptTime', profile.nextApptTime); set('clinApptNote', profile.apptNote);
+      set('clinPlanDate', profile.plannedDoseDate); set('clinPlanDose', profile.plannedDose); set('clinNotes', profile.doctorNotes);
+      $id('clinPlanWrap').classList.toggle('hidden', getPhaseState().phase === 'maintenance'); // no new doses after the final shot
+      $id('clinicModal').classList.remove('hidden');
+    }
+    function closeClinicSheet() { $id('clinicModal').classList.add('hidden'); }
+    function clearClinicPlan() { $id('clinPlanDate').value = ''; $id('clinPlanDose').value = ''; }
+    function clearClinicAppt() { $id('clinNextAppt').value = ''; $id('clinNextApptTime').value = ''; $id('clinApptNote').value = ''; }
+    function saveClinicSheet(ev) {
+      ev.preventDefault();
+      const v = id => $id(id).value;
+      if (v('clinNextApptTime') && !v('clinNextAppt')) { showToast('Add the appointment date for that time, or clear the time.', 'warn'); return; }
+      if (!!v('clinPlanDate') !== !!v('clinPlanDose')) { showToast('Set both the planned dose and the date, or neither.', 'warn'); return; }
+      profile = { ...profile, nextAppt: v('clinNextAppt'), nextApptTime: v('clinNextApptTime'), apptNote: v('clinApptNote').trim(),
+        plannedDoseDate: v('clinPlanDate'), plannedDose: v('clinPlanDose'), doctorNotes: v('clinNotes').trim() };
+      LS.set('vmt_profile', profile);
+      mjPostShotPrompt = false;
+      playSfx('chime'); closeClinicSheet();
+      renderClinicCard(); renderApptChip(); renderMjActiveLevelChart();
+      if (typeof renderProfileSummary === 'function') renderProfileSummary();
+      showToast('Clinic details saved');
+    }
+    function openClinicFromSettings() {
+      closeProfileEdit(); switchTab('tab-mounjaro');
+      setTimeout(() => { const c = $id('mjClinicCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    }
+
     function openProfileEdit() {
       toggleSettingsDrawer(false);
       const set = (id, v) => { document.getElementById(id).value = v === undefined || v === null ? '' : v; };
       set('profName', profile.name); set('profHeight', profile.height); set('profStartWeight', profile.startWeight); set('profTargetWeight', profile.targetWeight); set('profGateKg', profile.gateKg === undefined ? 80 : (profile.gateKg || ''));
       set('profStartDate', profile.startDate); set('profTargetDate', profile.targetDate); set('profTargetWaist', profile.targetWaist); set('profTargetBf', profile.targetBf);
-      set('profNextAppt', profile.nextAppt); set('profApptNote', profile.apptNote); set('profPlanDate', profile.plannedDoseDate); set('profPlanDose', profile.plannedDose);
-      set('profWeighDay', isFinite(Number(profile.weighDay)) ? Number(profile.weighDay) : 2); set('profNotes', profile.doctorNotes);
-      set('profBmiStd', profile.bmiStd === 'who' ? 'who' : 'asian'); set('profSex', profile.sex); set('profBirthYear', profile.birthYear); set('profNextApptTime', profile.nextApptTime); set('profPrepList', profile.prepList);
+            set('profWeighDay', isFinite(Number(profile.weighDay)) ? Number(profile.weighDay) : 2);
+      set('profBmiStd', profile.bmiStd === 'who' ? 'who' : 'asian'); set('profSex', profile.sex); set('profBirthYear', profile.birthYear); set('profPrepList', profile.prepList);
       pickGoalMode(goalMode(), true); { const a = profileAge(); document.getElementById('profAgeNote').textContent = a ? `Age ${a}` : 'Age is worked out for you.'; }
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -8171,11 +8261,10 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const val = id => document.getElementById(id).value;
       if (val('profTargetDate') && val('profTargetDate') <= localDateStr()) { showToast('The target date must be in the future.', 'warn'); return; }
       const by = val('profBirthYear'); if (by !== '' && !(parseInt(by, 10) >= 1920 && parseInt(by, 10) <= new Date().getFullYear() - 10)) { showToast('Birth year should be between 1920 and ' + (new Date().getFullYear() - 10) + '.', 'warn'); return; }
-      if (!!val('profPlanDate') !== !!val('profPlanDose')) { showToast('Set both the planned dose and the date, or neither.', 'warn'); return; }
       const prevMode = profile.goalMode;
-      profile = { ...profile, ...next, gateKg: val('profGateKg') === '' ? 0 : (parseFloat(val('profGateKg')) > 0 ? parseFloat(val('profGateKg')) : 0), name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'), nextAppt: val('profNextAppt'), apptNote: val('profApptNote').trim(),
-        plannedDoseDate: val('profPlanDate'), plannedDose: val('profPlanDose'), weighDay: parseInt(val('profWeighDay'), 10), doctorNotes: val('profNotes').trim(),
-        sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', nextApptTime: val('profNextApptTime'), prepList: val('profPrepList').trim(), bmiStd: val('profBmiStd') === 'who' ? 'who' : 'asian' };
+      profile = { ...profile, ...next, gateKg: val('profGateKg') === '' ? 0 : (parseFloat(val('profGateKg')) > 0 ? parseFloat(val('profGateKg')) : 0), name: val('profName').trim(), startDate: val('profStartDate'), targetDate: val('profTargetDate'),
+        weighDay: parseInt(val('profWeighDay'), 10),
+        sex: val('profSex'), birthYear: by === '' ? '' : parseInt(by, 10), goalMode: val('profGoalMode') || 'cut', prepList: val('profPrepList').trim(), bmiStd: val('profBmiStd') === 'who' ? 'who' : 'asian' };
       if (profile.goalMode !== (prevMode)) { delete prefs.protHide; LS.set('vmt_prefs', prefs); }
       LS.set('vmt_profile', profile);
       playSfx('chime'); closeProfileEdit(); applyProfileAndPrefs(); renderActiveTab(); showToast('Profile saved');

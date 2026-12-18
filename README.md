@@ -5,6 +5,15 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.6.0: clinic controls move to Protocol
+
+- **Clinic & Follow-Up card** on the Protocol tab, under the shot form. It shows the next appointment (date, time and a countdown badge), the appointment note, the planned dose change (only when a date is set) and a one-line summary of your notes for the doctor. Tap the card or **Edit** to change anything.
+- **Edit sheet.** Appointment date, time and note, planned dose change date and dose, and notes for your doctor, all in one bottom sheet. **Save** applies at once, with no need to touch Save profile. **Clear plan** and **Clear** (appointment) reset those groups. The dose plan is hidden after the final Mounjaro shot.
+- **Post-shot prompt.** After you log a new shot (not an edit), an **Update next appointment** banner appears on the card if the saved appointment is in the past or within 3 days.
+- **Settings, Profile and goals** no longer has the appointment, time, note, planned dose or doctor-notes fields. A **Manage appointments, dose plan & doctor notes in Protocol** link jumps to the card. Pre-scan checklist and AM weigh-in day stay.
+- **Nothing is migrated.** The same profile keys are used (`nextAppt`, `nextApptTime`, `apptNote`, `plannedDoseDate`, `plannedDose`, `doctorNotes`), so the Dashboard countdown, pre-scan card, level curve and doctor summary read exactly as before.
+- **Service worker v10.6.0.** The install now fails (and retries later) if `index.html` itself can't be cached, and background cache writes are kept alive until they finish. Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.5.0: audit fixes
 
 - **Every day type has an editable circuit.** The hidden "Dumbbell & RDL" row is gone. Dumbbell days now show real routines (a starter **Dumbbell RDL** row, 3 sets, 10-12 reps) beside your core routines, and every row can be edited. Turn on **Edit** on the Daily tab and each row has move up, move down, edit (pencil) and delete (bin). **+ Add routine** works the same on a Dumbbell day. Routines now carry **sets, reps and weight** fields as well as name and target.
@@ -21,7 +30,7 @@ Everything you enter stays on your device (IndexedDB and localStorage). Nothing 
 
 - **Weigh-in day selector.** Settings, Profile and goals now has a 7-pill **Weekly fasted weigh-in day** (Sun to Sat, default Tuesday). It drives the weigh-in prompts, the check-in card, the week-strip star and the scorecard, so a moved appointment needs no code change. (The setting is stored as the existing `weighDay` in your profile.)
 - **Fasted AM flag per entry.** Next to the morning weight box (Protocol tab Fast Log and the Dashboard **+ Weight** form) there is a **Fasted AM** pill. It defaults to on when the date is your weigh-in day and off otherwise. Switch it on for a one-off checkup on another day, and it shows "(one-off)". Each weight is saved with `isFastedWeighIn`.
-- **History is protected.** Weights saved before this version have no flag, so they count as fasted when they fall on your weigh-in day. Before you change the weigh-in day, the app stamps those older weights with their own flag, so changing the day never relabels your history.
+- **History is protected.** Weights saved before this version have no flag, so they count as fasted when they fall on your weigh-in day. Before you change the weigh-in day, the app stamps those older weights with their own flag, so changing the day never relabels your history. *(Superseded in v10.5.0: an entry with no `isFastedWeighIn` flag now counts as fasted whatever its day, so the app no longer stamps old entries when you change the day.)*
 - **Fix a past entry.** In the AM weight history table, tap the small **Fasted** or **Other** tag next to a weight to flip it.
 - **Graphs.** On the Dashboard weight trend and the Body Comp weight chart, fasted weigh-ins are solid accent dots and other morning weights are hollow grey dots, with a small legend under the Dashboard chart.
 - **Fewer repeat nags.** If a fasted weigh-in is already logged this week (for example a Friday checkup), the Tuesday prompt no longer shows.
@@ -168,7 +177,7 @@ Everything you enter stays on your device (IndexedDB and localStorage). Nothing 
 ## What's new in v8.9
 
 **Data safety**
-- **Data safety card (Settings):** a storage status pill (iOS Storage Protected or Standard), total data size, last backup date and time, and a **Backup Now** button. Backup Now uses the iPhone share sheet (Save to Files) and then shows what was exported, for example "Exported: 12 scans, 40 weights, 90 food days, 6 injections". Backup files are named `VMT-PRIVATE-backup_DATE_TIME.json`.
+- **Data safety card (Settings):** a storage status pill (iOS Storage Protected or Standard), total data size, last backup date and time, and a **Backup Now** button. Backup Now uses the iPhone share sheet (Save to Files) and then shows what was exported, for example "Exported: 12 scans, 40 weights, 90 food days, 6 injections". Backup files are named `VMT-PRIVATE-backup_DATE_TIME.json` (renamed `MORPHX-PRIVATE-backup_...json` in v10.0; older files still restore).
 - **Smarter reminders:** a one-tap backup offer after a Visbody PDF import, your weekly weigh-in (on your chosen weigh-in day) and a Mounjaro dose change, unless you backed up in the last 24 hours. If no backup has been exported for 7 days, a banner and an amber dot on the settings button return every 24 hours until you export. The app can only remind you while it is open.
 - **Check / Import Backup:** the file is inspected before anything changes. It shows the counts, date range, an integrity check and how many records are new, the same or different compared with this phone. Choose **Close (inspect only)**, **Merge new records** (adds only what is missing, your phone's version wins on clashes) or **Replace everything** (asks twice). New backups carry the app version, record counts, every setting and a checksum. A passcode is never included.
 - **3 rollback snapshots:** a compressed snapshot is saved automatically before every import, an erase and the first launch after an app update. **Restore previous snapshot (Undo)** lists them with timestamps.
@@ -272,7 +281,7 @@ Everything you enter stays on your device (IndexedDB and localStorage). Nothing 
 | --- | --- |
 | `index.html` | The whole app |
 | `manifest.webmanifest` | Name, colours and icons for installing |
-| `sw.js` | Offline support (service worker). Version `v10.0.0` |
+| `sw.js` | Offline support (service worker). Version `v10.6.0` |
 | `apple-touch-icon-v3.png`, `apple-touch-icon-167-v3.png`, `apple-touch-icon-152-v3.png` | The icon iOS uses for Add to Home Screen (the `-v2` files can be deleted) |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon-32.png`, `icon.svg` | Manifest, browser tab and source artwork |
 
@@ -300,7 +309,7 @@ The app uses relative paths throughout, so it works from that sub-folder URL wit
 The app ships with **no data at all**: no sample scans, no sample weights, no name or goal weights. On first open it shows the onboarding screen (every field optional), then an empty dashboard.
 
 - **Visbody scans:** Visbody tab, **Add a Visbody Scan**. Date plus the five core numbers are required; everything else is optional. Saving a scan on an existing date replaces it. The trash icon next to the date picker deletes the selected scan.
-- **AM weights:** Mounjaro tab, **Fast Log**. The trash icon in the dashboard table deletes an entry.
+- **AM weights:** Protocol tab, **Fast Log**. The trash icon in the dashboard table deletes an entry.
 - **Start over any time:** Settings, **Erase All Data** (asks twice). It clears every record, your profile, preferences and custom medications on that device.
 
 > **Storage is per web address.** Data lives in the browser for the exact URL it was opened at. A brand-new GitHub Pages URL always starts empty. If you open the same URL you tested on before, or you used an older version of this app there, tap **Erase All Data** once first.
@@ -327,6 +336,6 @@ If you ever want it fully self-contained, download those three libraries into th
 - The Virtual Advisor briefings, diagnostics and weekly scorecard are built from your own logged entries. With no data they show a prompt instead of numbers. They are informational only and are not medical advice.
 - The default medication checklist and starting circuit are defined in `index.html` as `DEFAULT_MEDS` and `DEFAULT_EXERCISES`. Add your own medications with **+ Custom Med**. On the Daily tab the circuit is editable **per day**: **Edit** renames or removes a routine, **+ Add routine** creates one, and **Reset this day to default** goes back to the default list, all for the selected date only. Use **Use as default for new days** to change the list future days start from.
 - **Visbody targets and remarks:** tap any tile on the Visbody tab to set a target, which direction is better, and a short remark. Visceral level (9), muscle (protect lean mass) and your onboarding target weight are the only defaults.
-- **Size predictor** (shirt icon, top right): Asian sizing for T-shirts, shirt collar, pants and jeans from your latest Visbody numbers, with the next size milestone, centimetres to go and an ETA from your recent trend. Pick a fit (Fitted / Regular / Relaxed), and **calibrate** it by typing the pants, jeans and T-shirt size you wear today.
+- **Size predictor** (now the Fit Planner: the shirt button on the **Visbody** tab, moved there in v9.0): Asian sizing for T-shirts, shirt collar, pants and jeans from your latest Visbody numbers, with the next size milestone, centimetres to go and an ETA from your recent trend. Pick a fit (Fitted / Regular / Relaxed), and **calibrate** it by typing the pants, jeans and T-shirt size you wear today.
 - **Food log:** add each meal or snack as you go (calories, protein, fat, sugar) and the day total builds up, like water. Or switch to **Enter day total** to type the whole day at once. Chips under the form re-add your usual items in one tap.
-- **Home-screen icon:** the artwork is `icon.svg`. iOS keeps an old icon until the app is removed, so delete the home-screen app and add it again after an icon change. The icon files carry `-v2` in their names so Safari fetches fresh copies. If you ever change the artwork again, bump the suffix to `-v3` in `index.html`, `sw.js` and the file names.
+- **Home-screen icon:** the artwork is `icon.svg`. iOS keeps an old icon until the app is removed, so delete the home-screen app and add it again after an icon change. The icon files carry `-v3` in their names so Safari fetches fresh copies. If you ever change the artwork again, bump the suffix to `-v4` in `index.html`, `sw.js` and the file names.

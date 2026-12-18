@@ -10,7 +10,7 @@
  * User data lives in IndexedDB / localStorage, never in these caches, so updating the app can't touch it.
  * Bump VERSION when you change this file or the pre-cache lists.
  */
-const VERSION = 'v10.5.0';
+const VERSION = 'v10.6.0';
 const SHELL_CACHE = `vmt-shell-${VERSION}`;
 const RUNTIME_CACHE = 'vmt-runtime';
 
@@ -43,7 +43,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
     // One missing file must not stop the whole install (addAll rejects if any single file 404s)
-    await Promise.allSettled(SHELL_ASSETS.map(u => shell.add(u)));
+    const shellResults = await Promise.allSettled(SHELL_ASSETS.map(u => shell.add(u)));
+    // The page itself is required; icons are best effort. A failed install is retried at the next update check.
+    if (shellResults[0].status !== 'fulfilled' || shellResults[1].status !== 'fulfilled') throw new Error('shell not cached');
 
     const runtime = await caches.open(RUNTIME_CACHE);
     await Promise.allSettled(CDN_ASSETS.map(async ({ url, cors }) => {
@@ -74,13 +76,14 @@ function withTimeout(promise, ms) {
   });
 }
 
-async function staleWhileRevalidate(request, cacheName) {
+async function staleWhileRevalidate(event, request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   const refresh = fetch(request).then(res => {
     if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
     return res;
   }).catch(() => null);
+  event.waitUntil(refresh);
   return cached || (await refresh) || Response.error();
 }
 
@@ -94,7 +97,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const res = await withTimeout(fetch(request), 3500);
-        if (res.ok) (await caches.open(SHELL_CACHE)).put('./index.html', res.clone());
+        if (res.ok) { const copy = res.clone(); event.waitUntil(caches.open(SHELL_CACHE).then(c => c.put('./index.html', copy))); }
         return res;
       } catch (err) {
         return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
@@ -104,12 +107,12 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
+    event.respondWith(staleWhileRevalidate(event, request, SHELL_CACHE));
     return;
   }
 
   // CDN libraries and font files
   if (/(^|\.)(cdn\.tailwindcss\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(url.hostname)) {
-    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
+    event.respondWith(staleWhileRevalidate(event, request, RUNTIME_CACHE));
   }
 });
