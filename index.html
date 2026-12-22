@@ -1910,7 +1910,10 @@ without prior written permission from the copyright owner.</pre>
       <div><label for="clinApptNote" class="text-[11px] text-slate-400 block mb-1">Appointment note</label><input type="text" maxlength="60" id="clinApptNote" placeholder="e.g. Dose review" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
       <div class="flex items-center justify-between gap-2"><p class="text-[10px] text-slate-500">Drives the Dashboard countdown and the pre-scan checklist.</p><button type="button" onclick="clearClinicAppt()" class="text-[11px] text-rose-400 flex-none">Clear</button></div>
       <div id="clinPlanWrap" class="space-y-2">
-        <div class="text-[11px] font-semibold text-slate-300 pt-1">Titration / dose plan</div>
+        <div class="text-[11px] font-semibold text-slate-300 pt-1">Next injection &amp; dose plan</div>
+        <label class="flex items-center gap-2 text-xs text-white"><input type="checkbox" id="clinSyncDose" class="accent-cyan-500 w-4 h-4"> Sync next dose date with next visit</label>
+        <div><label for="clinDoseOverride" class="text-[11px] text-slate-400 block mb-1">Next dose date (optional, overrides the above)</label><input type="date" id="clinDoseOverride" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+        <p id="clinDoseHint" class="text-[10px] text-slate-500">Normally 7 days after your last shot. Used by the Dash coach card and the level curve.</p>
         <div class="grid grid-cols-2 gap-2">
           <div><label for="clinPlanDate" class="text-[11px] text-slate-400 block mb-1">Planned dose change on</label><input type="date" id="clinPlanDate" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
           <div><label for="clinPlanDose" class="text-[11px] text-slate-400 block mb-1">Planned new dose</label><select id="clinPlanDose" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"><option value="">None</option><option value="2.5">2.5 mg</option><option value="5">5 mg</option><option value="7.5">7.5 mg</option><option value="10">10 mg</option><option value="12.5">12.5 mg</option><option value="15">15 mg</option></select></div>
@@ -2311,7 +2314,7 @@ without prior written permission from the copyright owner.</pre>
     };
 
     /* ---- Profile & preferences (previously lost on every reload) ---- */
-    const DEFAULT_PROFILE = { name: '', height: '', startWeight: '', targetWeight: '', startDate: '', targetDate: '', targetWaist: '', targetBf: '', nextAppt: '', apptNote: '', plannedDoseDate: '', plannedDose: '', doctorNotes: '', weighDay: 2, sex: '', birthYear: '', goalMode: 'cut', nextApptTime: '', prepList: '' };
+    const DEFAULT_PROFILE = { name: '', height: '', startWeight: '', targetWeight: '', startDate: '', targetDate: '', targetWaist: '', targetBf: '', nextAppt: '', nextDoseOverride: '', syncDoseWithVisit: false, apptNote: '', plannedDoseDate: '', plannedDose: '', doctorNotes: '', weighDay: 2, sex: '', birthYear: '', goalMode: 'cut', nextApptTime: '', prepList: '' };
     let profile = { ...DEFAULT_PROFILE };
     let prefs = { sfx: true, accent: 'accent-crimson', fit: 'regular', sizeCal: null, theme: 'dark', proteinTarget: 100, calorieFloor: null, sugarMax: 25, fatMax: null, calorieMax: null, activity: 1.55, deficit: 500, waterTarget: 2500, stepTarget: 8000, lastBackup: null, backupSnooze: null, meals: [], targetsAt: {}, sfxAlerts: true };
 
@@ -2640,7 +2643,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.6.0';
+    const APP_VERSION = '10.7.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -3150,12 +3153,28 @@ without prior written permission from the copyright owner.</pre>
       const d = Math.floor(ms / 86400000), age = d < 1 ? 'today' : `${d}d ago`;
       return d >= 7 ? { text: `Backup due \u00b7 ${age}`, c: '#fbbf24' } : { text: `Backup OK \u00b7 ${age}`, c: '#34d399' };
     }
+    /* v10.7: one place decides when the next injection is due. Used by the Dash coach card, the level curve and the Clinic card.
+       effective = override (3 to 28 days after the last shot) || visit date when "sync" is on (3 to 14 days after the last shot) || last shot + 7 days */
+    function latestMjShot() {
+      const s = (appState.mjShots || []).filter(x => isFinite(new Date(x.dateTime).getTime()));
+      return s.length ? s.reduce((a, b) => (new Date(b.dateTime) > new Date(a.dateTime) ? b : a)) : null;
+    }
+    function doseDateInRange(d, lastDay, maxDays) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d >= addDaysStr(lastDay, 3) && d <= addDaysStr(lastDay, maxDays); }
+    function effectiveNextDose() {
+      const last = latestMjShot(); if (!last) return null;
+      const lastDay = String(last.dateTime).slice(0, 10), std = addDaysStr(lastDay, 7), p = profile || {};
+      let date = std, src = 'standard', hhmm = /^\d{2}:\d{2}$/.test(String(last.dateTime).slice(11, 16)) ? String(last.dateTime).slice(11, 16) : '09:00';
+      if (doseDateInRange(p.nextDoseOverride, lastDay, 28)) { date = p.nextDoseOverride; src = 'override'; }
+      else if (p.syncDoseWithVisit && doseDateInRange(p.nextAppt, lastDay, 14)) { date = p.nextAppt; src = 'visit'; if (/^\d{2}:\d{2}$/.test(p.nextApptTime || '')) hhmm = p.nextApptTime; }
+      const t = new Date(`${date}T${hhmm}`).getTime();
+      return { date, std, src, last, lastDay, shifted: date !== std, t: isFinite(t) ? t : new Date(`${date}T09:00`).getTime() };
+    }
     function injectionStatus() {
       if (['coverage', 'offramp', 'maintenance'].includes(getPhaseState().phase)) return null; // no more injections due after the final shot
-      const last = appState.mjShots[appState.mjShots.length - 1]; if (!last) return null;
-      const d = daysUntil(addDaysStr(String(last.dateTime).slice(0, 10), 7));
-      if (d > 1) return { text: `Next injection in ${d} days`, c: '#94a3b8', hot: false };
-      if (d === 1) return { text: 'Next injection tomorrow', c: '#fbbf24', hot: false };
+      const ef = effectiveNextDose(); if (!ef) return null;
+      const d = daysUntil(ef.date), why = ef.shifted ? ` (${shortDate(ef.date)}) \u2014 ${ef.date > ef.std ? 'delayed' : 'moved'} with ${ef.src === 'visit' ? 'appointment' : 'your plan'}` : '';
+      if (d > 1) return { text: `Next injection in ${d} days${why}`, c: ef.shifted ? '#fbbf24' : '#94a3b8', hot: false, shifted: ef.shifted };
+      if (d === 1) return { text: `Next injection tomorrow${why}`, c: '#fbbf24', hot: false, shifted: ef.shifted };
       if (d === 0) return { text: 'Injection day today', c: '#fbbf24', hot: true };
       return { text: `Injection ${-d} day${d === -1 ? '' : 's'} overdue`, c: '#fb7185', hot: true };
     }
@@ -3699,7 +3718,7 @@ without prior written permission from the copyright owner.</pre>
       if (isWeigh && !hasAm && hr < 14 && !fastedLoggedThisWeek(today)) add(1, 'fa-weight-scale', '#ff5d6c', `Weigh-in: log your fasted weight before breakfast.`, 'tab-dashboard');
       if (isWeigh && !scan && hr >= 12 && hr < 20) add(1, 'fa-clipboard-check', '#ff5d6c', `Scan around 7:00 PM: last meal by ${clock12('16:30')}, last big drink by ${clock12('17:30')}.`, 'tab-visbody');
       if (isWeigh && scan && hasAm) { const g = Math.round((scan.weight - appState.amScaleLogs.find(l => l.date === today).amWeight) * 10) / 10; add(2, 'fa-scale-balanced', '#34d399', `Scan done. Evening weight is ${sgn1(g)} kg from your fasted weight.`, 'tab-dashboard'); }
-      const inj = injectionStatus(); if (inj && inj.hot) add(1, 'fa-syringe', inj.c, `${inj.text}. Log it on the Protocol tab once done.`, 'tab-mounjaro');
+      const inj = injectionStatus(); if (inj && (inj.hot || inj.shifted)) add(inj.hot ? 1 : 2, 'fa-syringe', inj.c, inj.hot ? `${inj.text}. Log it on the Protocol tab once done.` : `${inj.text}.`, 'tab-mounjaro');
       if (rec && rec.isWorkoutDay && !meds.creatine && hr < 21 && !medHeldNow('creatine')) add(2, 'fa-bolt', '#34d399', 'Dumbbell day: take your 250 ml Heal Apple Creatine before training.', 'tab-dailylog');
       if (hr >= 17) {
         const pl = Math.max(0, Math.round((L.protein - (f.protein || 0)) * 10) / 10), sl = Math.round((L.sugar - (f.sugar || 0)) * 10) / 10, parts = [];
@@ -4100,7 +4119,7 @@ without prior written permission from the copyright owner.</pre>
         const i = els[0].index, lab = chart.data.labels ? chart.data.labels[i] : '';
         const parts = chart.data.datasets.map((d, di) => ({ d, v: d.data[i], on: chart.isDatasetVisible(di) }))
           .filter(x => x.on && x.v !== null && x.v !== undefined && x.d.label !== 'Target' && !x.d.noPill)
-          .map(x => `${String(x.d.label || '').replace(/\s*\(.*?\)/, '').slice(0, 18)} ${typeof x.v === 'number' ? Math.round(x.v * 10) / 10 : x.v}`);
+          .map(x => `${String(x.d.pillLabel || x.d.label || '').replace(/\s*\(.*?\)/, '').slice(0, 18)} ${typeof x.v === 'number' ? Math.round(x.v * 10) / 10 : x.v}`);
         pill.textContent = `${lab}: ${parts.join(' \u00b7 ')}`;
         pill.classList.remove('text-slate-400'); pill.classList.add('text-cyan-400', 'font-semibold');
       }
@@ -5131,9 +5150,10 @@ without prior written permission from the copyright owner.</pre>
         createOrUpdateChart('chartMjActiveLevel', { type: 'line', data: { labels: [], datasets: [{ label: 'Estimated level', data: [] }] }, options: {} });
         return;
       }
-      const H = 3600000, now = Date.now(), start = now - 28 * 24 * H, end = now + 7 * 24 * H;
+      const H = 3600000, now = Date.now(), start = now - 28 * 24 * H, end0 = now + 7 * 24 * H;
       const last = shots.reduce((a, b) => (new Date(b.dateTime) > new Date(a.dateTime) ? b : a));
-      const dueT = new Date(last.dateTime).getTime() + 7 * 24 * H, overdue = dueT < now, nextT = overdue ? now : dueT;
+      const ef = effectiveNextDose(), dueT = ef ? ef.t : new Date(last.dateTime).getTime() + 7 * 24 * H, overdue = dueT < now, nextT = overdue ? now : dueT;
+      const end = Math.max(end0, Math.min(dueT + 2 * 24 * H, now + 21 * 24 * H)); // widen the window when the dose is moved out
       const plannedOk = !!(profile.plannedDose && profile.plannedDoseDate && profile.plannedDoseDate <= localDateStr(new Date(nextT)));
       const nextDose = plannedOk ? parseFloat(profile.plannedDose) : parseFloat(last.dose);
       const withNext = [...shots, { dateTime: new Date(nextT).toISOString(), dose: nextDose }];
@@ -5144,12 +5164,12 @@ without prior written permission from the copyright owner.</pre>
       const plan = ts.map((t, i) => (i >= nowIdx && nextT <= end ? r2(mjLevelAt(withNext, t)) : null));
       const labels = ts.map(t => { const d = new Date(t); return `${d.getDate()} ${d.toLocaleString([], { month: 'short' })} ${pad2(d.getHours())}:00`; });
       const nd = new Date(dueT), ndTxt = `${nd.getDate()} ${nd.toLocaleString([], { month: 'short' })}`;
-      if (lab) lab.innerText = `Now ~${mjLevelAt(shots, now).toFixed(1)} mg \u00b7 ${overdue ? 'next dose was due ' : 'next dose '}${ndTxt}${plannedOk ? ` (${nextDose} mg planned)` : ''}`;
+      if (lab) lab.innerText = `Now ~${mjLevelAt(shots, now).toFixed(1)} mg \u00b7 ${overdue ? 'next dose was due ' : 'next dose due '}${ndTxt}${plannedOk ? ` (${nextDose} mg planned)` : ''}`;
       createOrUpdateChart('chartMjActiveLevel', {
         type: 'line',
         data: { labels, datasets: [
-          { label: 'Level (logged doses)', data: logged, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.15)', fill: true, pointRadius: 0, tension: 0.25, segment: { borderDash: c => (c.p0DataIndex >= nowIdx ? [5, 4] : undefined) } },
-          { label: 'If next dose is taken', data: plan, borderColor: '#ef2b3c', borderDash: [4, 4], pointRadius: 0, tension: 0.25 }
+          { label: 'Level (logged doses)', pillLabel: 'Level', data: logged, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.15)', fill: true, pointRadius: 0, tension: 0.25, segment: { borderDash: c => (c.p0DataIndex >= nowIdx ? [5, 4] : undefined) } },
+          { label: 'If next dose is taken', pillLabel: 'If taken', data: plan, borderColor: '#ef2b3c', borderDash: [4, 4], pointRadius: 0, tension: 0.25 }
         ] },
         options: chartOpts({ plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { x: { ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (i % 16 === 0 ? labels[i].slice(0, -6) : '') } } } }, 0),
         plugins: [{
@@ -8197,7 +8217,12 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         rows.push(`<div class="flex items-center justify-between gap-2"><span class="text-xs text-white font-semibold">${esc(CLIN_FMT(p.nextAppt))}${CLIN_TIME_OK(p.nextApptTime) ? ' \u00b7 ' + esc(p.nextApptTime) : ''}</span>${badge}</div>`);
         if (p.apptNote) rows.push(`<div class="text-[11px] text-slate-400">${esc(p.apptNote)}</div>`);
       }
-      if (p.plannedDoseDate) rows.push(`<div class="text-[11px] text-slate-300"><i class="fa-solid fa-arrow-trend-up text-emerald-400 mr-1.5"></i>Planned: ${p.plannedDose ? esc(p.plannedDose) + ' mg' : 'dose not set'} on ${esc(CLIN_FMT(p.plannedDoseDate))}</div>`);
+      const ef = effectiveNextDose();
+      if (ef && ef.shifted) rows.push(`<div class="text-[11px] text-amber-300"><i class="fa-solid fa-syringe mr-1.5"></i>Next injection: ${esc(CLIN_FMT(ef.date))} \u00b7 ${ef.date > ef.std ? 'delayed' : 'moved'} with ${ef.src === 'visit' ? 'visit' : 'plan'}</div>`);
+      if (p.plannedDoseDate) { // a plan already in effect shows the date it will actually start: the next injection
+        const startsAtNext = ef && p.plannedDoseDate <= ef.date, when = startsAtNext ? ef.date : p.plannedDoseDate;
+        rows.push(`<div class="text-[11px] text-slate-300"><i class="fa-solid fa-arrow-trend-up text-emerald-400 mr-1.5"></i>Planned: ${p.plannedDose ? esc(p.plannedDose) + ' mg' : 'dose not set'} on ${esc(CLIN_FMT(when))}</div>`);
+      }
       const notes = (p.doctorNotes || '').split('\n').map(x => x.trim()).filter(Boolean);
       if (notes.length) rows.push(`<div class="text-[11px] text-slate-300 truncate"><i class="fa-solid fa-note-sticky text-cyan-400 mr-1.5"></i>Notes for doctor: ${notes.length} line${notes.length > 1 ? 's' : ''} <span class="text-slate-500">\u00b7 ${esc(notes[0])}</span></div>`);
       body.innerHTML = rows.length ? rows.join('') : '<div class="text-[11px] text-slate-400">No appointment set. Tap to add your next visit, a dose plan or notes for your doctor.</div>';
@@ -8212,24 +8237,31 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       playSfx('click');
       const set = (id, v) => { $id(id).value = v === undefined || v === null ? '' : v; };
       set('clinNextAppt', profile.nextAppt); set('clinNextApptTime', profile.nextApptTime); set('clinApptNote', profile.apptNote);
-      set('clinPlanDate', profile.plannedDoseDate); set('clinPlanDose', profile.plannedDose); set('clinNotes', profile.doctorNotes);
+      set('clinDoseOverride', profile.nextDoseOverride); $id('clinSyncDose').checked = !!profile.syncDoseWithVisit; set('clinPlanDate', profile.plannedDoseDate); set('clinPlanDose', profile.plannedDose); set('clinNotes', profile.doctorNotes);
       $id('clinPlanWrap').classList.toggle('hidden', getPhaseState().phase === 'maintenance'); // no new doses after the final shot
+      const ap = $id('clinNextAppt'); ap.onchange = () => { // a rescheduled visit within 3 to 14 days of the last shot turns sync on by default
+        const l = latestMjShot(); if (!l || ap.value === (profile.nextAppt || '')) return;
+        if (doseDateInRange(ap.value, String(l.dateTime).slice(0, 10), 14)) { $id('clinSyncDose').checked = true; $id('clinDoseHint').textContent = `Next dose will follow the visit on ${shortDate(ap.value)}. Untick to keep the normal 7 day schedule.`; }
+      };
       $id('clinicModal').classList.remove('hidden');
     }
     function closeClinicSheet() { $id('clinicModal').classList.add('hidden'); }
-    function clearClinicPlan() { $id('clinPlanDate').value = ''; $id('clinPlanDose').value = ''; }
+    function clearClinicPlan() { $id('clinPlanDate').value = ''; $id('clinPlanDose').value = ''; $id('clinDoseOverride').value = ''; $id('clinSyncDose').checked = false; }
     function clearClinicAppt() { $id('clinNextAppt').value = ''; $id('clinNextApptTime').value = ''; $id('clinApptNote').value = ''; }
     function saveClinicSheet(ev) {
       ev.preventDefault();
       const v = id => $id(id).value;
       if (v('clinNextApptTime') && !v('clinNextAppt')) { showToast('Add the appointment date for that time, or clear the time.', 'warn'); return; }
+      const lastShot = latestMjShot(), lastDay = lastShot ? String(lastShot.dateTime).slice(0, 10) : null;
+      if (lastDay && v('clinDoseOverride') && !doseDateInRange(v('clinDoseOverride'), lastDay, 28)) { showToast('Next dose date must be 3 to 28 days after your last shot.', 'warn'); return; }
+      if (lastDay && $id('clinSyncDose').checked && !v('clinDoseOverride') && !doseDateInRange(v('clinNextAppt'), lastDay, 14)) { showToast('Sync needs a visit 3 to 14 days after your last shot. Untick it or set a next dose date.', 'warn'); return; }
       if (!!v('clinPlanDate') !== !!v('clinPlanDose')) { showToast('Set both the planned dose and the date, or neither.', 'warn'); return; }
       profile = { ...profile, nextAppt: v('clinNextAppt'), nextApptTime: v('clinNextApptTime'), apptNote: v('clinApptNote').trim(),
-        plannedDoseDate: v('clinPlanDate'), plannedDose: v('clinPlanDose'), doctorNotes: v('clinNotes').trim() };
+        plannedDoseDate: v('clinPlanDate'), plannedDose: v('clinPlanDose'), nextDoseOverride: v('clinDoseOverride'), syncDoseWithVisit: $id('clinSyncDose').checked, doctorNotes: v('clinNotes').trim() };
       LS.set('vmt_profile', profile);
       mjPostShotPrompt = false;
       playSfx('chime'); closeClinicSheet();
-      renderClinicCard(); renderApptChip(); renderMjActiveLevelChart();
+      renderClinicCard(); renderApptChip(); renderMjActiveLevelChart(); if (typeof renderDashboard === 'function') { try { renderDashboard(); } catch (e) {} }
       if (typeof renderProfileSummary === 'function') renderProfileSummary();
       showToast('Clinic details saved');
     }

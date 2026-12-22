@@ -5,6 +5,16 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.7.0: next dose follows a rescheduled visit
+
+- **One source for the next injection date.** The Dash coach card, the level curve and the Clinic card now all use the same date: your **Next dose date** if set, otherwise the **next visit** when sync is on, otherwise 7 days after your last shot.
+- **Clinic & Follow-Up sheet:** new **Sync next dose date with next visit** toggle (turns on by default when you move the visit to 3 to 14 days after your last shot) and an optional **Next dose date** override. Sync accepts a visit 3 to 14 days after the last shot, and an override 3 to 28 days, so a far-off routine visit can't skip doses. Logging a new shot retires an old override or synced visit automatically.
+- **Dash coach card:** shows "Injection day today" only on the effective date. When the dose is moved it shows a countdown such as "Next injection in 6 days (28 Dec) — delayed with appointment".
+- **Level curve:** the "If next dose is taken" line, the Next dose marker and the green badge ("next dose due 28 Dec (5 mg planned)") use the effective date, and the chart window widens if the dose is moved out.
+- **Clinic card:** shows a "Next injection" line when the dose is moved, and a plan that is already in effect shows the date it starts (the next injection) instead of an old date such as 10 Nov.
+- **Mobile readout fix:** the red scrub readout now reads "Level 3.1 · If taken 8.1" instead of cutting off mid-word.
+- **Service worker v10.7.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.6.0: clinic controls move to Protocol
 
 - **Clinic & Follow-Up card** on the Protocol tab, under the shot form. It shows the next appointment (date, time and a countdown badge), the appointment note, the planned dose change (only when a date is set) and a one-line summary of your notes for the doctor. Tap the card or **Edit** to change anything.
