@@ -420,6 +420,13 @@ without prior written permission from the copyright owner.
           <p id="glanceNote" class="text-[11px] text-slate-400"></p>
         </button>
 
+        <!-- v10.9: compact energy balance for today -->
+        <button type="button" id="dashEnergyCard" onclick="openEnergyFromDash()" class="glass-card w-full text-left p-3.5 rounded-2xl border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-violet-400"></i> Est. Energy Balance</h2><span id="dashEnergyHead" class="text-xs font-bold"></span></div>
+          <div id="dashEnergyBars" class="space-y-1"></div>
+          <p id="dashEnergyNote" class="text-[10px] text-slate-500"></p>
+        </button>
+
         <div id="phaseStrip" class="hidden"></div>
         <div id="fitBadge" class="hidden"></div>
 
@@ -1089,6 +1096,38 @@ without prior written permission from the copyright owner.
             </div>
           </div>
         </div>
+
+        <!-- v10.8: Bonus / Extra Activity (optional, never affects routine completion or the calorie target) -->
+        <div id="bonusActivityCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i class="fa-solid fa-person-swimming text-violet-400"></i> Bonus / Extra Activity <span class="text-[10px] font-semibold text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded-full">Optional</span></h3>
+            <span id="bonusTotalPill" class="hidden flex-none text-[11px] font-semibold text-violet-300 bg-violet-950/60 border border-violet-800/60 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <div>
+            <label for="bonusActSel" class="text-[11px] text-slate-400 block mb-1">Activity</label>
+            <select id="bonusActSel" onchange="onBonusActChange()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></select>
+          </div>
+          <div id="bonusCustomWrap" class="hidden grid grid-cols-2 gap-2">
+            <div><label for="bonusCustomName" class="text-[11px] text-slate-400 block mb-1">Activity name</label><input type="text" id="bonusCustomName" maxlength="40" placeholder="e.g. Rock climbing" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+            <div><label for="bonusCustomKcal" class="text-[11px] text-slate-400 block mb-1">Calories burned (kcal)</label><input type="number" id="bonusCustomKcal" min="1" max="5000" step="1" inputmode="numeric" oninput="updateBonusPreview()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-full"></div>
+          </div>
+          <div>
+            <label for="bonusMinutes" class="text-[11px] text-slate-400 block mb-1">Duration (minutes)</label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-bmin="10" onclick="pickBonusMinutes(10)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">10</button>
+              <button type="button" data-bmin="15" onclick="pickBonusMinutes(15)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">15</button>
+              <button type="button" data-bmin="20" onclick="pickBonusMinutes(20)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">20</button>
+              <button type="button" data-bmin="30" onclick="pickBonusMinutes(30)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">30</button>
+              <button type="button" data-bmin="45" onclick="pickBonusMinutes(45)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">45</button>
+              <button type="button" data-bmin="60" onclick="pickBonusMinutes(60)" class="bonus-pill px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800 text-slate-300">60</button>
+              <input type="number" id="bonusMinutes" min="1" max="600" step="1" inputmode="numeric" placeholder="min" oninput="updateBonusPreview()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-20">
+            </div>
+          </div>
+          <label id="bonusInStepsWrap" class="hidden flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" id="bonusInSteps" onchange="updateBonusPreview()" class="accent-violet-500 w-4 h-4 mt-0.5 flex-none"><span>Already counted in my steps <span class="text-slate-500">(listed, but not added to your burn)</span></span></label>
+          <div id="bonusPreview" class="text-xs text-violet-300 font-semibold"></div>
+          <button type="button" onclick="addBonusActivity()" class="w-full bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs py-3 rounded-xl shadow-lg shadow-violet-600/30">+ Add Activity</button>
+          <div id="bonusList" class="space-y-1.5"></div>
+        </div>
       </section>
 
       <!-- TAB 5: NUTRITION & FOOD LOG -->
@@ -1135,6 +1174,14 @@ without prior written permission from the copyright owner.
               <div id="calLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-[10px]"></div>
               <div id="foodTdeeInfo" class="text-[10px] text-slate-500"></div>
               <div id="calSrc" class="text-[10px] text-slate-500"></div>
+            </div>
+            <!-- v10.8: Est. Energy Balance -->
+            <div id="energyBalanceCard" class="p-3 bg-slate-900/80 rounded-xl border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-violet-400"></i> Est. Energy Balance <span class="text-[10px] font-normal text-slate-500">Est.</span></span>
+                <button type="button" id="ebBonusPill" onclick="openBonusFromEnergy()" class="text-[11px] font-semibold text-violet-300 bg-violet-950/60 border border-violet-800/60 px-2 py-0.5 rounded-full">Bonus: +0 kcal</button>
+              </div>
+              <div id="ebBody" class="space-y-2.5"></div>
             </div>
             <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800 space-y-2">
               <div class="flex items-baseline justify-between gap-2">
@@ -2643,7 +2690,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.7.0';
+    const APP_VERSION = '10.9.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -5273,6 +5320,152 @@ without prior written permission from the copyright owner.</pre>
         : `${esc(text)} <button type="button" onclick="goToTodayDailyLog()" class="ml-1 text-cyan-400 underline">Back to today</button>`;
     }
 
+    /* ==========================================================================
+       v10.8: BONUS / EXTRA ACTIVITIES AND EST. ENERGY BALANCE
+       Extra activities live on the day's dailyLogs record as extraActivities[]. They are optional, never change routine completion,
+       and never touch the calorie target (tdeeFor is not modified). Older records without the field read as [].
+       ========================================================================== */
+    const EXTRA_ACTIVITY_CATALOG = [
+      { key: 'casual_swimming', name: 'Casual Swimming / Pool Play', met: 5.0, defaultMinutes: 15 },
+      { key: 'lap_swimming', name: 'Lap Swimming (Moderate)', met: 7.0, defaultMinutes: 30 },
+      { key: 'brisk_walking', name: 'Brisk Walking', met: 4.3, defaultMinutes: 30 },
+      { key: 'casual_walking', name: 'Walking (Casual / Stroll)', met: 3.0, defaultMinutes: 20 },
+      { key: 'cycling_casual', name: 'Cycling (Casual / Stationary)', met: 5.5, defaultMinutes: 30 },
+      { key: 'jogging_light', name: 'Jogging (Light)', met: 7.0, defaultMinutes: 20 },
+      { key: 'badminton_casual', name: 'Badminton (Casual / Doubles)', met: 5.5, defaultMinutes: 45 },
+      { key: 'futsal_basketball', name: 'Futsal / Basketball (Casual)', met: 7.0, defaultMinutes: 30 },
+      { key: 'hiking_incline', name: 'Hiking / Incline Walk', met: 6.0, defaultMinutes: 45 },
+      { key: 'housework_active', name: 'Housework / Chores (Active)', met: 3.5, defaultMinutes: 30 },
+      { key: 'stretching_yoga', name: 'Stretching / Light Yoga', met: 2.5, defaultMinutes: 15 }
+    ];
+    const EXTRA_FALLBACK_KG = 88.0;
+    const extraActsOf = rec => (rec && Array.isArray(rec.extraActivities) ? rec.extraActivities : []).filter(x => x && typeof x === 'object');
+    const STEP_BASED_KEYS = ['casual_walking', 'brisk_walking', 'hiking_incline', 'jogging_light', 'custom']; // activities that a step counter may already include
+    // entries ticked "already counted in my steps" (countedInSteps) are listed but not added to the burn
+    const bonusBurnOf = rec => extraActsOf(rec).reduce((s, x) => s + (x.countedInSteps ? 0 : (Number(x.caloriesBurned) || 0)), 0);
+    const inStepsBurnOf = rec => extraActsOf(rec).reduce((s, x) => s + (x.countedInSteps ? (Number(x.caloriesBurned) || 0) : 0), 0);
+    const stepsLoggedOnForm = () => { const v = Number(($id('dailySteps') || {}).value); return isFinite(v) && v > 0; };
+    // 1) AM weight logged on that day, 2) the most recent logged weight on or before it, then any logged weight, 3) 88 kg
+    function weightForDate(date) {
+      const am = (appState.amScaleLogs || []).filter(l => isNum(l.amWeight) && l.date);
+      const same = am.filter(l => l.date === date); if (same.length) return same[same.length - 1].amWeight;
+      const before = am.filter(l => l.date < date).sort((a, b) => a.date.localeCompare(b.date)); if (before.length) return before[before.length - 1].amWeight;
+      const any = latestWeightKg(); return isNum(any) ? any : EXTRA_FALLBACK_KG;
+    }
+    let dayExtra = [];
+    function initBonusCard() {
+      const sel = $id('bonusActSel'); if (!sel || sel.options.length) return;
+      sel.innerHTML = EXTRA_ACTIVITY_CATALOG.map(a => `<option value="${a.key}">${esc(a.name)}</option>`).join('') + '<option value="custom">Custom Activity...</option>';
+      onBonusActChange();
+    }
+    function onBonusActChange() {
+      const key = $id('bonusActSel').value, cat = EXTRA_ACTIVITY_CATALOG.find(a => a.key === key);
+      $id('bonusCustomWrap').classList.toggle('hidden', key !== 'custom');
+      const stepish = STEP_BASED_KEYS.includes(key); // walks and runs: offer the tick, ticked by default when you logged steps today
+      $id('bonusInStepsWrap').classList.toggle('hidden', !stepish); $id('bonusInSteps').checked = stepish && stepsLoggedOnForm();
+      if (cat) $id('bonusMinutes').value = cat.defaultMinutes; else if (!$id('bonusMinutes').value) $id('bonusMinutes').value = 15;
+      updateBonusPreview();
+    }
+    function pickBonusMinutes(n) { $id('bonusMinutes').value = n; updateBonusPreview(); }
+    function bonusDraft() { // what the form would add right now, or null while it is incomplete
+      const key = $id('bonusActSel').value, mins = Number($id('bonusMinutes').value), date = $id('dailyLogDateInput').value || localDateStr();
+      const kg = weightForDate(date), inSteps = STEP_BASED_KEYS.includes(key) && !!$id('bonusInSteps').checked;
+      if (!(mins > 0) || !isFinite(mins)) return { ok: false, kg, why: 'Enter a duration above 0 minutes.' };
+      if (key === 'custom') {
+        const name = $id('bonusCustomName').value.trim(), kcal = Math.round(Number($id('bonusCustomKcal').value));
+        if (!name) return { ok: false, kg, why: 'Enter a name for the activity.' };
+        if (!(kcal > 0) || !isFinite(kcal)) return { ok: false, kg, why: 'Enter the calories burned (above 0).' };
+        return { ok: true, kg, entry: { activityKey: 'custom', name, met: null, durationMinutes: mins, caloriesBurned: kcal, ...(inSteps ? { countedInSteps: true } : {}) } };
+      }
+      const cat = EXTRA_ACTIVITY_CATALOG.find(a => a.key === key); if (!cat) return { ok: false, kg, why: 'Pick an activity.' };
+      return { ok: true, kg, entry: { activityKey: cat.key, name: cat.name, met: cat.met, durationMinutes: mins, caloriesBurned: Math.round(cat.met * kg * mins / 60), ...(inSteps ? { countedInSteps: true } : {}) } };
+    }
+    function updateBonusPreview() {
+      const el = $id('bonusPreview'); if (!el) return;
+      const d = bonusDraft(), mins = Number($id('bonusMinutes').value);
+      document.querySelectorAll('#bonusActivityCard .bonus-pill').forEach(b => {
+        const on = Number(b.dataset.bmin) === mins;
+        b.classList.toggle('bg-violet-600', on); b.classList.toggle('text-white', on); b.classList.toggle('border-violet-500', on);
+        b.classList.toggle('bg-slate-800', !on); b.classList.toggle('text-slate-300', !on); b.classList.toggle('border-slate-700', !on);
+      });
+      el.textContent = !d.ok ? '' : d.entry.countedInSteps ? `Est. Burn: ~${d.entry.caloriesBurned} kcal, already in your steps (not added)` : `Est. Burn: ~${d.entry.caloriesBurned} kcal${d.entry.met !== null ? ` (at ${Math.round(d.kg * 10) / 10} kg)` : ''}`;
+    }
+    function renderBonusCard() {
+      const list = $id('bonusList'); if (!list) return;
+      initBonusCard();
+      const total = bonusBurnOf({ extraActivities: dayExtra }), inSteps = inStepsBurnOf({ extraActivities: dayExtra }), pill = $id('bonusTotalPill');
+      pill.classList.toggle('hidden', !dayExtra.length); pill.textContent = `Total: +${total} kcal${inSteps ? ` \u00b7 ${inSteps} in steps` : ''}`;
+      list.innerHTML = dayExtra.length ? dayExtra.map(x => `<div class="flex items-center justify-between gap-2 bg-slate-800/70 border border-slate-700 rounded-xl px-3 py-2">
+          <div class="min-w-0"><div class="text-xs text-white font-semibold truncate">${esc(x.name || 'Activity')}</div><div class="text-[11px] text-slate-400">${esc(String(x.durationMinutes))} min</div></div>
+          <div class="flex items-center gap-2 flex-none">${x.countedInSteps ? `<span class="text-[11px] text-slate-400">${Number(x.caloriesBurned) || 0} kcal \u00b7 in steps</span>` : `<span class="text-xs font-semibold text-violet-300">+${Number(x.caloriesBurned) || 0} kcal</span>`}
+          <button type="button" onclick="deleteBonusActivity('${esc(String(x.id)).replace(/'/g, '')}')" aria-label="Delete ${esc(x.name || 'activity')}" class="p-1.5 text-slate-400 hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button></div></div>`).join('')
+        : '<p class="text-[11px] text-slate-500">No extra activities logged today. Optional add-on only.</p>';
+      updateBonusPreview();
+    }
+    async function addBonusActivity() {
+      const d = bonusDraft(); if (!d.ok) { showToast(d.why, 'warn'); return; }
+      const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      dayExtra = [...dayExtra, { id, ...d.entry, createdAt: new Date().toISOString() }];
+      renderBonusCard(); await saveDailyLogState(); playSfx('chime');
+    }
+    async function deleteBonusActivity(id) {
+      dayExtra = dayExtra.filter(x => String(x.id) !== String(id));
+      renderBonusCard(); await saveDailyLogState(); playSfx('click');
+    }
+    function openBonusFromEnergy() {
+      const d = $id('foodLogDate').value || localDateStr();
+      playSfx('click'); $id('dailyLogDateInput').value = d; switchTab('tab-dailylog');
+      setTimeout(() => { const c = $id('bonusActivityCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+    }
+    // Energy Out = BMR + routine (the day's own maintenance figure minus BMR) + bonus. Energy In = food logged that day.
+    function energyBalanceFor(date, intakeRaw) {
+      const rec = dailyRec(date), bonus = Math.round(bonusBurnOf(rec)), inSteps = Math.round(inStepsBurnOf(rec)), TD = tdeeFor(date), intake = isNum(intakeRaw) ? Math.round(intakeRaw) : 0;
+      const b = TD ? TD.bmr : getEffectiveBMR(), bmr = b ? Math.round(b.value) : 1637;
+      let routine;
+      if (TD) routine = Math.max(0, Math.round(TD.maint - bmr));
+      else { const eff = getEffectiveSteps(rec); routine = stepCalories(eff.steps, weightForDate(date), !!(rec && rec.ankleWeightsUsed)); }
+      const total = bmr + routine + bonus, tc = calTargetFor(date), target = isNum(tc) && tc > 0 ? Math.round(tc) : 1800;
+      return { bmr, routine, bonus, inSteps, total, intake, bal: intake - total, target, defaultBmr: !b, max: Math.max(total, intake, target, 1) };
+    }
+    const EB_COL = { bmr: '#64748b', rt: '#38bdf8', bn: '#a78bfa', food: '#fbbf24' };
+    function renderEnergyBalance(date, intakeRaw) {
+      const body = $id('ebBody'); if (!body) return;
+      try {
+        const e = energyBalanceFor(date, intakeRaw), pc = v => `${Math.max(0, Math.min(100, v / e.max * 100)).toFixed(2)}%`;
+        const seg = (v, col) => `<div style="width:${pc(v)};background:${col}" class="h-full"></div>`;
+        const lg = (c, n, v) => `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${c}"></span>${n} ${v}</span>`;
+        const out = e.bal < 0 ? `<span class="text-emerald-400">Est. Deficit: -${Math.abs(e.bal).toLocaleString()} kcal</span>` : e.bal > 0 ? `<span class="text-amber-400">Est. Surplus: +${e.bal.toLocaleString()} kcal</span>` : '<span class="text-slate-300">Est. Balance: 0 kcal</span>';
+        body.innerHTML = `
+          <div class="space-y-1"><div class="flex justify-between text-[11px] text-slate-400"><span>Est. Total Burn</span><span class="text-white font-semibold">${e.total.toLocaleString()} kcal</span></div>
+            <div class="flex h-3 rounded-full bg-slate-800 overflow-hidden">${seg(e.bmr, EB_COL.bmr)}${seg(e.routine, EB_COL.rt)}${seg(e.bonus, EB_COL.bn)}</div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400">${lg(EB_COL.bmr, 'BMR', e.bmr.toLocaleString())}${lg(EB_COL.rt, 'Steps / Routine', e.routine.toLocaleString())}${lg(EB_COL.bn, 'Bonus', e.bonus.toLocaleString())}</div></div>
+          <div class="space-y-1"><div class="flex justify-between text-[11px] text-slate-400"><span>Food Intake</span><span class="text-white font-semibold">${e.intake.toLocaleString()} / ${e.target.toLocaleString()} kcal</span></div>
+            <div class="relative flex h-3 rounded-full bg-slate-800 overflow-hidden">${seg(e.intake, EB_COL.food)}<div class="absolute inset-y-0 w-0.5 bg-white/50" style="left:${pc(e.target)}"></div></div></div>
+          <div class="text-sm font-bold">${out}</div>
+          ${e.intake === 0 ? '<div class="text-[10px] text-slate-500">No food logged yet, so this shows your full estimated burn.</div>' : ''}
+          ${e.inSteps > 0 ? `<div class="text-[10px] text-slate-500">${e.inSteps.toLocaleString()} kcal of walking is already in your steps, so it is not added again.</div>` : ''}
+          <div class="text-[10px] text-slate-500">Directional guide, not a metabolic measurement.${e.defaultBmr ? ' BMR is a default until you add a scan or profile.' : ''}</div>`;
+        const pill = $id('ebBonusPill'); if (pill) pill.textContent = `Bonus: +${e.bonus.toLocaleString()} kcal`;
+      } catch (err) { body.innerHTML = '<div class="text-[11px] text-slate-500">Energy balance is unavailable for this day.</div>'; }
+    }
+    // Compact version for the Dash (today only). Needs today's calories, which renderTodayGlance hands over.
+    let dashCalCache = null;
+    function renderDashEnergy(cal) {
+      const bars = $id('dashEnergyBars'); if (!bars) return;
+      if (cal !== undefined) dashCalCache = cal;
+      try {
+        const e = energyBalanceFor(localDateStr(), dashCalCache), pc = v => `${Math.max(0, Math.min(100, v / e.max * 100)).toFixed(2)}%`;
+        const seg = (v, col) => `<div style="width:${pc(v)};background:${col}" class="h-full"></div>`, none = !(e.intake > 0);
+        $id('dashEnergyHead').innerHTML = none ? '<span class="text-slate-400">Log food to see your balance</span>' : e.bal < 0 ? `<span class="text-emerald-400">Est. Deficit: -${Math.abs(e.bal).toLocaleString()} kcal</span>` : e.bal > 0 ? `<span class="text-amber-400">Est. Surplus: +${e.bal.toLocaleString()} kcal</span>` : '<span class="text-slate-300">Est. Balance: 0 kcal</span>';
+        bars.innerHTML = `<div class="flex h-2 rounded-full bg-slate-800 overflow-hidden">${seg(e.bmr, EB_COL.bmr)}${seg(e.routine, EB_COL.rt)}${seg(e.bonus, EB_COL.bn)}</div><div class="flex h-2 rounded-full bg-slate-800 overflow-hidden">${seg(e.intake, EB_COL.food)}</div>`;
+        $id('dashEnergyNote').textContent = `Est. burn ${e.total.toLocaleString()}${e.bonus ? ` (bonus +${e.bonus.toLocaleString()})` : ''} \u00b7 eaten ${e.intake.toLocaleString()} kcal`;
+      } catch (err) { /* the card simply keeps its last values */ }
+    }
+    function openEnergyFromDash() {
+      playSfx('click'); $id('foodLogDate').value = localDateStr(); switchTab('tab-food');
+      setTimeout(() => { const c = $id('energyBalanceCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
+    }
+
     async function loadDailyLogForSelectedDate() {
       const dateInput = document.getElementById('dailyLogDateInput');
       if (!dateInput.value) dateInput.value = localDateStr();
@@ -5286,6 +5479,7 @@ without prior written permission from the copyright owner.</pre>
       dayMedQty = rec.medQty && typeof rec.medQty === 'object' ? { ...rec.medQty } : {};
       dayModeSel = dayModeOf(rec); renderMedsChecklist(rec.meds || {}, dayModeSel === 'dumbbell');
       dayCircuit = Array.isArray(rec.circuit) ? rec.circuit.map(e => ({ ...e })) : null;
+      dayExtra = extraActsOf(rec).map(x => ({ ...x })); renderBonusCard();
       renderExerciseChecklist(rec.exercises || {});
       document.getElementById('dailyAnkle').checked = !!rec.ankleWeightsUsed; renderDayModeUI();
       document.getElementById('dailySteps').value = rec.steps ?? '';
@@ -5887,6 +6081,7 @@ without prior written permission from the copyright owner.</pre>
           meds: keepMeds,
           exercises: keepEx,
           ...(dayCircuit ? { circuit: dayCircuit } : {}),
+          ...(dayExtra.length ? { extraActivities: dayExtra.map(x => ({ ...x })) } : {}),
           ...(Object.keys(dayMedQty).length ? { medQty: { ...dayMedQty } } : {}),
           ...(Object.keys(tp).length ? { tape: tp } : {}),
           sore: daySore,
@@ -5894,7 +6089,7 @@ without prior written permission from the copyright owner.</pre>
         };
         await dbPut('dailyLogs', rec);
         upsertDailyCache(rec);
-        updateStepsProgress(); renderStepsChart(); renderGlanceSteps(); // the calorie target, chart and glance tile follow the new steps straight away
+        updateStepsProgress(); renderStepsChart(); renderGlanceSteps(); renderDashEnergy(); // the calorie target, chart and glance tile follow the new steps straight away
         const toast = document.getElementById('dailySaveToast');
         toast.classList.remove('hidden');
         setTimeout(() => toast.classList.add('hidden'), 1500);
@@ -6254,6 +6449,7 @@ without prior written permission from the copyright owner.</pre>
       const V = 'text-base font-bold ';
       const cal = isNum(t.calories) ? t.calories : null;
       const TD = tdeeFor(date);
+      renderEnergyBalance(date, cal);
       const floorV = L.calMin || 0, tgtV = L.calMax || 0, maintV = TD ? Math.max(TD.maint, tgtV) : tgtV;
       const scale = Math.max(maintV * 1.12, (cal || 0) * 1.05, floorV * 1.3) || 1;
       let zone = null;
@@ -6390,6 +6586,7 @@ without prior written permission from the copyright owner.</pre>
       const today = localDateStr(), rec = logs.find(l => l.date === today) || {}, L = limitsNow();
       const cell = (label, v, of, cls) => `<div class="p-1.5 bg-slate-800/80 rounded-lg border border-slate-700"><div class="text-[9px] text-slate-400">${label}</div><div class="text-xs font-bold ${cls}">${v === null || v === undefined ? '\u2013' : fmtFood(v)}</div><div class="text-[9px] text-slate-500">${of}</div></div>`;
       const cal = isNum(rec.calories) ? rec.calories : null;
+      renderDashEnergy(cal);
       const calCls = cal === null ? 'text-white' : (L.calMax && cal > L.calMax ? 'text-rose-400' : (L.calMin && cal >= L.calMin ? 'text-emerald-400' : 'text-white'));
       const water = rec.water > 0 ? rec.water : null;
       grid.innerHTML = cell('kcal', cal, L.calMax ? `max ${L.calMax.toLocaleString()}` : 'kcal', calCls)

@@ -5,6 +5,20 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.9.0: no double-counted walks, and energy balance on the Dash
+
+- **Already counted in my steps.** Walking, hiking, light jogging and custom activities now have a tick in the Bonus card. A ticked entry stays in the list (shown as "in steps") but is not added to your burn, so a walk that your step count already includes is not counted twice. The tick is on by default when you have logged steps for that day. Untick it for a walk your phone did not record. Older entries count as before.
+- **Dash energy card.** A compact **Est. Energy Balance** card sits under Today at a glance: today's deficit or surplus, a burn bar (BMR, steps / routine, bonus), a food bar on the same scale, and a one-line summary. Tap it to open the full panel on the Nutrition tab. Until food is logged it shows "Log food to see your balance".
+- **Service worker v10.9.0.** Upload `index.html` and `sw.js` together.
+
+## What's new in v10.8.0: bonus activities and energy balance
+
+- **Bonus / Extra Activity card** on the Daily Log tab, below the Core & Posture circuit. Pick an activity (11 everyday options with standard MET values, or **Custom Activity...** with your own name and kcal), tap a duration (10, 15, 20, 30, 45, 60 or type your own) and **+ Add Activity**. The live preview shows `Est. Burn: ~110 kcal` using that day's AM weight (otherwise your latest weight, otherwise 88 kg). Add as many as you like per day, and delete any single one.
+- **Optional by design.** Extra activities never change routine completion and never touch your calorie target. They are stored on that day's record as `extraActivities`, and older days without the field load as empty.
+- **Est. Energy Balance** panel on the Nutrition tab, under Calories, for the selected day. Est. Total Burn is shown as a stacked bar of BMR, Steps / Routine and Bonus. Food Intake sits on the same scale, with a marker at your calorie target. The headline reads **Est. Deficit** (green) or **Est. Surplus** (amber). The **Bonus: +N kcal** pill jumps to the Daily Log card for that day.
+- **Uses your existing numbers.** BMR is your effective BMR (scan, Katch-McArdle or Mifflin-St Jeor). Steps / Routine is that day's maintenance estimate minus BMR, so it follows your day mode, step count and ankle weights.
+- **Service worker v10.8.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.7.0: next dose follows a rescheduled visit
 
 - **One source for the next injection date.** The Dash coach card, the level curve and the Clinic card now all use the same date: your **Next dose date** if set, otherwise the **next visit** when sync is on, otherwise 7 days after your last shot.
