@@ -5,6 +5,14 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.10.0: one protein story, and a smarter daily Coach
+
+- **Protein now reads the same everywhere.** Your doctor's number is the **minimum**. Your day type (Rest 1.5, Half 1.6, Daily 1.7, Dumbbell 1.9 g/kg) sets a higher **day goal**. The Food tab card now shows the day goal and says which you have reached, for example "Minimum 100 g reached, 35.7 g more for your 150 g day goal". Before, it showed only the minimum while the Coach, pinned bar and Dash used the day goal. The minimum never drops below your doctor's number, and you can still turn day-type protein off in your preferences.
+- **Evening check** separates the two, and adds calories left or over your max.
+- **New daily Coach items.** A morning plan for today (day type, calorie max, protein, steps, circuit), core circuit progress after 4 pm, a steps pacing nudge when you are under 60% of your goal, a reminder to log steps after 8 pm (the budget uses the 2,000-step baseline until you do), and an "all targets met" message in the evening.
+- **Coach shows up to 4 items** (was 3), most urgent first.
+- **Service worker v10.10.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.9.0: no double-counted walks, and energy balance on the Dash
 
 - **Already counted in my steps.** Walking, hiking, light jogging and custom activities now have a tick in the Bonus card. A ticked entry stays in the list (shown as "in steps") but is not added to your burn, so a walk that your step count already includes is not counted twice. The tick is on by default when you have logged steps for that day. Untick it for a walk your phone did not record. Older entries count as before.

@@ -2690,7 +2690,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.9.0';
+    const APP_VERSION = '10.10.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -3768,9 +3768,15 @@ without prior written permission from the copyright owner.</pre>
       const inj = injectionStatus(); if (inj && (inj.hot || inj.shifted)) add(inj.hot ? 1 : 2, 'fa-syringe', inj.c, inj.hot ? `${inj.text}. Log it on the Protocol tab once done.` : `${inj.text}.`, 'tab-mounjaro');
       if (rec && rec.isWorkoutDay && !meds.creatine && hr < 21 && !medHeldNow('creatine')) add(2, 'fa-bolt', '#34d399', 'Dumbbell day: take your 250 ml Heal Apple Creatine before training.', 'tab-dailylog');
       if (hr >= 17) {
-        const pl = Math.max(0, Math.round((L.protein - (f.protein || 0)) * 10) / 10), sl = Math.round((L.sugar - (f.sugar || 0)) * 10) / 10, parts = [];
-        if (pl > 0) parts.push(`${pl} g protein to go`); if (sl >= 0) parts.push(`${sl} g added sugar left`); else parts.push(`${-sl} g over your sugar limit`);
-        add(3, 'fa-utensils', sl < 0 ? '#fb7185' : '#fbbf24', `Evening check: ${parts.join(', ')}.`, 'tab-food');
+        const pBase = proteinTarget(), pDay = Math.max(pBase, L.protein), pv = f.protein || 0, r1c = v => Math.round(v * 10) / 10;
+        const sl = r1c(L.sugar - (f.sugar || 0)), kl = isNum(L.calMax) && isNum(f.calories) ? Math.round(L.calMax - f.calories) : null, parts = [];
+        if (pv < pBase) parts.push(`${r1c(pBase - pv)} g protein to your ${pBase} g minimum`);
+        else if (pv < pDay) parts.push(`protein minimum met, ${r1c(pDay - pv)} g more for your ${pDay} g day goal`);
+        else parts.push('protein goal met');
+        parts.push(sl >= 0 ? `${sl} g added sugar left` : `${-sl} g over your sugar limit`);
+        if (kl !== null) parts.push(kl >= 0 ? `${kl.toLocaleString()} kcal left` : `${(-kl).toLocaleString()} kcal over your max`);
+        const bad = sl < 0 || (kl !== null && kl < 0);
+        add(3, 'fa-utensils', bad ? '#fb7185' : pv >= pDay ? '#34d399' : '#fbbf24', `Evening check: ${parts.join(', ')}.`, 'tab-food');
       }
       if (hr >= 19 && !meds.omega) add(2, 'fa-capsules', '#a78bfa', 'After dinner: Infinity Supa-EFA Omega-3.', 'tab-dailylog');
       if (hr >= 14 && waterTarget() > 0 && (f.water || 0) < waterTarget() * 0.4) add(4, 'fa-droplet', '#38bdf8', `Water is at ${liters(f.water || 0)} of ${liters(waterTarget())}.`, 'tab-food');
@@ -3802,7 +3808,26 @@ without prior written permission from the copyright owner.</pre>
         if (st.length >= 2 && !movementShown) { const avg = Math.round(st.reduce((a, b) => a + b, 0) / st.length); if (avg < stepGoal() * 0.75) add(3, 'fa-shoe-prints', '#38bdf8', `Steps averaged ${avg.toLocaleString()} over the last ${st.length} days (goal ${stepGoal().toLocaleString()}). Keep a step floor.`, 'tab-dailylog'); }
         if (phNow === 'maintenance' && !driftShown) { const te = tapeEntries(), lt = te[te.length - 1]; if (!lt || dayDiff(lt.date, today) >= 8) add(3, 'fa-ruler', '#ff5d6c', 'Weekly tape is due: navel and narrowest waist, hip and neck.', 'tape'); }
       }
-      return items.sort((a, b) => a.p - b.p).slice(0, 3);
+      try { // v10.10: day-level coaching
+        const dm = dayModeOf(today), dmLabel = DAY_MODES[dm].label, r1d = v => Math.round(v * 10) / 10;
+        const stepsLogged = rec && isNum(rec.steps) && rec.steps > 0 ? rec.steps : null, goal = stepGoal();
+        const list = rec && Array.isArray(rec.circuit) ? rec.circuit : getDefaultExercises(dm), ticks = (rec && rec.exercises) || {};
+        const circuitOn = dm !== 'rest' && dm !== 'maintenance' && list.length > 0, done = list.filter(e => ticks[e.id]).length;
+        if (hr < 11 && !isNum(f.calories) && !(f.entries && f.entries.length)) { // morning: the plan for today in one line
+          const bits = [L.calMax ? `up to ${L.calMax.toLocaleString()} kcal` : null, `${Math.max(proteinTarget(), L.protein)} g protein`, `${goal.toLocaleString()} steps`, circuitOn ? `${list.length}-move circuit${dm === 'half_core' ? ' at half reps' : ''}` : null].filter(Boolean);
+          add(4, 'fa-clipboard-list', '#38bdf8', `Today is a ${dmLabel} day: ${bits.join(', ')}.`, 'tab-dailylog');
+        }
+        if (circuitOn && hr >= 16 && done < list.length) add(hr >= 19 ? 3 : 4, 'fa-person-running', '#34d399', `Core circuit: ${done} of ${list.length} done${hr >= 19 ? '. Still time to finish it tonight.' : '.'}`, 'tab-dailylog');
+        if (stepsLogged !== null && hr >= 15 && hr < 21 && stepsLogged < goal * 0.6) add(3, 'fa-shoe-prints', '#38bdf8', `Steps ${stepsLogged.toLocaleString()} of ${goal.toLocaleString()}. About ${Math.max(5, Math.round((goal - stepsLogged) / 110))} minutes of brisk walking closes the gap.`, 'tab-dailylog');
+        if (stepsLogged === null && hr >= 20) add(3, 'fa-shoe-prints', '#38bdf8', `Log today's steps: until you do, your calorie budget uses the ${DEFAULT_STEP_BASELINE.toLocaleString()}-step baseline.`, 'tab-dailylog');
+        if (hr >= 18) { // everything met: say so
+          const okP = (f.protein || 0) >= Math.max(proteinTarget(), L.protein), okW = !(waterTarget() > 0) || (f.water || 0) >= waterTarget();
+          const okK = !isNum(f.calories) ? false : !(L.calMax && f.calories > L.calMax) && !(L.calMin && f.calories < L.calMin), okS = stepsLogged !== null && stepsLogged >= goal;
+          const okC = !circuitOn || done >= list.length;
+          if (okP && okW && okK && okS && okC) add(4, 'fa-circle-check', '#34d399', `Today's targets are all met: protein, water, calories, steps${circuitOn ? ' and circuit' : ''}. Nice work.`, 'tab-dashboard');
+        }
+      } catch (e) { /* the core items above are unaffected */ }
+      return items.sort((a, b) => a.p - b.p).slice(0, 4);
     }
     async function renderCoach() {
       let items = []; try { items = await coachItems(); } catch (e) { items = []; }
@@ -6716,18 +6741,20 @@ without prior written permission from the copyright owner.</pre>
       document.getElementById('foodTotalCal').innerText = fmtFood(t.calories);
 
       // protein vs the editable target
-      const pt = proteinTarget();
+      const pBase = proteinTarget(), pt = Math.max(pBase, limitsNow().protein || 0); // pt = the day-type goal (1.5 to 1.9 g/kg), never below your doctor's minimum
       const pEl = document.getElementById('foodTotalProtein');
-      const pHit = isNum(t.protein) && t.protein >= pt;
+      const pHit = isNum(t.protein) && t.protein >= pt, pMin = isNum(t.protein) && t.protein >= pBase;
       pEl.innerText = fmtFood(t.protein);
-      pEl.className = `text-base font-bold ${pHit ? 'text-emerald-400' : 'text-white'}`;
+      pEl.className = `text-base font-bold ${pMin ? 'text-emerald-400' : 'text-white'}`;
       document.getElementById('proteinTargetLabel').innerText = `/ ${fmtFood(pt)} g`;
       const pBar = document.getElementById('proteinBar');
       pBar.style.width = `${Math.min(100, ((t.protein || 0) / pt) * 100)}%`;
-      pBar.className = `h-full rounded-full ${pHit ? 'bg-emerald-500' : 'bg-rose-400'}`;
+      pBar.className = `h-full rounded-full ${pHit ? 'bg-emerald-500' : pMin ? 'bg-teal-400' : 'bg-rose-400'}`;
       document.getElementById('proteinRemaining').innerText = !isNum(t.protein)
-        ? `Target ${fmtFood(pt)} g a day`
-        : (pHit ? `Target reached${t.protein > pt ? ` (+${fmtFood(t.protein - pt)} g)` : ''}` : `${fmtFood(pt - t.protein)} g to go`);
+        ? `Target ${fmtFood(pt)} g a day${pt > pBase ? ` (minimum ${fmtFood(pBase)} g)` : ''}`
+        : (pHit ? `Day goal reached${t.protein > pt ? ` (+${fmtFood(t.protein - pt)} g)` : ''}`
+          : pMin ? `Minimum ${fmtFood(pBase)} g reached \u00b7 ${fmtFood(pt - t.protein)} g more for your ${fmtFood(pt)} g day goal`
+          : `${fmtFood(pBase - t.protein)} g to your ${fmtFood(pBase)} g minimum${pt > pBase ? ` (day goal ${fmtFood(pt)} g)` : ''}`);
 
       // calories vs the floor (editable, otherwise your Visbody BMR)
       const fl = calorieFloorInfo();
