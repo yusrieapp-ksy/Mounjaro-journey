@@ -2690,7 +2690,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.10.0';
+    const APP_VERSION = '10.11.0';
     const $id = id => document.getElementById(id);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -6338,6 +6338,9 @@ without prior written permission from the copyright owner.</pre>
     function getEffectiveSteps(rec) { const s = rec && isNum(rec.steps) && rec.steps > 0 ? rec.steps : null; return s !== null ? { steps: s, est: false } : { steps: DEFAULT_STEP_BASELINE, est: true }; }
     // walking burn from steps: about 0.0005 kcal per kg per step, +13% with 1 kg ankle weights
     const stepCalories = (steps, kg, ankle) => Math.round(steps * kg * 0.0005 * (ankle ? 1.13 : 1));
+    // The minimum daily protein (your doctor's number, or the phase floor). The Advisor judges days against this.
+    // proteinTargetFor() below is the higher DAY GOAL (1.5 to 1.9 g/kg by day type) and stays a reference on the Food tab.
+    const proteinMinFor = (date, savedBase) => (isNum(savedBase) && savedBase > 0 ? savedBase : proteinTarget());
     function proteinTargetFor(date, baseOverride) {
       const base = isNum(baseOverride) && baseOverride > 0 ? baseOverride : proteinTarget();
       if (prefs.proteinByMode === false) return base;
@@ -6615,19 +6618,19 @@ without prior written permission from the copyright owner.</pre>
       const calCls = cal === null ? 'text-white' : (L.calMax && cal > L.calMax ? 'text-rose-400' : (L.calMin && cal >= L.calMin ? 'text-emerald-400' : 'text-white'));
       const water = rec.water > 0 ? rec.water : null;
       grid.innerHTML = cell('kcal', cal, L.calMax ? `max ${L.calMax.toLocaleString()}` : 'kcal', calCls)
-        + cell('Protein', rec.protein ?? null, `of ${fmtFood(L.protein)} g`, isNum(rec.protein) && rec.protein >= L.protein ? 'text-emerald-400' : 'text-white')
+        + cell('Protein', rec.protein ?? null, `of ${fmtFood(L.protein)} g`, isNum(rec.protein) && rec.protein >= L.protein ? 'text-emerald-400' : isNum(rec.protein) && rec.protein >= proteinTarget() ? 'text-teal-300' : 'text-white')
         + cell('Fat', rec.fat ?? null, L.fat ? `max ${fmtFood(L.fat)} g` : 'g', isNum(rec.fat) && L.fat && rec.fat > L.fat ? 'text-rose-400' : 'text-white')
         + cell('Sugar', rec.sugar ?? null, `max ${fmtFood(L.sugar)} g`, isNum(rec.sugar) && rec.sugar > L.sugar ? 'text-rose-400' : 'text-white')
         + cell('Water', water, `of ${waterTarget().toLocaleString()} ml`, water !== null && water >= waterTarget() ? 'text-emerald-400' : 'text-white');
       const days = Array.from({ length: 7 }, (_, i) => addDaysStr(today, -i)).map(d => logs.find(l => l.date === d)).filter(r => r && isNum(r.protein));
-      const hit = days.filter(r => r.protein >= (isNum(r.proteinTarget) && r.proteinTarget > 0 ? r.proteinTarget : L.protein)).length;
+      const hit = days.filter(r => r.protein >= proteinMinFor(r.date, r.proteinTarget)).length;
       const was = d => { const r = logs.find(l => l.date === d); return !!r && (r.calories != null || r.protein != null || r.fat != null || r.sugar != null || r.water > 0); };
       let sd = was(today) ? today : addDaysStr(today, -1), streak = 0;
       while (was(sd) && streak < 400) { streak++; sd = addDaysStr(sd, -1); }
       renderGlanceSteps();
       const stEl = document.getElementById('glanceStreak');
       if (stEl) { stEl.classList.toggle('hidden', streak < 2); stEl.innerHTML = `<i class="fa-solid fa-fire"></i> ${streak}-day streak`; }
-      document.getElementById('glanceNote').innerText = days.length ? `7-day protein average: ${fmtFood(days.reduce((a, r) => a + r.protein, 0) / days.length)} g (${hit} of ${days.length} logged days on target)` : 'Log protein on the Food tab to see your 7-day average here.';
+      document.getElementById('glanceNote').innerText = days.length ? `7-day protein average: ${fmtFood(days.reduce((a, r) => a + r.protein, 0) / days.length)} g (${hit} of ${days.length} logged days met your minimum)` : 'Log protein on the Food tab to see your 7-day average here.';
     }
 
     function renderWeeklyVsTargets(byDate, today) {
@@ -7185,6 +7188,7 @@ without prior written permission from the copyright owner.</pre>
       FOOD_METRICS.sugar.target = sugarMax(); FOOD_METRICS.water.target = waterTarget();
       const protTarget = d => proteinTargetFor(d, byDate.get(d)?.proteinTarget); // base from the day it was logged, raised for that day's type
       const calT = d => calTargetFor(d);
+      const protMin = d => proteinMinFor(d, byDate.get(d)?.proteinTarget); // the minimum; protTarget above is the day goal
 
       // Tiles: average per logged day for every metric; the active one is highlighted.
       const keyOf = { sugar: 'sugar', calories: 'calories', protein: 'protein', fat: 'fat', water: 'water' };
@@ -7195,7 +7199,10 @@ without prior written permission from the copyright owner.</pre>
         if (vals.length && id === 'sugar') sub = `${vals.filter(v => v > m.target).length} of ${vals.length} over cap`;
         if (vals.length && id === 'water') sub = `${vals.filter(v => v >= m.target).length} of ${vals.length} on target`;
         if (vals.length && id === 'calories') sub = `${days.filter(d => { const v = valueOf(d, 'calories'), t = calT(d); return v !== null && t && Math.abs(v / t - 1) <= 0.10; }).length} of ${vals.length} within 10% of target`;
-        if (vals.length && id === 'protein') sub = `${days.filter(d => { const v = valueOf(d, 'protein'); return v !== null && v >= protTarget(d); }).length} of ${vals.length} on target`;
+        if (vals.length && id === 'protein') {
+          const nMin = days.filter(d => { const v = valueOf(d, 'protein'); return v !== null && v >= protMin(d); }).length, nGoal = days.filter(d => { const v = valueOf(d, 'protein'); return v !== null && v >= protTarget(d); }).length;
+          sub = days.every(d => protTarget(d) === protMin(d)) ? `${nMin} of ${vals.length} on target` : `${nMin} of ${vals.length} met minimum \u00b7 ${nGoal} at day goal`;
+        }
         const active = foodSummary.metric === id;
         const shown = avg === null ? '—' : (id === 'sugar' || id === 'fat' || id === 'protein' ? avg.toFixed(1) : Math.round(avg).toLocaleString());
         return `<button type="button" onclick="setFoodMetric('${id}')" aria-pressed="${active}" class="p-2.5 rounded-xl border text-left ${active ? 'bg-slate-800 border-accent' : 'bg-slate-900/60 border-slate-700'}">
@@ -7216,7 +7223,7 @@ without prior written permission from the copyright owner.</pre>
       const barColor = (v, d) => {
         if (v === null) return m.color;
         if (foodSummary.metric === 'calories') { const t = calT(d); if (!t) return m.color; const r = v / t; return Math.abs(r - 1) <= 0.10 ? '#10b981' : r > 1.10 ? '#f43f5e' : '#f59e0b'; }
-        if (foodSummary.metric === 'protein') return v >= protTarget(d) ? '#10b981' : '#fb7185';
+        if (foodSummary.metric === 'protein') return v >= protTarget(d) ? '#10b981' : v >= protMin(d) ? '#2dd4bf' : '#fb7185';
         if (foodSummary.metric === 'sugar') return v > m.target ? '#f43f5e' : '#f59e0b';
         if (foodSummary.metric === 'water') return v >= m.target ? '#10b981' : '#38bdf8';
         return m.color;
@@ -7229,11 +7236,11 @@ without prior written permission from the copyright owner.</pre>
         datasets.push({ type: 'line', label: 'Target', data: days.map(calT), borderColor: '#94a3b8', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5, stepped: true });
         caption = "Dashed line is each day's own calorie target. Green bars landed within 10% of it, amber were under, red over. Badges: R rest, \u00bd half, D dumbbell, M maintenance.";
       } else if (m.target != null) {
-        datasets.push({ type: 'line', label: 'Target', data: foodSummary.metric === 'protein' ? days.map(protTarget) : Array(n).fill(m.target), borderColor: m.targetColor, borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5, stepped: foodSummary.metric === 'protein' ? 'middle' : false });
+        datasets.push({ type: 'line', label: foodSummary.metric === 'protein' ? 'Day goal' : 'Target', data: foodSummary.metric === 'protein' ? days.map(protTarget) : Array(n).fill(m.target), borderColor: m.targetColor, borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5, stepped: foodSummary.metric === 'protein' ? 'middle' : false });
         caption = foodSummary.metric === 'sugar'
           ? `Dashed line is your ${fmtFood(m.target)} g daily limit. Red bars went over it.`
           : (foodSummary.metric === 'protein'
-            ? 'Dashed line is your protein target for each day. Green bars reached it.'
+            ? "Dashed line is your protein goal for each day (it rises on active days). Green bars reached it, teal bars met your minimum, red bars fell short of the minimum."
             : `Dashed line is your ${fmtFood(m.target)} ml daily goal. Green bars reached it.`);
       } else if (logged.length > 1) {
         const avg = logged.reduce((a, b) => a + b, 0) / logged.length;
@@ -7687,35 +7694,36 @@ without prior written permission from the copyright owner.</pre>
         items.push({
           id: 'water', label: 'Hydration', icon: 'fa-droplet', color: 'text-cyan-400', weight: 20,
           ratio: ratioOf(hit, eligible.length), value: eligible.length ? `${hit} / ${eligible.length} days` : 'Too early',
-          detail: `Goal ${SCORE_TARGETS.water.toLocaleString()} ml a day.${avg !== null ? ` Average on logged days: ${avg.toLocaleString()} ml.` : ' Nothing logged yet.'}`,
+          detail: `Goal ${SCORE_TARGETS.water.toLocaleString()} ml a day.${avg !== null ? ` Average on logged days: ${avg.toLocaleString()} ml.` : ' Nothing logged yet.'} Today counts once met.`,
           tips: ['Keep a 500 ml bottle in sight and log each refill. Finishing one before lunch makes the rest of the day easier.',
                  'Close. Front-load it: one bottle before lunch, one mid-afternoon, one with dinner.']
         });
       }
       {
-        const logged = elapsed.filter(d => isNum(food.get(d)?.sugar));
+        const logged = elapsed.filter(d => isNum(food.get(d)?.sugar) && (d < today || food.get(d).sugar > SCORE_TARGETS.sugar)); // today counts once the cap is already passed
         const ok = logged.filter(d => food.get(d).sugar <= SCORE_TARGETS.sugar).length;
-        const avg = logged.length ? logged.reduce((a, d) => a + food.get(d).sugar, 0) / logged.length : null;
+        const avg = elapsed.filter(d => isNum(food.get(d)?.sugar)).length ? elapsed.filter(d => isNum(food.get(d)?.sugar)).reduce((a, d) => a + food.get(d).sugar, 0) / elapsed.filter(d => isNum(food.get(d)?.sugar)).length : null;
         items.push({
           id: 'sugar', label: 'Added sugar', icon: 'fa-cubes-stacked', color: 'text-amber-400', weight: 20,
-          ratio: ratioOf(ok, logged.length), value: logged.length ? `${ok} / ${logged.length} days` : 'No data',
-          detail: `Cap ${SCORE_TARGETS.sugar} g a day.${avg !== null ? ` Average on logged days: ${avg.toFixed(1)} g.` : ' Log sugar to see this.'}`,
+          ratio: ratioOf(ok, logged.length), value: logged.length ? `${ok} / ${logged.length} days` : (isNum(food.get(today)?.sugar) ? 'Too early' : 'No data'),
+          detail: `Cap ${SCORE_TARGETS.sugar} g a day.${avg !== null ? ` Average on logged days: ${avg.toFixed(1)} g.` : ' Log sugar to see this.'} Today counts once the day ends or the cap is passed.`,
           tips: ['Start with drinks: swapping sweet ones for water or unsweetened options removes most added sugar for most people.',
                  'Look at the day or two over the cap. Drinks, sauces and desserts are the usual culprits.']
         });
       }
       {
-        const tgt = d => proteinTargetFor(d, food.get(d)?.proteinTarget);
+        const minOf = d => proteinMinFor(d, food.get(d)?.proteinTarget); // minimum for that day, never the day-type goal
         const has = d => isNum(food.get(d)?.protein);
-        const pass = d => has(d) && food.get(d).protein >= tgt(d);
+        const pass = d => has(d) && food.get(d).protein >= minOf(d);
         // like water, today only counts once the target is already met
         const logged = elapsed.filter(d => has(d) && (d < today || pass(d)));
         const ok = logged.filter(pass).length;
         const avg = elapsed.filter(has).length ? elapsed.filter(has).reduce((a, d) => a + food.get(d).protein, 0) / elapsed.filter(has).length : null;
+        const withData = elapsed.filter(has), minsUsed = [...new Set(withData.map(minOf))], minShown = withData.length ? minOf(withData[withData.length - 1]) : proteinTarget();
         if (logged.length) items.push({
           id: 'protein', label: 'Protein', icon: 'fa-drumstick-bite', color: 'text-rose-400', weight: 15,
           ratio: ratioOf(ok, logged.length), value: `${ok} / ${logged.length} days`,
-          detail: `Target ${fmtFood(proteinTarget())} g a day (as set on the Food tab).${avg !== null ? ` Average on logged days: ${avg.toFixed(1)} g.` : ''}`,
+          detail: `Target ${fmtFood(minShown)} g minimum a day${minsUsed.length > 1 ? ' (changed during the week)' : ''}.${avg !== null ? ` Average on logged days: ${avg.toFixed(1)} g.` : ''} Today counts once it is met.`,
           tips: ['Build each meal around a protein source first, and log it as you go so you can see how far you are from the target.',
                  'Close. A protein-rich snack or one larger portion at your lightest meal usually closes the gap.']
         });
@@ -7726,7 +7734,7 @@ without prior written permission from the copyright owner.</pre>
         items.push({
           id: 'logging', label: 'Food logging', icon: 'fa-pen-to-square', color: 'text-emerald-400', weight: 10,
           ratio: ratioOf(hit, eligible.length), value: eligible.length ? `${hit} / ${eligible.length} days` : 'Too early',
-          detail: 'Days with any food or water entry. Complete logs make every chart more trustworthy.',
+          detail: 'Days with any food or water entry. Today counts once you have logged. Complete logs make every chart more trustworthy.',
           tips: ['Log at the end of each day, even with rough numbers, so the trends can be trusted.',
                  'Nearly there. A two-minute log before bed closes the gaps.']
         });
@@ -7747,13 +7755,13 @@ without prior written permission from the copyright owner.</pre>
         });
       }
       {
-        const logged = elapsed.filter(d => isNum(daily.get(d)?.steps));
+        const logged = elapsed.filter(d => isNum(daily.get(d)?.steps) && (d < today || daily.get(d).steps >= SCORE_TARGETS.steps)); // today counts once the goal is met
         const hit = logged.filter(d => daily.get(d).steps >= SCORE_TARGETS.steps).length;
-        const avg = logged.length ? Math.round(logged.reduce((a, d) => a + daily.get(d).steps, 0) / logged.length) : null;
+        const allSteps = elapsed.filter(d => isNum(daily.get(d)?.steps)), avg = allSteps.length ? Math.round(allSteps.reduce((a, d) => a + daily.get(d).steps, 0) / allSteps.length) : null;
         if (logged.length) items.push({
           id: 'steps', label: 'Daily steps', icon: 'fa-shoe-prints', color: 'text-sky-400', weight: 10,
           ratio: ratioOf(hit, logged.length), value: `${hit} / ${logged.length} days`,
-          detail: `Goal ${SCORE_TARGETS.steps.toLocaleString()} steps. Average on logged days: ${avg.toLocaleString()}.`,
+          detail: `Goal ${SCORE_TARGETS.steps.toLocaleString()} steps. Average on logged days: ${avg.toLocaleString()}. Today counts once met.`,
           tips: ['Add a 10 minute walk after lunch and after dinner; two short walks lift the daily average a lot.',
                  'Close to target. One extra short walk a day would tip it over.']
         });

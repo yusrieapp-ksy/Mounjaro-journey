@@ -5,6 +5,14 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.11.0: Advisor protein uses your minimum
+
+- **Advisor Scorecard protein** now judges each day against your **minimum** (your doctor's number, or the phase floor), the same value its subtitle shows: "Target 100 g minimum a day. Average on logged days: 114 g." A day at 109 g now passes even on a Dumbbell day with a higher day goal. The weekly score and the week-over-week change use the corrected pass rate.
+- **Why the Advisor showed 6 days:** it is a rule, not a bug. Today only counts once it is a success, so a day still short of the target is left out until it ends. The same rule now applies to Hydration, Protein, Steps, Food logging, and Added sugar (today counts once the cap is passed), and each line says so.
+- **Food tab** keeps the dashed day-goal line. Bars are green at the day goal, teal at your minimum, and red below the minimum. The protein tile reads "6 of 7 met minimum · 1 at day goal".
+- **Dash** counts "days met your minimum" and shades today's protein teal between the minimum and the day goal.
+- **Service worker v10.11.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.10.0: one protein story, and a smarter daily Coach
 
 - **Protein now reads the same everywhere.** Your doctor's number is the **minimum**. Your day type (Rest 1.5, Half 1.6, Daily 1.7, Dumbbell 1.9 g/kg) sets a higher **day goal**. The Food tab card now shows the day goal and says which you have reached, for example "Minimum 100 g reached, 35.7 g more for your 150 g day goal". Before, it showed only the minimum while the Coach, pinned bar and Dash used the day goal. The minimum never drops below your doctor's number, and you can still turn day-type protein off in your preferences.
