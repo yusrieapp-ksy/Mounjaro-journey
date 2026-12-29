@@ -5,6 +5,15 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.12.0: smaller losses count, and card labels follow the code
+
+- **Fat share of weight lost** now needs only **0.1 kg (100 g)** of loss between your last two Visbody scans (was 1 kg). It still uses Visbody weight and fat mass only.
+- **Small-delta guard.** A loss under 1 kg shows the percentage in a neutral colour with "Small delta (< 1 kg): estimate sensitive to scan noise". Under 0.1 kg, no change, or weight gain shows the dash with "Needs at least 0.1 kg (100 g) of loss between scans". If fat mass rose while weight fell, the card says so instead of showing a negative amount.
+- **Wider view.** With 3 or more scans the card adds "Last 3 scans: X% fat (Y kg lost)" to smooth out single-scan noise.
+- **Labels follow the code.** The 0.5 to 1.0% a week band, the 4-week pace window, the 2-week minimum, the gauge scale and the 5 kg milestone now come from constants at the top of the body analytics code, so the Recomposition card, the Goal projection and their notes cannot drift apart.
+- **Diurnal offset badge** shows how many same-day scale and scan pairs it averages.
+- **Service worker v10.12.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.11.0: Advisor protein uses your minimum
 
 - **Advisor Scorecard protein** now judges each day against your **minimum** (your doctor's number, or the phase floor), the same value its subtitle shows: "Target 100 g minimum a day. Average on logged days: 114 g." A day at 109 g now passes even on a Dumbbell day with a higher day goal. The weekly score and the week-over-week change use the corrected pass rate.

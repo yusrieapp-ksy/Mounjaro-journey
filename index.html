@@ -537,7 +537,7 @@ without prior written permission from the copyright owner.
           <div id="projPaths" class="space-y-1.5 text-[11px] text-slate-400"></div>
           <p id="projCheck" class="text-[11px] text-slate-400"></p>
           <div id="projOther" class="space-y-0.5 text-[11px] text-slate-400"></div>
-          <p class="text-[10px] text-slate-500">Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows 0.5 to 1.0% a week (a general reference). Dose changes are not modelled. Not medical advice.</p>
+          <p id="projDisclaimer" class="text-[10px] text-slate-500">Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows 0.5 to 1.0% a week (a general reference). Dose changes are not modelled. Not medical advice.</p>
         </div>
 
         <!-- Body recomposition, loss pace, goal ETA -->
@@ -548,23 +548,25 @@ without prior written permission from the copyright owner.
               <div class="text-[10px] text-slate-400">Fat share of weight lost</div>
               <div id="reRatio" class="text-base font-bold text-white">&ndash;</div>
               <div id="reRatioSub" class="text-[10px] text-slate-500"></div>
+              <div id="reRatioNote" class="text-[10px] text-amber-400"></div>
+              <div id="reRatioTrend" class="text-[10px] text-slate-400"></div>
             </div>
             <div class="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700">
-              <div class="text-[10px] text-slate-400">Pace, last 4 weeks</div>
+              <div id="rePaceLabel" class="text-[10px] text-slate-400">Pace, last 4 weeks</div>
               <div id="rePace" class="text-base font-bold text-white">&ndash;</div>
               <div id="rePaceSub" class="text-[10px] text-slate-500"></div>
             </div>
           </div>
           <div>
             <div class="relative h-2.5 rounded-full bg-slate-800 overflow-hidden">
-              <div class="absolute inset-y-0 bg-emerald-500/40" style="left:33.33%;width:33.33%"></div>
+              <div id="paceBand" class="absolute inset-y-0 bg-emerald-500/40" style="left:33.33%;width:33.33%"></div>
               <div id="paceMarker" class="absolute -top-0.5 w-1 h-3.5 rounded bg-white hidden" style="left:0%"></div>
             </div>
-            <div class="flex justify-between text-[9px] text-slate-500 mt-0.5"><span>0</span><span>0.5</span><span>1.0</span><span>1.5 %/wk</span></div>
+            <div id="paceAxis" class="relative h-3 text-[9px] text-slate-500 mt-0.5"><span style="position:absolute;left:0">0</span><span style="position:absolute;left:33.33%;transform:translateX(-50%)">0.5</span><span style="position:absolute;left:66.66%;transform:translateX(-50%)">1.0</span><span style="position:absolute;right:0">1.5 %/wk</span></div>
             <p id="rePaceZone" class="text-[11px] text-slate-400 mt-1"></p>
           </div>
           <p id="reEta" class="text-[11px] text-slate-300"></p>
-          <p class="text-[10px] text-slate-500">The 0.5 to 1.0% a week band is a general reference, not medical advice. Visbody readings vary between scans, so judge the fat share over several scans, and follow your doctor's guidance.</p>
+          <p id="reDisclaimer" class="text-[10px] text-slate-500">The 0.5 to 1.0% a week band is a general reference, not medical advice. Visbody readings vary between scans, so judge the fat share over several scans, and follow your doctor's guidance.</p>
         </div>
 
         <!-- Chart 1: Weight Trend (AM Fasted vs Clinic Visbody) -->
@@ -2597,7 +2599,7 @@ without prior written permission from the copyright owner.</pre>
       else setKpiDelta('kpiBfmDelta', 'flat', 'fa-minus', 'No change');
 
       const smm = latest.smm - base.smm;
-      if (Math.abs(smm) <= 0.3) setKpiDelta('kpiSmmDelta', 'neutral', 'fa-shield', 'Maintained lean mass');
+      if (Math.abs(smm) <= SMM_STEADY_KG) setKpiDelta('kpiSmmDelta', 'neutral', 'fa-shield', 'Maintained lean mass');
       else if (smm > 0) setKpiDelta('kpiSmmDelta', 'good', 'fa-arrow-up', `${smm.toFixed(1)} kg gained`);
       else setKpiDelta('kpiSmmDelta', 'bad', 'fa-arrow-down', `${Math.abs(smm).toFixed(1)} kg lost`);
 
@@ -2668,7 +2670,7 @@ without prior written permission from the copyright owner.</pre>
       const offs = diurnalOffsets();
       if (!offs.length) { badge.innerText = 'Diurnal Offset: —'; return; }
       const avg = offs.reduce((a, b) => a + b, 0) / offs.length;
-      badge.innerText = `Diurnal Offset ~ ${avg >= 0 ? '+' : ''}${avg.toFixed(1)} kg`;
+      badge.innerText = `Diurnal Offset ~ ${avg >= 0 ? '+' : ''}${avg.toFixed(1)} kg (${offs.length} pair${offs.length === 1 ? '' : 's'})`;
     }
 
     /* ==========================================================================
@@ -2690,8 +2692,17 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.11.0';
+    const APP_VERSION = '10.12.0';
     const $id = id => document.getElementById(id);
+    /* Body analytics constants. Every subtitle on the Recomposition and Goal cards is built from these. */
+    const FAT_SHARE_MIN_LOSS_KG = 0.1;   // least weight lost between two Visbody scans for a fat share
+    const FAT_SHARE_NOISE_KG = 1.0;      // below this the estimate is flagged as sensitive to scan noise
+    const FAT_SHARE_TREND_SCANS = 3;     // wider view: first to last of the latest N scans
+    const PACE_WINDOW_DAYS = 28, PACE_MIN_SPAN_DAYS = 14, PACE_AXIS_MAX = 1.5; // weigh-in window, least span, gauge scale (% a week)
+    const PACE_BAND = { lo: 0.5, hi: 1.0 }; // usual loss band, % of bodyweight a week
+    const MILESTONE_KG = 5, SMM_STEADY_KG = 0.3;
+    const paceBandText = () => `${PACE_BAND.lo.toFixed(1)} to ${PACE_BAND.hi.toFixed(1)}`;
+    const spanText = d => (d % 7 === 0 ? `${d / 7} week${d === 7 ? '' : 's'}` : `${d} days`);
     const fmtWhen = iso => { try { return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
     const fmtBytes = n => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
     const agoText = ms => { const m = Math.round(ms / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; const d = Math.round(h / 24); return `${d} day${d === 1 ? '' : 's'} ago`; };
@@ -8355,7 +8366,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const pace = weightPace(appState.amScaleLogs, today), toGo = Math.max(0, cw - tw), sw = Number(profile.startWeight);
       const out = { cw, tw, toGo, pace, sw: sw > 0 ? sw : null, reached: cw <= tw, lastLog: am.length ? am[am.length - 1].date : null };
       const wk = pct => (toGo > 0 ? Math.log(tw / cw) / Math.log(1 - pct / 100) : 0), at = w => addDaysStr(today, Math.round(w * 7));
-      out.slowWeeks = wk(0.5); out.fastWeeks = wk(1.0); out.slowDate = at(out.slowWeeks); out.fastDate = at(out.fastWeeks);
+      out.slowWeeks = wk(PACE_BAND.lo); out.fastWeeks = wk(PACE_BAND.hi); out.slowDate = at(out.slowWeeks); out.fastDate = at(out.fastWeeks);
       out.trendWeeks = pace && pace.kg > 0.05 && toGo > 0 ? toGo / pace.kg : null; out.trendDate = out.trendWeeks ? at(out.trendWeeks) : null;
       const td = profile.targetDate;
       if (td && td > today && toGo > 0) { out.weeksLeft = (parseLocalDate(td) - parseLocalDate(today)) / (7 * 86400000); out.neededKg = toGo / out.weeksLeft; out.neededPct = out.neededKg / cw * 100; }
@@ -8553,7 +8564,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
         const st = reached ? ['Reached', 'emerald'] : !pc ? ['Needs data', 'slate'] : pc.pct < 0.1 ? ['Not gaining', 'amber'] : pc.pct < 0.25 ? ['Slow gain', 'amber'] : pc.pct <= 0.5 ? ['Lean pace', 'emerald'] : ['Gaining fast', 'rose'];
         chip(st[0], st[1]);
         const wks = pc && pc.kg > 0.02 && toGo > 0 ? toGo / pc.kg : null, c2 = (l, v, sub) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-bold text-white">${v}</div><div class="text-[10px] text-slate-500">${sub}</div></div>`;
-        q('projGrid').innerHTML = c2('To go', reached ? 'Done' : `${r1p(toGo)} kg`, `${r1p(cw)} \u2192 ${r1p(tw)} kg`) + c2('Your pace', pc ? `${pc.kg > 0 ? '+' : ''}${pc.kg.toFixed(2)} kg/wk` : '\u2013', pc ? `${pc.pct.toFixed(2)}%/wk${pc.n < 3 ? ' \u00b7 low confidence' : ''}` : 'needs 2+ weights over 2 weeks') + c2('Reach target', wks ? shortDate(addDaysStr(today, Math.round(wks * 7))) : '\u2013', wks ? `about ${Math.round(wks)} weeks` : 'at your pace');
+        q('projGrid').innerHTML = c2('To go', reached ? 'Done' : `${r1p(toGo)} kg`, `${r1p(cw)} \u2192 ${r1p(tw)} kg`) + c2('Your pace', pc ? `${pc.kg > 0 ? '+' : ''}${pc.kg.toFixed(2)} kg/wk` : '\u2013', pc ? `${pc.pct.toFixed(2)}%/wk${pc.n < 3 ? ' \u00b7 low confidence' : ''}` : `needs 2+ weights over ${spanText(PACE_MIN_SPAN_DAYS)}`) + c2('Reach target', wks ? shortDate(addDaysStr(today, Math.round(wks * 7))) : '\u2013', wks ? `about ${Math.round(wks)} weeks` : 'at your pace');
         q('projAim').textContent = `Lean bulk: aim for about ${(cw * 0.0025).toFixed(2)} to ${(cw * 0.005).toFixed(2)} kg of gain a week (0.25 to 0.5% of bodyweight). Gaining faster than that tends to add more fat than muscle.`;
         q('projPaths').innerHTML = ''; q('projCheck').textContent = '';
         createOrUpdateChart('chartProjection', { type: 'line', data: { labels: [], datasets: [{ label: 'Actual', data: [] }] }, options: {} });
@@ -8562,7 +8573,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       chip(gp.status[0], gp.status[1]);
       const cell = (l, v, sub) => `<div class="p-2 bg-slate-800/80 rounded-xl border border-slate-700"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-bold text-white">${v}</div><div class="text-[10px] text-slate-500">${sub || ''}</div></div>`;
       q('projGrid').innerHTML = cell('To go', gp.reached ? 'Done' : `${r1p(gp.toGo)} kg`, `${r1p(gp.cw)} \u2192 ${r1p(gp.tw)} kg`)
-        + cell('Your pace', gp.pace ? `${gp.pace.kg.toFixed(2)} kg/wk` : '\u2013', gp.pace ? `${gp.pace.pct.toFixed(2)}%/wk${gp.pace.n < 3 ? ' \u00b7 low confidence' : ''}` : 'needs 2+ weights over 2 weeks')
+        + cell('Your pace', gp.pace ? `${gp.pace.kg.toFixed(2)} kg/wk` : '\u2013', gp.pace ? `${gp.pace.pct.toFixed(2)}%/wk${gp.pace.n < 3 ? ' \u00b7 low confidence' : ''}` : `needs 2+ weights over ${spanText(PACE_MIN_SPAN_DAYS)}`)
         + cell('Reach target', gp.trendDate ? shortDate(gp.trendDate) : '\u2013', gp.trendWeeks ? `about ${Math.round(gp.trendWeeks)} weeks` : 'at your pace');
       // This week's aim
       const nw = nextWeighDate(gp.lastLog);
@@ -8581,7 +8592,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       if (gp.trendDate) rows.push(row(rowSw(C.pace, 'solid'), 'At your pace', `${shortDate(gp.trendDate, true)} \u00b7 ${gp.pace.kg.toFixed(2)} kg/wk`));
       if (gp.neededKg) rows.push(row(rowSw(C.need, 'dashed'), 'Needed for your date', `${shortDate(profile.targetDate, true)} \u00b7 ${gp.neededKg.toFixed(2)} kg/wk`));
       rows.push(row(rowSw(C.target, 'dotted'), 'Target', `${r1p(gp.tw)} kg`));
-      if (showBand) rows.push(row('<span class="inline-block w-6 h-2.5 rounded-sm shrink-0" style="background:rgba(148,163,184,.35)"></span>', 'Usual range (0.5 to 1.0%/wk)', `${shortDate(gp.fastDate, true)} to ${shortDate(gp.slowDate, true)}`));
+      if (showBand) rows.push(row('<span class="inline-block w-6 h-2.5 rounded-sm shrink-0" style="background:rgba(148,163,184,.35)"></span>', `Usual range (${paceBandText()}%/wk)`, `${shortDate(gp.fastDate, true)} to ${shortDate(gp.slowDate, true)}`));
       q('projPaths').innerHTML = rows.join('');
       const firstAm = appState.amScaleLogs.filter(l => isNum(l.amWeight)).map(l => l.date).sort()[0];
       const wkSince = firstAm ? Math.round((parseLocalDate(today) - parseLocalDate(firstAm)) / (7 * 86400000)) : 0;
@@ -8598,7 +8609,7 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       const needPath = gp.neededKg ? toTarget(k => (k >= gp.weeksLeft ? gp.tw : gp.cw - gp.neededKg * k)) : null;
       const endDots = (path, col) => Array.from({ length: n }, (_, i) => (path && i === path.end ? 6 : 0));
       const ds = [];
-      if (showBand) ds.push({ label: 'Usual range', data: band(1.0), borderWidth: 0, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(148,163,184,0.22)', noPill: true }, { label: 'Usual range low', data: band(0.5), borderWidth: 0, pointRadius: 0, noPill: true });
+      if (showBand) ds.push({ label: 'Usual range', data: band(PACE_BAND.hi), borderWidth: 0, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(148,163,184,0.22)', noPill: true }, { label: 'Usual range low', data: band(PACE_BAND.lo), borderWidth: 0, pointRadius: 0, noPill: true });
       ds.push({ label: 'Actual (AM)', data: actual, borderColor: C.actual, backgroundColor: C.actual, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, spanGaps: true });
       if (pacePath) ds.push({ label: 'At your pace', data: pacePath.arr, borderColor: C.pace, backgroundColor: C.pace, borderWidth: 3, pointRadius: endDots(pacePath), pointHoverRadius: 5 });
       if (needPath) ds.push({ label: 'Needed for date', data: needPath.arr, borderColor: C.need, backgroundColor: C.need, borderWidth: 2.5, borderDash: [7, 4], pointRadius: endDots(needPath), pointHoverRadius: 5 });
@@ -8711,11 +8722,11 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
 
     /* ---- body recomposition, pace, goal ETA, scan age ---- */
     function weightPace(logs, today) {
-      const t0 = parseLocalDate(addDaysStr(today, -28)).getTime();
+      const t0 = parseLocalDate(addDaysStr(today, -PACE_WINDOW_DAYS)).getTime();
       const pts = logs.filter(l => isNum(l.amWeight) && parseLocalDate(l.date).getTime() >= t0).map(l => ({ x: (parseLocalDate(l.date).getTime() - t0) / 86400000, y: l.amWeight }));
       if (pts.length < 2) return null;
       const xs = pts.map(p => p.x);
-      if (Math.max(...xs) - Math.min(...xs) < 14) return null;
+      if (Math.max(...xs) - Math.min(...xs) < PACE_MIN_SPAN_DAYS) return null;
       const n = pts.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = pts.reduce((a, p) => a + p.y, 0) / n;
       const slope = pts.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / pts.reduce((a, p) => a + (p.x - mx) ** 2, 0); // kg per day
       return { kg: -slope * 7, pct: (-slope * 7 / my) * 100, n };
@@ -8728,38 +8739,59 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       el.textContent = `Last scan: ${shortDate(last.date, true)} \u00b7 ${d === 0 ? 'today' : d === 1 ? '1 day ago' : `${d} days ago`}${d > 30 ? ' \u00b7 time for a tape check' : ''}`;
       el.style.color = d > 30 ? '#fbbf24' : '';
     }
+    // Fat share of weight lost between two Visbody scans. Only Visbody weight and fat mass are used.
+    function fatShareOf(p, c) {
+      if (!p || !c || ![p.weight, c.weight, p.bfm, c.bfm].every(isNum)) return { state: 'missing' };
+      const dW = Math.round((c.weight - p.weight) * 100) / 100, dF = Math.round((c.bfm - p.bfm) * 100) / 100; // rounded so 0.1 kg is not lost to floating point
+      if (dW > 0) return { state: 'gain' };
+      const loss = -dW;
+      if (!(loss >= FAT_SHARE_MIN_LOSS_KG)) return { state: 'small' }; // no change or too little loss: never divide by ~0
+      const fatLost = -dF, ratio = fatLost / loss;
+      return { state: 'ok', loss, fatLost, ratio, pct: Math.round(Math.max(0, ratio) * 100), small: loss < FAT_SHARE_NOISE_KG };
+    }
     function renderBodyAnalytics() {
       const q = id => document.getElementById(id); if (!q('rePace')) return;
-      const r1 = v => Math.round(v * 10) / 10, setCls = (id, c) => { q(id).className = `text-base font-bold ${c}`; };
+      const r1 = v => Math.round(v * 10) / 10, fk = v => (Math.abs(v) < 1 ? String(Math.round(v * 100) / 100) : String(r1(v))), setCls = (id, c) => { q(id).className = `text-base font-bold ${c}`; };
+      const shareTxt = s => (s.ratio > 1 ? '100%+' : `${s.pct}%`);
       const sc = appState.visbodyScans.filter(x => isNum(x.weight) && isNum(x.bfm)).sort((a, b) => a.date.localeCompare(b.date));
-      q('reRatio').textContent = '\u2013'; setCls('reRatio', 'text-white');
+      const need = `Needs at least ${FAT_SHARE_MIN_LOSS_KG} kg (${Math.round(FAT_SHARE_MIN_LOSS_KG * 1000)} g) of loss between scans`;
+      q('reRatio').textContent = '\u2013'; setCls('reRatio', 'text-white'); q('reRatioNote').textContent = ''; q('reRatioTrend').textContent = '';
       if (sc.length < 2) q('reRatioSub').textContent = 'Needs 2 scans with weight and fat mass';
       else {
-        const p = sc[sc.length - 2], c = sc[sc.length - 1], dW = c.weight - p.weight, dF = c.bfm - p.bfm;
-        if (dW <= -1) {
-          const ratio = dF / dW, pct = Math.round(Math.max(0, ratio) * 100);
-          q('reRatio').textContent = ratio > 1 ? '100%+' : `${pct}%`;
-          setCls('reRatio', pct >= 70 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400');
-          q('reRatioSub').textContent = `${r1(-dF)} kg of fat in ${r1(-dW)} kg lost (${shortDate(p.date)} to ${shortDate(c.date)})`;
-        } else q('reRatioSub').textContent = dW > 0 ? 'Weight rose between the last two scans' : 'Needs at least 1 kg of loss between scans';
+        const p = sc[sc.length - 2], c = sc[sc.length - 1], s = fatShareOf(p, c);
+        if (s.state === 'ok') {
+          q('reRatio').textContent = shareTxt(s);
+          setCls('reRatio', s.small ? 'text-slate-300' : s.pct >= 70 ? 'text-emerald-400' : s.pct >= 50 ? 'text-amber-400' : 'text-rose-400');
+          q('reRatioSub').textContent = (s.fatLost >= 0 ? `${fk(s.fatLost)} kg of fat in ${fk(s.loss)} kg lost` : `Fat mass rose ${fk(-s.fatLost)} kg while weight fell ${fk(s.loss)} kg`) + ` (${shortDate(p.date)} to ${shortDate(c.date)})`;
+          if (s.small) q('reRatioNote').textContent = `Small delta (< ${FAT_SHARE_NOISE_KG} kg): estimate sensitive to scan noise`;
+        } else q('reRatioSub').textContent = s.state === 'gain' ? `Weight rose between the last two scans. ${need}` : need;
+        if (sc.length >= FAT_SHARE_TREND_SCANS) { // a longer baseline smooths out single-scan noise
+          const f = sc[sc.length - FAT_SHARE_TREND_SCANS], t = fatShareOf(f, c);
+          if (t.state === 'ok') q('reRatioTrend').textContent = `Last ${FAT_SHARE_TREND_SCANS} scans: ${shareTxt(t)} fat (${fk(t.loss)} kg lost)${t.small ? ', small delta' : ''}`;
+        }
       }
-      const today = localDateStr(), pace = weightPace(appState.amScaleLogs, today), mk = q('paceMarker');
+      const today = localDateStr(), pace = weightPace(appState.amScaleLogs, today), mk = q('paceMarker'), bandTxt = paceBandText();
+      q('rePaceLabel').textContent = `Pace, last ${spanText(PACE_WINDOW_DAYS)}`;
+      q('paceBand').style.left = `${PACE_BAND.lo / PACE_AXIS_MAX * 100}%`; q('paceBand').style.width = `${(PACE_BAND.hi - PACE_BAND.lo) / PACE_AXIS_MAX * 100}%`;
+      { const pos = v => `${v / PACE_AXIS_MAX * 100}%`; q('paceAxis').innerHTML = `<span style="position:absolute;left:0">0</span><span style="position:absolute;left:${pos(PACE_BAND.lo)};transform:translateX(-50%)">${PACE_BAND.lo.toFixed(1)}</span><span style="position:absolute;left:${pos(PACE_BAND.hi)};transform:translateX(-50%)">${PACE_BAND.hi.toFixed(1)}</span><span style="position:absolute;right:0">${PACE_AXIS_MAX.toFixed(1)} %/wk</span>`; }
+      q('reDisclaimer').textContent = `The ${bandTxt}% a week band is a general reference, not medical advice. Visbody readings vary between scans, so judge the fat share over several scans, and follow your doctor's guidance.`;
+      if (q('projDisclaimer')) q('projDisclaimer').textContent = `Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows ${bandTxt}% a week (a general reference). Dose changes are not modelled. Not medical advice.`;
       if (pace) {
-        const losing = pace.pct > 0, zone = pace.pct < 0.5 ? 'Below the usual 0.5 to 1.0% band' : pace.pct <= 1.0 ? 'Inside the usual 0.5 to 1.0% band' : 'Faster than the usual 0.5 to 1.0% band';
+        const losing = pace.pct > 0, zone = pace.pct < PACE_BAND.lo ? `Below the usual ${bandTxt}% band` : pace.pct <= PACE_BAND.hi ? `Inside the usual ${bandTxt}% band` : `Faster than the usual ${bandTxt}% band`;
         q('rePace').textContent = losing ? `${pace.pct.toFixed(2)} %/wk` : 'Not losing';
-        setCls('rePace', !losing || pace.pct < 0.5 ? 'text-amber-400' : pace.pct <= 1.0 ? 'text-emerald-400' : 'text-rose-400');
+        setCls('rePace', !losing || pace.pct < PACE_BAND.lo ? 'text-amber-400' : pace.pct <= PACE_BAND.hi ? 'text-emerald-400' : 'text-rose-400');
         q('rePaceSub').textContent = `${Math.abs(pace.kg).toFixed(2)} kg/wk ${losing ? 'down' : 'up'}, ${pace.n} weigh-ins`;
-        q('rePaceZone').textContent = losing ? zone : 'Weight is flat or rising over the last 4 weeks';
-        mk.classList.remove('hidden'); mk.style.left = `${Math.min(1, Math.max(0, pace.pct / 1.5)) * 100}%`;
+        q('rePaceZone').textContent = losing ? zone : `Weight is flat or rising over the last ${spanText(PACE_WINDOW_DAYS)}`;
+        mk.classList.remove('hidden'); mk.style.left = `${Math.min(1, Math.max(0, pace.pct / PACE_AXIS_MAX)) * 100}%`;
       } else {
         q('rePace').textContent = '\u2013'; setCls('rePace', 'text-white');
-        q('rePaceSub').textContent = 'Needs 2+ AM weights over at least 2 weeks'; q('rePaceZone').textContent = ''; mk.classList.add('hidden');
+        q('rePaceSub').textContent = `Needs 2+ AM weights over at least ${spanText(PACE_MIN_SPAN_DAYS)}`; q('rePaceZone').textContent = ''; mk.classList.add('hidden');
       }
       const tw = Number(profile.targetWeight), sw = Number(profile.startWeight);
       const am = [...appState.amScaleLogs].filter(l => isNum(l.amWeight)).sort((a, b) => a.date.localeCompare(b.date));
       const cw = am.length ? am[am.length - 1].amWeight : (sc.length ? sc[sc.length - 1].weight : null), out = [];
       if (cw !== null && isFinite(tw) && tw > 0 && cw <= tw) out.push('You have reached your target weight.');
-      if (cw !== null && isFinite(sw) && sw > cw) { const lost = sw - cw, next = Math.floor(lost / 5) * 5 + 5; out.push(`Lost ${r1(lost)} kg so far. Next 5 kg milestone: ${r1(sw - next)} kg (${r1(next - lost)} kg to go).`); }
+      if (cw !== null && isFinite(sw) && sw > cw) { const lost = sw - cw, next = Math.floor(lost / MILESTONE_KG) * MILESTONE_KG + MILESTONE_KG; out.push(`Lost ${r1(lost)} kg so far. Next ${MILESTONE_KG} kg milestone: ${r1(sw - next)} kg (${r1(next - lost)} kg to go).`); }
       q('reEta').textContent = out.join(' ');
     }
 
