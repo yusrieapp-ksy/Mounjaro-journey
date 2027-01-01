@@ -325,6 +325,18 @@ without prior written permission from the copyright owner.
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+    /* v10.13 */
+    #quickFab { position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 35; width: 52px; height: 52px; }
+    #quickFab:not(.hidden) { display: flex; }
+    #dotGrid button { aspect-ratio: 1 / 1; border-radius: 9999px; padding: 0; min-width: 0; }
+    @media print {
+      body > *:not(#clinicBriefModal):not(script) { display: none !important; }
+      #clinicBriefModal { position: static !important; display: block !important; background: #fff !important; backdrop-filter: none !important; }
+      #clinicBriefModal > div { max-height: none !important; border: 0 !important; background: #fff !important; box-shadow: none !important; }
+      #clinicBriefModal .brief-no-print { display: none !important; }
+      #clinicBriefSheet { overflow: visible !important; color: #000 !important; font-size: 11pt !important; }
+      #clinicBriefSheet * { color: #000 !important; background: transparent !important; border-color: #999 !important; }
+    }
   </style>
 </head>
 
@@ -394,14 +406,6 @@ without prior written permission from the copyright owner.
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
-        <div id="backupBanner" class="hidden glass-card p-3 rounded-2xl border border-amber-800/60 bg-amber-950/60 space-y-2">
-          <div class="flex items-start gap-2 text-xs text-amber-200"><i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i><span id="backupBannerText"></span></div>
-          <div class="flex gap-2">
-            <button type="button" onclick="exportJsonBackup()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold text-xs py-2 rounded-xl border border-slate-700">Export backup now</button>
-            <button type="button" onclick="snoozeBackupBanner()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs rounded-xl border border-slate-700">Later</button>
-          </div>
-        </div>
-
         <div id="apptChip" class="hidden glass-card p-3 rounded-2xl border border-slate-800 flex items-center gap-2 text-xs text-slate-300"><i class="fa-solid fa-calendar-check text-cyan-400"></i><span id="apptChipText"></span></div>
 
         <div id="prepCard" class="hidden relative overflow-hidden rounded-2xl border border-cyan-800/50 bg-gradient-to-br from-cyan-950/50 via-slate-900/70 to-slate-900/60 p-4 space-y-3"></div>
@@ -429,12 +433,6 @@ without prior written permission from the copyright owner.
 
         <div id="phaseStrip" class="hidden"></div>
         <div id="fitBadge" class="hidden"></div>
-
-        <!-- v10: one-tap quick log -->
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="openQuickWeight()" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-weight-scale text-cyan-400"></i> + Weight</button>
-          <button type="button" onclick="quickWater(250)" class="glass-card flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-slate-800/80 text-xs font-semibold text-white"><i class="fa-solid fa-droplet text-sky-400"></i> + Water 250 ml</button>
-        </div>
 
         <!-- KPI Cards Grid: six cards, 2x3 on a phone and 3x2 on a wider screen -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -540,6 +538,13 @@ without prior written permission from the copyright owner.
           <p id="projDisclaimer" class="text-[10px] text-slate-500">Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows 0.5 to 1.0% a week (a general reference). Dose changes are not modelled. Not medical advice.</p>
         </div>
 
+        <!-- v10.13: Deep Dive (collapsed by default, state remembered) -->
+        <div class="space-y-3">
+          <button type="button" id="deepDiveToggle" onclick="toggleDeepDive()" aria-expanded="false" aria-controls="deepDiveBody" class="glass-card w-full flex items-center justify-between gap-2 p-4 rounded-2xl border border-slate-800 text-left touch-target">
+            <span class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-microscope text-emerald-400"></i> Deep Dive <span class="text-[10px] font-normal text-slate-400">Recomposition, pace and weight trend</span></span>
+            <i id="deepDiveChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+          </button>
+          <div id="deepDiveBody" class="hidden space-y-6">
         <!-- Body recomposition, loss pace, goal ETA -->
         <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
           <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-person-running text-emerald-400"></i> Recomposition &amp; pace</h2>
@@ -586,6 +591,9 @@ without prior written permission from the copyright owner.
             <canvas id="chartWeightTrend"></canvas>
           </div>
           <div id="amLegend" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-400"></div>
+        </div>
+
+          </div>
         </div>
 
         <!-- v10.5.0: steps and distance trend -->
@@ -1263,7 +1271,8 @@ without prior written permission from the copyright owner.
                 </div>
                 <button type="button" onclick="addFoodEntry()" class="w-full bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold text-xs py-2 rounded-xl border border-slate-700">+ Add to today</button>
                 <div id="mealMultRow" style="display:none" class="preset-ui items-center gap-1.5 text-[11px] text-slate-400"><span>Saved meal portion</span><button type="button" data-mult="0.5" onclick="setFoodMult(0.5)">0.5×</button><button type="button" data-mult="1" onclick="setFoodMult(1)">1×</button><button type="button" data-mult="1.5" onclick="setFoodMult(1.5)">1.5×</button><button type="button" data-mult="2" onclick="setFoodMult(2)">2×</button></div>
-                <button type="button" onclick="copyPrevMeals()" class="preset-ui w-full flex items-center justify-center gap-2 text-xs font-semibold py-2 rounded-xl border border-dashed border-slate-600 bg-slate-800/40 text-slate-300 active:bg-slate-800"><i class="fa-solid fa-clone text-cyan-400"></i> Copy yesterday's meals</button>
+                <button type="button" onclick="repeatYesterday()" class="preset-ui w-full flex items-center justify-center gap-2 text-xs font-semibold py-2 rounded-xl border border-dashed border-slate-600 bg-slate-800/40 text-slate-300 active:bg-slate-800"><i class="fa-solid fa-clone text-cyan-400"></i> Repeat yesterday</button>
+                <div id="repeatMsg" class="preset-ui hidden text-[11px] text-amber-400"></div>
                 <div id="foodRecent" class="preset-ui flex flex-wrap gap-1.5"></div>
                 <div id="foodMealSplit" class="hidden space-y-1"></div>
                 <div id="foodEntryList" class="space-y-1.5"></div>
@@ -1366,7 +1375,14 @@ without prior written permission from the copyright owner.
               <h2 class="text-base font-bold text-white">Virtual Advisor Engine</h2>
               <p class="text-xs text-slate-400">Live clinical, pharmacokinetic & posture cross-data synthesis</p>
             </div>
+            <button type="button" onclick="openClinicBrief()" class="ml-auto flex-none touch-target inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2"><i class="fa-solid fa-file-medical"></i> Clinic Brief</button>
           </div>
+        </div>
+
+        <!-- v10.13: Weekly Review -->
+        <div id="weeklyReviewCard" class="glass-card p-4 rounded-2xl border border-slate-800 space-y-2">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-cyan-400"></i> Weekly Review <span id="weeklyReviewWeek" class="text-[10px] font-normal text-slate-400"></span></h3>
+          <div id="weeklyReviewBody" class="space-y-1.5 text-xs text-slate-300 leading-relaxed"></div>
         </div>
 
         <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-2.5">
@@ -1432,7 +1448,7 @@ without prior written permission from the copyright owner.
 
         <!-- Weekly Scorecard -->
         <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-4">
-          <div class="flex justify-between items-center gap-2">
+          <div id="scoreWeekHeader" data-swipe-header="1" class="flex justify-between items-center gap-2">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-award text-indigo-400"></i> Scorecard
             </h3>
@@ -1446,6 +1462,18 @@ without prior written permission from the copyright owner.
           <div class="space-y-2" id="advisorTargetsList"></div>
           <div id="advisorSuggestions" class="space-y-2"></div>
           <p class="text-[10px] leading-relaxed text-slate-500">Score = share of this week's targets you hit, weighted: hydration 20, sugar 20, circuit 20, food logging 10, steps 10, medication checklist 10, weigh-in 10. Items with no data and days you have not finished yet are not counted against you.</p>
+        </div>
+        <!-- v10.13: 12-week consistency -->
+        <div class="glass-card p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-table-cells text-teal-400"></i> 12-Week Consistency</h3><span id="dotSummary" class="text-[10px] text-slate-400"></span></div>
+          <div class="flex flex-wrap gap-1.5" id="dotTabs"></div>
+          <div class="flex gap-2 items-start">
+            <div class="grid text-[9px] text-slate-500 text-center" style="grid-template-rows:repeat(7,1fr);row-gap:3px;width:10px"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div id="dotGrid" class="flex-1 min-w-0 grid" style="grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px"></div>
+          </div>
+          <div class="flex justify-between text-[9px] text-slate-500"><span>12 weeks ago</span><span>This week</span></div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>Met</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>Logged, not met</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-slate-700"></span>Not logged or upcoming</span></div>
+          <div id="dotReadout" class="text-[11px] text-slate-300 min-h-[1rem]">Tap a dot to see that day.</div>
         </div>
         <p class="px-1 text-[11px] leading-relaxed text-slate-500">These notes summarise your own logged numbers for personal tracking. They are not medical advice. Talk to your prescriber before changing a dose or stopping any medication.</p>
       </section>
@@ -2181,6 +2209,47 @@ without prior written permission from the copyright owner.</pre>
     </div>
   </div>
 
+  <!-- v10.13: floating quick-log button and sheet -->
+  <button type="button" id="quickFab" onclick="openQuickLog()" aria-label="Quick log" class="hidden rounded-full bg-cyan-600 hover:bg-cyan-500 text-white shadow-xl shadow-cyan-900/50 flex items-center justify-center"><i class="fa-solid fa-plus text-lg"></i></button>
+  <div id="quickLogModal" class="sheet-modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-end justify-center" onclick="if(event.target===this)closeQuickLog()">
+    <div class="glass-card p-5 border border-slate-800 space-y-3">
+      <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">Quick log</h2><button type="button" onclick="closeQuickLog()" aria-label="Close" class="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800 touch-target"><i class="fa-solid fa-xmark text-sm"></i></button></div>
+      <button type="button" onclick="quickLogWater()" class="w-full flex items-center justify-center gap-2 bg-slate-800 border border-slate-700 rounded-xl text-sm font-semibold text-white" style="min-height:44px"><i class="fa-solid fa-droplet text-sky-400"></i> +250 ml water</button>
+      <div class="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-2">
+        <div class="text-xs font-semibold text-slate-300 flex items-center gap-2"><i class="fa-solid fa-drumstick-bite text-rose-400"></i> Quick protein</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="qlProtein" inputmode="decimal" min="1" max="500" step="0.1" placeholder="grams, e.g. 25" aria-label="Protein in grams" class="bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs text-white" style="min-height:44px">
+          <input type="text" id="qlLabel" maxlength="40" placeholder="Quick protein" aria-label="Label" class="bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs text-white" style="min-height:44px">
+        </div>
+        <button type="button" onclick="quickLogProtein()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs rounded-xl" style="min-height:44px">Add to today</button>
+      </div>
+      <div class="p-3 bg-slate-900/70 border border-slate-800 rounded-xl space-y-2">
+        <div class="text-xs font-semibold text-slate-300 flex items-center gap-2"><i class="fa-solid fa-weight-scale text-cyan-400"></i> Log AM weight</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="qlWeight" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg" aria-label="Weight in kg" class="bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs text-white" style="min-height:44px">
+          <input type="date" id="qlDate" aria-label="Weigh-in date" class="bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs text-white" style="min-height:44px">
+        </div>
+        <button type="button" onclick="quickLogWeight()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs rounded-xl" style="min-height:44px">Save weight</button>
+      </div>
+      <button type="button" onclick="quickLogBonus()" class="w-full flex items-center justify-center gap-2 bg-slate-800 border border-slate-700 rounded-xl text-sm font-semibold text-white" style="min-height:44px"><i class="fa-solid fa-person-swimming text-violet-400"></i> Add Bonus Activity</button>
+    </div>
+  </div>
+
+  <!-- v10.13: Clinic Brief -->
+  <div id="clinicBriefModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-end justify-center" onclick="if(event.target===this)closeClinicBrief()">
+    <div class="w-full max-w-2xl max-h-[92vh] flex flex-col glass-card border border-slate-800 rounded-t-3xl">
+      <div class="brief-no-print flex items-center justify-between gap-2 p-4 pb-2">
+        <h2 class="text-base font-bold text-white">Clinic Brief</h2>
+        <button type="button" onclick="closeClinicBrief()" aria-label="Close" class="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800 touch-target"><i class="fa-solid fa-xmark text-sm"></i></button>
+      </div>
+      <div id="clinicBriefSheet" class="flex-1 overflow-y-auto px-4 pb-3 text-xs text-slate-200 space-y-3"></div>
+      <div class="brief-no-print grid grid-cols-2 gap-2 p-4 pt-2">
+        <button type="button" onclick="copyClinicBrief()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs rounded-xl" style="min-height:44px"><i class="fa-solid fa-copy mr-1.5"></i>Copy Brief</button>
+        <button type="button" onclick="window.print()" class="bg-slate-800 border border-slate-700 text-slate-100 font-semibold text-xs rounded-xl" style="min-height:44px"><i class="fa-solid fa-print mr-1.5"></i>Print / PDF</button>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT APPLICATION CORE -->
   <script>
     /* ==========================================================================
@@ -2692,7 +2761,7 @@ without prior written permission from the copyright owner.</pre>
        Safety copies (snapshots, recently deleted) live in a separate small database, so the main
        data schema is untouched.
        ========================================================================== */
-    const APP_VERSION = '10.12.0';
+    const APP_VERSION = '10.13.0';
     const $id = id => document.getElementById(id);
     /* Body analytics constants. Every subtitle on the Recomposition and Goal cards is built from these. */
     const FAT_SHARE_MIN_LOSS_KG = 0.1;   // least weight lost between two Visbody scans for a fat share
@@ -2779,16 +2848,13 @@ without prior written permission from the copyright owner.</pre>
         }
       } catch (e) { storageProtected = false; }
     }
-    function backupAgeMs() {
-      const t = prefs.lastBackupAt ? Date.parse(prefs.lastBackupAt) : (prefs.lastBackup ? Date.parse(prefs.lastBackup + 'T12:00:00') : NaN);
-      return isFinite(t) ? Date.now() - t : null;
-    }
+    function backupAgeMs() { const t = backupTs(); return t === null ? null : Date.now() - t; }
     async function renderDataSafety() {
       const pill = $id('dsStoragePill'); if (!pill) return;
       pill.textContent = storageProtected ? 'iOS Storage Protected' : 'Standard';
       pill.className = 'mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ' + (storageProtected ? 'border-emerald-700/60 text-emerald-300 bg-emerald-950/50' : 'border-slate-600 text-slate-300 bg-slate-800');
       const ms = backupAgeMs();
-      { const dd = ms === null ? null : Math.floor(ms / 86400000); $id('dsLast').textContent = dd === null ? 'Never' : dd <= 0 ? 'Today' : dd === 1 ? '1 day ago' : `${dd} days ago`; $id('dsLast').title = prefs.lastBackupAt ? fmtWhen(prefs.lastBackupAt) : (prefs.lastBackup || ''); }
+      { const dd = ms === null ? null : Math.floor(ms / 86400000), bt = backupTs(); $id('dsLast').textContent = dd === null ? 'Never' : `${localDateStr(new Date(bt))} (${dd <= 0 ? 'today' : dd === 1 ? '1 day ago' : `${dd} days ago`})`; $id('dsLast').title = dd === null ? '' : fmtWhen(new Date(bt).toISOString()); }
       $id('dsLast').style.color = ms === null ? '#fb7185' : ms > 7 * 86400000 ? '#fbbf24' : '';
       try { const p = await buildBackupPayload(); $id('dsSize').textContent = fmtBytes(JSON.stringify(p).length); } catch (e) { /* ignore */ }
       let usage = '';
@@ -3819,6 +3885,11 @@ without prior written permission from the copyright owner.</pre>
         if (st.length >= 2 && !movementShown) { const avg = Math.round(st.reduce((a, b) => a + b, 0) / st.length); if (avg < stepGoal() * 0.75) add(3, 'fa-shoe-prints', '#38bdf8', `Steps averaged ${avg.toLocaleString()} over the last ${st.length} days (goal ${stepGoal().toLocaleString()}). Keep a step floor.`, 'tab-dailylog'); }
         if (phNow === 'maintenance' && !driftShown) { const te = tapeEntries(), lt = te[te.length - 1]; if (!lt || dayDiff(lt.date, today) >= 8) add(3, 'fa-ruler', '#ff5d6c', 'Weekly tape is due: navel and narrowest waist, hip and neck.', 'tape'); }
       }
+      { // v10.13: one quiet backup reminder (JSON only) once the last backup is 30 days old, or missing
+        const hasData = (appState.visbodyScans.length + appState.amScaleLogs.length + appState.mjShots.length) > 0, bt = backupTs();
+        const bd = bt === null ? null : Math.floor((Date.now() - bt) / 86400000);
+        if (hasData && (bt === null || bd >= BACKUP_NUDGE_DAYS)) add(3.5, 'fa-floppy-disk', '#fbbf24', bt === null ? 'No JSON backup recorded yet. Tap to export.' : `Backup reminder: last JSON backup was ${bd} days ago. Tap to export.`, 'export');
+      }
       try { // v10.10: day-level coaching
         const dm = dayModeOf(today), dmLabel = DAY_MODES[dm].label, r1d = v => Math.round(v * 10) / 10;
         const stepsLogged = rec && isNum(rec.steps) && rec.steps > 0 ? rec.steps : null, goal = stepGoal();
@@ -3845,7 +3916,7 @@ without prior written permission from the copyright owner.</pre>
       const html = items.length ? items.map(it => `<button type="button" onclick="coachGo('${it.go}')" class="w-full flex items-start gap-3 text-left p-2.5 rounded-xl border border-slate-700 bg-slate-800/60"><span class="w-8 h-8 rounded-xl flex items-center justify-center flex-none" style="background:${it.c}22"><i class="fa-solid ${it.i}" style="color:${it.c}"></i></span><span class="text-xs text-slate-200 leading-snug pt-1.5">${esc(it.t)}</span></button>`).join('') : '<p class="text-[11px] text-slate-400">Nothing needs your attention right now.</p>';
       ['coachList', 'advisorCoachList'].forEach(id => { const e = $id(id); if (e) e.innerHTML = html; });
     }
-    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else if (tab === 'tape') goLogTape(); else if (String(tab).startsWith('med:')) openAddMedModal(String(tab).slice(4)); else switchTab(tab); }
+    function coachGo(tab) { playSfx('click'); if (tab === 'summary') openPlainSummary(); else if (tab === 'tape') goLogTape(); else if (String(tab).startsWith('med:')) openAddMedModal(String(tab).slice(4)); else if (tab === 'export') exportJsonBackup(); else switchTab(tab); }
 
     /* ---- plain-English summary for an appointment ---- */
     let summaryText = '';
@@ -3963,6 +4034,7 @@ without prior written permission from the copyright owner.</pre>
       switchTab('tab-dashboard');
       registerServiceWorker();
       initSwipes();
+      initV1013();
       initSheets();
       renderMealChips();
       bootSafety();
@@ -6617,7 +6689,7 @@ without prior written permission from the copyright owner.</pre>
         : `Your last backup was ${days} days ago. Export a fresh copy so a deleted app or cleared Safari data cannot take your history.`;
     }
     function snoozeBackupBanner() { prefs.backupSnooze = addDaysStr(localDateStr(), 1); LS.set('vmt_prefs', prefs); renderBackupBanner(); }
-    function markBackedUp() { hideBackupSnack(); prefs.lastBackup = localDateStr(); prefs.lastBackupAt = new Date().toISOString(); prefs.backupSnooze = null; LS.set('vmt_prefs', prefs); renderBackupBanner(); renderDataSafety(); }
+    function markBackedUp() { hideBackupSnack(); prefs.lastBackup = localDateStr(); prefs.lastBackupAt = new Date().toISOString(); prefs.backupSnooze = null; LS.set('vmt_prefs', prefs); LS.set(BACKUP_TS_KEY, Date.now()); renderBackupBanner(); renderDataSafety(); if (typeof renderCoach === 'function') renderCoach(); }
 
     async function renderTodayGlance() {
       const grid = document.getElementById('glanceGrid'); if (!grid) return;
@@ -6664,12 +6736,236 @@ without prior written permission from the copyright owner.</pre>
           return `<div class="text-slate-300 font-medium">${lab}</div><div class="text-right font-bold ${a === null ? 'text-slate-500' : cls[judge(a)]}">${f(a)}</div><div class="text-right text-slate-300">${f(b)}</div><div class="text-right text-slate-400">${tg}</div>`; }).join('') + '</div>';
     }
 
+    /* ==========================================================================
+       v10.13: Deep Dive, quick log, backup nudge, 12-week grid, weekly review, clinic brief, repeat yesterday, header swipes
+       ========================================================================== */
+    const BACKUP_TS_KEY = 'morphx_last_json_backup_ts', BACKUP_NUDGE_DAYS = 30, DEEP_DIVE_KEY = 'morphx_dash_deep_dive_open';
+    function backupTs() { // newest of the dedicated key and the older preference fields; null when never backed up
+      const a = Number(LS.get(BACKUP_TS_KEY, 0)) || 0, b = prefs.lastBackupAt ? Date.parse(prefs.lastBackupAt) : (prefs.lastBackup ? Date.parse(prefs.lastBackup + 'T12:00:00') : NaN);
+      const t = Math.max(a, isFinite(b) ? b : 0); return t > 0 ? t : null;
+    }
+
+    /* ---- Deep Dive ---- */
+    function setDeepDive(open, persist) {
+      const b = $id('deepDiveBody'); if (!b) return;
+      b.classList.toggle('hidden', !open); $id('deepDiveToggle').setAttribute('aria-expanded', open ? 'true' : 'false'); $id('deepDiveChevron').style.transform = open ? 'rotate(180deg)' : '';
+      if (persist) LS.set(DEEP_DIVE_KEY, !!open);
+      if (open) requestAnimationFrame(() => { // charts drawn while hidden have no width, so draw them again once visible
+        try { renderDashboardCharts(); renderBodyAnalytics(); } catch (e) { /* keep the page usable */ }
+        ['chartWeightTrend'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) { c.resize(); c.update('none'); } });
+      });
+    }
+    function toggleDeepDive() { playSfx('click'); setDeepDive($id('deepDiveBody').classList.contains('hidden'), true); }
+
+    /* ---- floating quick log ---- */
+    function openQuickLog() { playSfx('click'); $id('qlDate').value = localDateStr(); ['qlProtein', 'qlLabel', 'qlWeight'].forEach(i => { $id(i).value = ''; }); $id('quickLogModal').classList.remove('hidden'); }
+    function closeQuickLog() { $id('quickLogModal').classList.add('hidden'); }
+    async function quickLogWater() { closeQuickLog(); await quickWater(250); if (typeof renderCoach === 'function') renderCoach(); }
+    async function quickLogProtein() {
+      const g = Number($id('qlProtein').value), label = ($id('qlLabel').value || '').trim() || 'Quick protein';
+      if (!(g > 0) || g > 500) { showToast('Enter protein in grams, between 1 and 500.', 'warn'); return; }
+      const today = localDateStr(), inp = $id('foodLogDate');
+      if (inp.value !== today) { inp.value = today; await loadFoodLogForDate(); }
+      addFoodEntry({ label, calories: null, protein: g, fat: null, sugar: null }); // the same handler the Food tab uses
+      closeQuickLog(); renderTodayGlance(); if (typeof renderCoach === 'function') renderCoach();
+    }
+    async function quickLogWeight() {
+      const w = $id('qlWeight').value, d = $id('qlDate').value || localDateStr();
+      if (w === '') { showToast('Enter your weight in kg.', 'warn'); return; }
+      $id('fastAmScaleDate').value = d; $id('fastAmScaleWeight').value = w; fastedManual = null;
+      await saveAmFastedScaleEntry(); // same saving, checks and messages as the Protocol tab form
+      if ($id('fastAmScaleWeight').value === '') closeQuickLog(); // stays open when the entry was rejected
+    }
+    function quickLogBonus() {
+      closeQuickLog(); $id('dailyLogDateInput').value = localDateStr(); switchTab('tab-dailylog');
+      setTimeout(() => { const c = $id('bonusActivityCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+    }
+
+    /* ---- repeat yesterday ---- */
+    async function repeatYesterday() {
+      playSfx('click');
+      const date = foodDate(), msg = $id('repeatMsg'); msg.classList.add('hidden');
+      let rec = null; try { rec = await dbGet('foodLogs', addDaysStr(date, -1)); } catch (e) { return; }
+      const meals = rec && Array.isArray(rec.entries) ? rec.entries.filter(e => !e.src) : []; // food items only: water and auto-logged supplements stay out
+      if (!meals.length) { msg.innerHTML = 'No food logged yesterday. <button type="button" onclick="copyPrevMeals()" class="underline text-cyan-400">Copy the latest earlier day instead</button>'; msg.classList.remove('hidden'); return; }
+      copySource = rec; doCopyMeals('merge'); // adds to what is already logged, never replaces it
+    }
+    function shiftFoodDay(step) { const i = $id('foodLogDate'); i.value = addDaysStr(i.value || localDateStr(), step); playSfx('click'); loadFoodLogForDate(); showToast(shortDate(i.value, true)); }
+
+    /* ---- header swipes: 50 px across, and clearly more sideways than vertical, so scrolling is never hijacked ---- */
+    function attachHeaderSwipe(el, onNext, onPrev) {
+      if (!el || el.dataset.swipeBound) return; el.dataset.swipeBound = '1'; el.setAttribute('data-swipe-header', '1');
+      let g = null;
+      el.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length === 1 && !e.target.closest('input,select,textarea,canvas,.overflow-x-auto,#foodRecent') ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y; g = null;
+        if (Math.abs(dx) < 50 || !(Math.abs(dx) > Math.abs(dy) * 1.5)) return;
+        if (dx < 0) onNext(); else onPrev();
+      }, { passive: true });
+    }
+    function initV1013() {
+      setDeepDive(!!LS.get(DEEP_DIVE_KEY, false), false);
+      const fab = $id('quickFab'); if (fab) fab.classList.remove('hidden');
+      attachHeaderSwipe($id('scoreWeekHeader'), () => shiftScoreWeek(1), () => shiftScoreWeek(-1));
+      const dl = $id('dailyLogDateInput'), fd = $id('foodLogDate');
+      if (dl) attachHeaderSwipe(dl.parentElement, () => changeDailyLogDate(1), () => changeDailyLogDate(-1));
+      if (fd) attachHeaderSwipe(fd.parentElement, () => shiftFoodDay(1), () => shiftFoodDay(-1));
+    }
+
+    /* ---- one set of weekly numbers, shared by the Weekly Review and the Clinic Brief ---- */
+    let advCtxCache = null;
+    function weekStats(monday, ctx) {
+      const today = localDateStr(), week = Array.from({ length: 7 }, (_, i) => addDaysStr(monday, i)), el = week.filter(d => d <= today), f = ctx.food, dl = ctx.daily;
+      const avg = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), counts = (d, good) => d < today || good; // today counts once it is a success, like the scorecard
+      const pMin = d => proteinMinFor(d, f.get(d)?.proteinTarget), pDays = el.filter(d => isNum(f.get(d)?.protein) && counts(d, f.get(d).protein >= pMin(d)));
+      const wDays = el.filter(d => (f.get(d)?.water || 0) > 0 && counts(d, f.get(d).water >= SCORE_TARGETS.water));
+      const sDays = el.filter(d => isNum(f.get(d)?.sugar) && (d < today || f.get(d).sugar > SCORE_TARGETS.sugar));
+      const stDays = el.filter(d => isNum(dl.get(d)?.steps) && counts(d, dl.get(d).steps >= SCORE_TARGETS.steps));
+      const kDays = el.filter(d => d < today && isNum(f.get(d)?.calories) && f.get(d).calories > 0);
+      const foodLogged = d => { const r = f.get(d); return !!r && (r.calories != null || r.protein != null || r.fat != null || r.sugar != null || (r.water || 0) > 0); };
+      const exFor = d => dl.get(d)?.circuit || (isDumbbellMode(dayModeOf(d)) ? getDefaultExercises('dumbbell') : getDefaultExercises());
+      const full = el.filter(d => { const l = exFor(d); return l.length > 0 && l.every(e => (dl.get(d)?.exercises || {})[e.id]); }).length;
+      return {
+        elapsed: el.length, avgProtein: avg(pDays.map(d => f.get(d).protein)), proteinDays: pDays.length, proteinMet: pDays.filter(d => f.get(d).protein >= pMin(d)).length, minProtein: pDays.length ? pMin(pDays[pDays.length - 1]) : proteinTarget(),
+        avgWater: avg(wDays.map(d => f.get(d).water)), waterDays: wDays.length, waterMet: wDays.filter(d => f.get(d).water >= SCORE_TARGETS.water).length,
+        avgSugar: avg(sDays.map(d => f.get(d).sugar)), sugarDays: sDays.length, sugarMet: sDays.filter(d => f.get(d).sugar <= SCORE_TARGETS.sugar).length,
+        avgSteps: avg(stDays.map(d => dl.get(d).steps)), stepDays: stDays.length, stepMet: stDays.filter(d => dl.get(d).steps >= SCORE_TARGETS.steps).length,
+        avgIntake: avg(kDays.map(d => f.get(d).calories)), avgBurn: avg(kDays.map(d => energyBalanceFor(d, f.get(d).calories).total)), kDays: kDays.length,
+        foodDays: el.filter(foodLogged).length, circuitsFull: full
+      };
+    }
+
+    /* ---- Weekly Review ---- */
+    function renderWeeklyReview() {
+      const host = $id('weeklyReviewBody'); if (!host || !advCtxCache) return;
+      const { ctx, monday, cur } = advCtxCache, s = weekStats(monday, ctx), p = weekStats(addDaysStr(monday, -7), ctx);
+      const r0 = v => Math.round(v).toLocaleString(), r1 = v => String(Math.round(v * 10) / 10), lines = [];
+      $id('weeklyReviewWeek').textContent = scoreWeekOffset === 0 ? 'This week' : `Week of ${shortDate(monday)}`;
+      if (s.avgIntake !== null && s.avgBurn !== null) {
+        const bal = Math.round(s.avgIntake - s.avgBurn), dI = p.avgIntake !== null ? s.avgIntake - p.avgIntake : null;
+        lines.push(['fa-scale-balanced', `Energy: ${r0(s.avgIntake)} kcal average intake against about ${r0(s.avgBurn)} kcal estimated burn, an estimated ${bal <= 0 ? 'deficit' : 'surplus'} of ${r0(Math.abs(bal))} kcal a day. ${dI === null ? 'No prior-week intake to compare.' : Math.abs(dI) < 5 ? 'Intake is level with the prior week.' : `Intake is ${dI > 0 ? 'up' : 'down'} ${r0(Math.abs(dI))} kcal on the prior week.`}`]);
+      } else lines.push(['fa-scale-balanced', 'Energy: not enough completed, logged days yet to compare intake with estimated burn.']);
+      const sc = appState.visbodyScans.filter(x => isNum(x.weight) && isNum(x.bfm)).sort((a, b) => a.date.localeCompare(b.date)), fs = sc.length >= 2 ? fatShareOf(sc[sc.length - 2], sc[sc.length - 1]) : { state: 'missing' };
+      const fsTxt = fs.state === 'ok' ? ` Fat share of weight lost over the last two scans: ${fs.ratio > 1 ? '100%+' : fs.pct + '%'}${fs.small ? ' (small delta)' : ''}.` : '';
+      lines.push(['fa-drumstick-bite', s.avgProtein === null ? `Protein: nothing logged yet against the ${r1(s.minProtein)} g minimum.${fsTxt}` : `Protein: ${r1(s.avgProtein)} g average against a ${r1(s.minProtein)} g minimum, met on ${s.proteinMet} of ${s.proteinDays} logged days${p.avgProtein !== null ? ` (prior week ${r1(p.avgProtein)} g)` : ''}.${fsTxt}`]);
+      const rated = (cur.items || []).filter(i => isNum(i.ratio)).sort((a, b) => a.ratio - b.ratio), low = rated[0];
+      const FOCUS = {
+        water: `hydration. Reach ${SCORE_TARGETS.water.toLocaleString()} ml on more days.`, sugar: `added sugar. Stay under ${SCORE_TARGETS.sugar} g on more days.`, protein: `the protein minimum. Reach ${r1(s.minProtein)} g on every logged day.`,
+        logging: 'food logging. Log every day, even roughly.', circuit: `the core and posture circuit. Complete the full circuit on ${SCORE_TARGETS.circuitDays} days.`, steps: `daily steps. Reach ${SCORE_TARGETS.steps.toLocaleString()} steps on more days.`,
+        meds: 'the medication checklist. Tick each due item daily.', weighin: 'the AM weigh-in. Log one fasted weight on your weigh-in day.'
+      };
+      lines.push(['fa-bullseye', !low ? 'Next week focus: log a few days to generate a focus.' : low.ratio >= 1 ? 'Next week focus: keep the current routine. Every scored target was met.' : `Next week focus: ${FOCUS[low.id] || low.label + '.'} This was the lowest target at ${Math.round(low.ratio * 100)}%.`]);
+      host.innerHTML = lines.map(([ic, t]) => `<p class="flex gap-2"><i class="fa-solid ${ic} text-cyan-400 mt-0.5 w-3.5 flex-none text-center"></i><span>${esc(t)}</span></p>`).join('');
+    }
+
+    /* ---- 12-week consistency grid (84 days, Monday to Sunday columns) ---- */
+    let dotMetric = 'protein', dotPick = null, dotCells = [];
+    const DOT_TABS = [['protein', 'Protein minimum'], ['water', 'Hydration'], ['circuit', 'Circuit']];
+    const dotLabel = d => `${parseLocalDate(d).toLocaleDateString('en-GB', { weekday: 'short' })} ${shortDate(d, true)}`;
+    function setDotMetric(m) { dotMetric = m; dotPick = null; playSfx('click'); renderConsistencyGrid(); }
+    function pickDot(i) { dotPick = i; renderConsistencyGrid(); }
+    function dotInfo(d, metric, ctx, today) {
+      if (d > today) return { st: 'future', txt: 'upcoming' };
+      const f = ctx.food.get(d), dl = ctx.daily.get(d);
+      if (metric === 'protein') {
+        if (!isNum(f?.protein)) return { st: 'none', txt: 'no protein logged' };
+        const min = proteinMinFor(d, f.proteinTarget), met = f.protein >= min, t = `${Math.round(f.protein * 10) / 10} g (minimum ${Math.round(min * 10) / 10} g)`;
+        return met ? { st: 'met', txt: `${t}: met` } : d === today ? { st: 'none', txt: `${t}: today, still in progress` } : { st: 'unmet', txt: `${t}: not met` };
+      }
+      if (metric === 'water') {
+        if (!(f?.water > 0)) return { st: 'none', txt: 'no water logged' };
+        const goal = SCORE_TARGETS.water, t = `${f.water.toLocaleString()} ml (goal ${goal.toLocaleString()} ml)`;
+        return f.water >= goal ? { st: 'met', txt: `${t}: met` } : d === today ? { st: 'none', txt: `${t}: today, still in progress` } : { st: 'unmet', txt: `${t}: not met` };
+      }
+      const mode = dayModeOf(d);
+      if (!dl) return { st: 'none', txt: 'no daily record' };
+      if (mode === 'rest' || mode === 'maintenance') return { st: 'none', txt: `${mode === 'rest' ? 'rest' : 'maintenance'} day, no circuit` };
+      const list = dl.circuit || (isDumbbellMode(mode) ? getDefaultExercises('dumbbell') : getDefaultExercises()), done = list.filter(e => (dl.exercises || {})[e.id]).length, t = `${done} of ${list.length} moves`;
+      return list.length && done === list.length ? { st: 'met', txt: `${t}: full circuit` } : d === today ? { st: 'none', txt: `${t}: today, still in progress` } : { st: 'unmet', txt: `${t}: not a full circuit` };
+    }
+    function renderConsistencyGrid() {
+      const host = $id('dotGrid'); if (!host || !advCtxCache) return;
+      const ctx = advCtxCache.ctx, today = localDateStr(), start = addDaysStr(mondayOf(today), -77);
+      $id('dotTabs').innerHTML = DOT_TABS.map(([k, l]) => `<button type="button" onclick="setDotMetric('${k}')" class="px-3 rounded-full text-[11px] font-semibold border ${k === dotMetric ? 'bg-teal-600 border-teal-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}" style="min-height:32px">${l}</button>`).join('');
+      dotCells = Array.from({ length: 84 }, (_, i) => { const d = addDaysStr(start, i); return { d, ...dotInfo(d, dotMetric, ctx, today) }; });
+      host.innerHTML = dotCells.map((c, i) => `<button type="button" onclick="pickDot(${i})" aria-label="${esc(dotLabel(c.d) + ': ' + c.txt)}" class="${c.st === 'met' ? 'bg-teal-400' : c.st === 'unmet' ? 'bg-slate-600' : 'border border-slate-700'} ${dotPick === i ? 'ring-2 ring-white/70' : ''}"></button>`).join('');
+      const logged = dotCells.filter(c => c.st === 'met' || c.st === 'unmet'), met = logged.filter(c => c.st === 'met').length;
+      $id('dotSummary').textContent = logged.length ? `${met} of ${logged.length} logged days met` : 'No logged days yet';
+      $id('dotReadout').textContent = dotPick === null ? 'Tap a dot to see that day.' : `${dotLabel(dotCells[dotPick].d)} \u00b7 ${dotCells[dotPick].txt}`;
+    }
+
+    /* ---- Clinic Brief ---- */
+    let clinicBriefText = '';
+    async function buildClinicBrief() {
+      const [foods, dailies] = await Promise.all([dbGetAll('foodLogs'), dbGetAll('dailyLogs')]);
+      SCORE_TARGETS.sugar = sugarMax(); SCORE_TARGETS.water = waterTarget(); SCORE_TARGETS.steps = stepGoal();
+      const ctx = { food: new Map(foods.map(f => [f.date, f])), daily: new Map(dailies.map(d => [d.date, d])), ams: appState.amScaleLogs, shots: appState.mjShots, exercises: getDefaultExercises(), meds: effMeds() };
+      const today = localDateStr(), monday = addDaysStr(mondayOf(today), scoreWeekOffset * 7), s = weekStats(monday, ctx), cur = scoreWeek(monday, ctx);
+      const f1 = v => (isNum(v) ? String(Math.round(v * 10) / 10) : 'n/a'), f2 = v => String(Math.round(v * 100) / 100), sgn = v => (v > 0 ? '+' : '') + f1(v), secs = [], name = (profile.name || '').trim();
+      const P = [], last = latestMjShot(), ph = getPhaseState(today), nd = effectiveNextDose();
+      P.push(last ? `Latest dose: ${last.dose} mg on ${CLIN_FMT(String(last.dateTime).slice(0, 10))}` : 'Latest dose: none logged');
+      P.push(`Phase: ${ph.label}${ph.phase === 'active' && ph.days !== null ? ` (day ${ph.days})` : ''}`);
+      P.push(nd ? `Dosing interval: weekly. Next injection: ${CLIN_FMT(nd.date)}${nd.shifted ? ` (${nd.date > nd.std ? 'delayed' : 'moved'} from ${CLIN_FMT(nd.std)})` : ''}` : 'Dosing interval: weekly');
+      P.push(profile.nextAppt ? `Next appointment: ${CLIN_FMT(profile.nextAppt)}${CLIN_TIME_OK(profile.nextApptTime) ? ' at ' + profile.nextApptTime : ''}${profile.apptNote ? ` (${profile.apptNote})` : ''}` : 'Next appointment: not set');
+      if (profile.plannedDoseDate && profile.plannedDose) P.push(`Planned dose change: ${profile.plannedDose} mg from ${CLIN_FMT(profile.plannedDoseDate)}`);
+      secs.push({ t: 'Protocol', lines: P });
+      const W = [], am = [...appState.amScaleLogs].filter(a => isNum(a.amWeight)).sort((a, b) => a.date.localeCompare(b.date)), lastAm = am[am.length - 1], pace = weightPace(appState.amScaleLogs, today);
+      W.push(lastAm ? `Latest AM fasted weight: ${f1(lastAm.amWeight)} kg (${CLIN_FMT(lastAm.date)})` : 'Latest AM fasted weight: none logged');
+      W.push(pace ? `Pace over the last ${spanText(PACE_WINDOW_DAYS)}: ${f2(Math.abs(pace.kg))} kg/wk ${pace.pct > 0 ? 'loss' : 'gain'} (${f2(Math.abs(pace.pct))} %/wk), ${pace.n} weigh-ins` : `Pace over the last ${spanText(PACE_WINDOW_DAYS)}: needs 2+ AM weights over at least ${spanText(PACE_MIN_SPAN_DAYS)}`);
+      const sc = appState.visbodyScans.filter(x => isNum(x.weight)).sort((a, b) => a.date.localeCompare(b.date)), c = sc[sc.length - 1], pr = sc[sc.length - 2];
+      if (c) {
+        W.push(`Latest Visbody scan: ${CLIN_FMT(c.date)}${pr ? ` (previous ${CLIN_FMT(pr.date)})` : ''}`);
+        if (pr) {
+          const dd = k => (isNum(c[k]) && isNum(pr[k]) ? sgn(c[k] - pr[k]) : 'n/a');
+          W.push(`Change since the previous scan: weight ${dd('weight')} kg, fat mass ${dd('bfm')} kg, skeletal muscle ${dd('smm')} kg, visceral fat level ${dd('vfl')}`);
+          const fs = fatShareOf(pr, c);
+          if (fs.state === 'ok') W.push(`Fat share of weight lost: ${fs.ratio > 1 ? '100%+' : fs.pct + '%'} (${f2(fs.fatLost)} kg fat in ${f2(fs.loss)} kg lost)${fs.small ? '. Small delta, sensitive to scan noise' : ''}`);
+        }
+      } else W.push('Visbody scan: none logged');
+      secs.push({ t: 'Weight and body composition', lines: W });
+      const S = [], of = (a, b) => `${a} of ${b} days`;
+      S.push(`${scoreWeekOffset === 0 ? 'This week so far' : 'Week of ' + CLIN_FMT(monday)}: overall score ${cur.score === null ? 'n/a' : cur.score + ' / 100'}`);
+      S.push(`Protein: ${s.avgProtein === null ? 'n/a' : f1(s.avgProtein) + ' g average'} against a ${f1(s.minProtein)} g minimum (met ${of(s.proteinMet, s.proteinDays)})`);
+      S.push(`Hydration: ${s.avgWater === null ? 'n/a' : Math.round(s.avgWater).toLocaleString() + ' ml average'} against a ${SCORE_TARGETS.water.toLocaleString()} ml goal (met ${of(s.waterMet, s.waterDays)})`);
+      S.push(`Added sugar: ${s.avgSugar === null ? 'n/a' : f1(s.avgSugar) + ' g average'} against a ${SCORE_TARGETS.sugar} g cap (within cap ${of(s.sugarMet, s.sugarDays)})`);
+      S.push(`Food logging: ${of(s.foodDays, s.elapsed)}`);
+      S.push(`Core and posture circuit: ${s.circuitsFull} full day${s.circuitsFull === 1 ? '' : 's'}`);
+      S.push(`Daily steps: ${s.avgSteps === null ? 'n/a' : Math.round(s.avgSteps).toLocaleString() + ' average'} against a ${SCORE_TARGETS.steps.toLocaleString()} goal (met ${of(s.stepMet, s.stepDays)})`);
+      secs.push({ t: 'Weekly scorecard', lines: S });
+      const notes = (profile.doctorNotes || '').split('\n').map(x => x.trim()).filter(Boolean);
+      if (notes.length) secs.push({ t: 'Notes for the doctor', lines: notes });
+      return { title: 'MORPHX Clinic Brief', sub: `Generated ${CLIN_FMT(today)}${name ? ` for ${name}` : ''}`, sections: secs, foot: 'Built from self-logged data in MORPHX. Not a clinical record.' };
+    }
+    async function openClinicBrief() {
+      playSfx('click'); const host = $id('clinicBriefSheet'); host.innerHTML = '<p class="text-slate-400">Building the brief...</p>'; $id('clinicBriefModal').classList.remove('hidden');
+      try {
+        const b = await buildClinicBrief();
+        host.innerHTML = `<div><div class="text-sm font-bold text-white">${esc(b.title)}</div><div class="text-[11px] text-slate-400">${esc(b.sub)}</div></div>`
+          + b.sections.map(s => `<div><div class="text-[11px] font-bold uppercase tracking-wide text-cyan-300 mb-1">${esc(s.t)}</div><ul class="space-y-0.5">${s.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')
+          + `<p class="text-[10px] text-slate-500">${esc(b.foot)}</p>`;
+        clinicBriefText = [b.title, b.sub, '', ...b.sections.flatMap(s => [s.t.toUpperCase(), ...s.lines.map(l => `- ${l}`), '']), b.foot].join('\n');
+      } catch (e) { host.innerHTML = '<p class="text-rose-400">Could not build the brief.</p>'; clinicBriefText = ''; }
+    }
+    function closeClinicBrief() { $id('clinicBriefModal').classList.add('hidden'); }
+    async function copyClinicBrief() {
+      const txt = clinicBriefText; if (!txt) { showToast('Nothing to copy yet.', 'warn'); return; }
+      let ok = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; } } catch (e) { ok = false; }
+      if (!ok) { // older iOS WebViews
+        const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+      }
+      if (ok) { playSfx('chime'); showToast('Brief copied'); } else showToast('Copy failed. Use Print / PDF instead.', 'error');
+    }
+
     /* ---- floating add button, swipe gestures (v8.4) ---- */
     function initSwipes() {
       const main = document.getElementById('mainScrollContainer'); let g = null;
       main.addEventListener('touchstart', e => {
         const t = e.touches[0];
-        g = (e.touches.length === 1 && t.clientX > 24) ? { x: t.clientX, y: t.clientY, t: Date.now(), row: e.target.closest('[data-eid]'), skip: !!e.target.closest('input,select,textarea,canvas,.overflow-x-auto,#foodRecent') } : null;
+        g = (e.touches.length === 1 && t.clientX > 24) ? { x: t.clientX, y: t.clientY, t: Date.now(), row: e.target.closest('[data-eid]'), skip: !!e.target.closest('input,select,textarea,canvas,.overflow-x-auto,#foodRecent,[data-swipe-header]') } : null;
       }, { passive: true });
       main.addEventListener('touchend', e => {
         if (!g) return;
@@ -7853,6 +8149,8 @@ without prior written permission from the copyright owner.</pre>
       const monday = addDaysStr(mondayOf(localDateStr()), scoreWeekOffset * 7);
       const cur = scoreWeek(monday, ctx);
       const prev = scoreWeek(addDaysStr(monday, -7), ctx);
+      advCtxCache = { ctx, monday, cur, prev };
+      try { renderWeeklyReview(); renderConsistencyGrid(); } catch (e) { /* the scorecard below still renders */ }
 
       const badge = document.getElementById('advisorScoreBadge');
       if (badge) badge.innerText = scoreWeekOffset === 0 ? 'This week' : `Week of ${shortDate(monday)}`;
@@ -8774,8 +9072,8 @@ const RISE_NAME = { navel: 'navel waist', below: 'low waist', hip: 'upper hip' }
       q('rePaceLabel').textContent = `Pace, last ${spanText(PACE_WINDOW_DAYS)}`;
       q('paceBand').style.left = `${PACE_BAND.lo / PACE_AXIS_MAX * 100}%`; q('paceBand').style.width = `${(PACE_BAND.hi - PACE_BAND.lo) / PACE_AXIS_MAX * 100}%`;
       { const pos = v => `${v / PACE_AXIS_MAX * 100}%`; q('paceAxis').innerHTML = `<span style="position:absolute;left:0">0</span><span style="position:absolute;left:${pos(PACE_BAND.lo)};transform:translateX(-50%)">${PACE_BAND.lo.toFixed(1)}</span><span style="position:absolute;left:${pos(PACE_BAND.hi)};transform:translateX(-50%)">${PACE_BAND.hi.toFixed(1)}</span><span style="position:absolute;right:0">${PACE_AXIS_MAX.toFixed(1)} %/wk</span>`; }
-      q('reDisclaimer').textContent = `The ${bandTxt}% a week band is a general reference, not medical advice. Visbody readings vary between scans, so judge the fat share over several scans, and follow your doctor's guidance.`;
-      if (q('projDisclaimer')) q('projDisclaimer').textContent = `Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows ${bandTxt}% a week (a general reference). Dose changes are not modelled. Not medical advice.`;
+      q('reDisclaimer').textContent = `The ${bandTxt}% a week band is a general reference. Visbody readings vary between scans, so judge the fat share over several scans.`;
+      if (q('projDisclaimer')) q('projDisclaimer').textContent = `Estimates from your own weigh-ins, not predictions. Loss usually slows over time, so the optional grey range shows the usual ${bandTxt}% a week. Dose changes are not modelled. Not medical advice; follow your doctor's guidance.`;
       if (pace) {
         const losing = pace.pct > 0, zone = pace.pct < PACE_BAND.lo ? `Below the usual ${bandTxt}% band` : pace.pct <= PACE_BAND.hi ? `Inside the usual ${bandTxt}% band` : `Faster than the usual ${bandTxt}% band`;
         q('rePace').textContent = losing ? `${pace.pct.toFixed(2)} %/wk` : 'Not losing';

@@ -5,6 +5,18 @@
 A single-page tracker that installs on an iPhone home screen, runs full-screen, and works offline.
 Everything you enter stays on your device (IndexedDB and localStorage). Nothing is sent to a server.
 
+## What's new in v10.13.0: calmer Dash, quick log, review and brief
+
+- **Calmer Dash.** Recomposition & pace and Weight Trend now sit in a collapsed **Deep Dive** section. It remembers open or closed, and its charts redraw when opened. The amber backup banner and the two-button quick row are gone (the backup reminder is now a Coach item, and the floating + covers quick logging). Repeated caveats were merged: the "not medical advice" note stays above the fold, and the band and scan-noise notes stay in the Deep Dive.
+- **Floating + button** on every tab. It opens a sheet with **+250 ml water**, **Quick protein** (grams and optional label, logged to today through the Food log handler), **Log AM weight** (kg and date, through the same saving as the Protocol tab) and **Add Bonus Activity** (jumps to that card).
+- **Backup reminder.** The last JSON export time is stored under `morphx_last_json_backup_ts` and shown in Settings as a date, for example "2026-12-20 (5 days ago)" or "Never". When it is missing or 30 days old, one quiet Coach item says so and a tap starts the export. Exporting clears it. JSON only, no CSV.
+- **12-Week Consistency** (Advisor): 84 days in Monday to Sunday columns for Protein minimum, Hydration and Circuit. Teal is met, dim is logged but not met, outline is not logged or upcoming. Tap a dot to read that day.
+- **Weekly Review** (Advisor, follows the week switcher): energy versus estimated burn with the change on the prior week, protein against your minimum with the latest fat share, and one next-week focus taken from the lowest target.
+- **Clinic Brief** (Advisor): protocol, weight and body composition, the selected week's scorecard and your notes for the doctor. **Copy Brief** uses the clipboard with a fallback for older iOS, and **Print / PDF** prints only the brief.
+- **Repeat yesterday** (Food) copies only yesterday's food items and adds them to what is already logged. If yesterday is empty it says so and offers the latest earlier day. Saved meals (the star on an entry) already serve as favourites, so no second list was added.
+- **Swipes.** Swiping the Advisor week header changes week, and swiping the Daily or Food date header changes day (50 px across and clearly sideways, never inside charts, inputs or scrolling chip rows). The arrow buttons and the existing page swipes still work.
+- **Service worker v10.13.0.** Upload `index.html` and `sw.js` together.
+
 ## What's new in v10.12.0: smaller losses count, and card labels follow the code
 
 - **Fat share of weight lost** now needs only **0.1 kg (100 g)** of loss between your last two Visbody scans (was 1 kg). It still uses Visbody weight and fat mass only.
